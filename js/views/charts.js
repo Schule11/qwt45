@@ -225,8 +225,7 @@ export function hoursChart(rows, { year, fmt }) {
   let selected = rows.length ? Number(rows[rows.length - 1].month.slice(5)) - 1 : 0;
   return h('div', null,
     legend([{ key: 'k-plus', label: 'mehr gearbeitet' }, { key: 'k-minus', label: 'weniger gearbeitet' }]),
-    chartShell(`Überstunden pro Monat ${year}`, draw),
-    h('p', { class: 'chart-note' }, 'Achse in Stunden. Tippe auf einen Monat, um seine Werte zu sehen.'));
+    chartShell(`Überstunden pro Monat ${year}`, draw));
 }
 
 // ---------- Ring: Wohin ging das Geld? ----------

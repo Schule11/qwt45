@@ -2,6 +2,7 @@
 // "Auswertung", vom CSV- und vom PDF-Export. So stimmen alle drei immer überein.
 
 import { state, categoryById, sumBookings } from './data.js';
+import { todayISO } from './format.js';
 
 /** Buchungen eines Zeitraums ("JJJJ" oder "JJJJ-MM"), chronologisch */
 function bookingsIn(period) {
@@ -50,7 +51,7 @@ export function yearReport(year) {
     m.count += 1;
   }
   for (const m of months) m.balance = m.income - m.expense;
-  return { year, bookings, totals: sumBookings(bookings), categories: byCategory(bookings), months };
+  return { year, bookings, totals: sumBookings(bookings), categories: byCategory(bookings), months, avgMonths: averageMonths(year) };
 }
 
 /**
@@ -68,6 +69,30 @@ export function categorySlots(type = 'expense', max = 6) {
     .sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0])))
     .slice(0, max);
   return new Map(ranked.map(([id], i) => [id, i + 1]));
+}
+
+const monthIndex = (ym) => Number(ym.slice(0, 4)) * 12 + Number(ym.slice(5, 7)) - 1;
+
+/**
+ * Über wie viele Monate im Jahr gemittelt wird („Ø pro Monat“):
+ * ab dem ersten Monat mit Buchungen überhaupt (frühestens Januar) bis Dezember –
+ * im laufenden Jahr nur bis zum aktuellen Monat (oder bis zur letzten Buchung, falls die später liegt).
+ * Beispiel: App seit September 2025 → 2025 zählt 4 Monate; im Dezember 2026 zählt 2026 12 Monate.
+ */
+export function averageMonths(year, today = todayISO()) {
+  year = Number(year);
+  const used = state.bookings.map((b) => b.date.slice(0, 7));
+  if (!used.length) return 1;
+  const first = used.reduce((m, x) => (x < m ? x : m));
+  const lastInYear = used.filter((m) => m.startsWith(String(year))).reduce((m, x) => (x > m ? x : m), `${year}-01`);
+  const current = today.slice(0, 7);
+  const thisYear = Number(current.slice(0, 4));
+  const start = first > `${year}-01` ? first : `${year}-01`;
+  let end;
+  if (year < thisYear) end = `${year}-12`;
+  else if (year === thisYear) end = current > lastInYear ? current : lastInYear;
+  else end = lastInYear;
+  return Math.max(1, monthIndex(end) - monthIndex(start) + 1);
 }
 
 /** Wie yearReport, aber für einen Monat ("JJJJ-MM") – ohne Monatsaufteilung */

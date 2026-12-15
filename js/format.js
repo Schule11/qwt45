@@ -8,6 +8,20 @@ export function formatMoney(cents) {
   return eur.format((cents || 0) / 100);
 }
 
+const eurWhole = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0, minimumFractionDigits: 0 });
+
+/** Ganze Euro, z. B. für Durchschnitte: 15750 → "158 €" (kaufmännisch gerundet) */
+export function formatMoneyWhole(cents) {
+  return eurWhole.format(Math.round((cents || 0) / 100));
+}
+
+/** Saldo in ganzen Euro: "+826 €", "−12 €" bzw. "0 €" */
+export function formatBalanceWhole(cents) {
+  const euros = Math.round((cents || 0) / 100);
+  if (!euros) return eurWhole.format(0);
+  return (euros > 0 ? '+' : '−') + eurWhole.format(Math.abs(euros));
+}
+
 /** Mit Vorzeichen je nach Typ: Einnahme "+12,00 €", Ausgabe "−12,00 €" */
 export function formatSigned(cents, type) {
   return (type === 'income' ? '+' : '−') + formatMoney(Math.abs(cents));

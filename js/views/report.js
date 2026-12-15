@@ -4,7 +4,9 @@
 
 import { h, mount, icon, toast, alertDialog, choiceDialog } from '../ui.js';
 import { state, bookingYears, categoryById } from '../data.js';
-import { formatMoney, formatSigned, formatBalance, monthLabel, todayISO, MONTHS } from '../format.js';
+import {
+  formatMoney, formatSigned, formatBalance, formatMoneyWhole, formatBalanceWhole, monthLabel, todayISO, MONTHS,
+} from '../format.js';
 import { yearReport, monthReport, categorySlots } from '../yearReport.js';
 import { bookingsCsv, summaryCsv, reportPdf } from '../exports.js';
 import { saveFile, prefersShare } from '../files.js';
@@ -88,17 +90,18 @@ const CATEGORY_CARD = {
 function categoryCard(r, filter, type) {
   const list = r.categories[type];
   if (!list.length) return null;
+  const avgMonths = r.avgMonths || null; // nur im Jahr: Ø pro Monat je Kategorie
   const { title, caption, className } = CATEGORY_CARD[type];
   const slots = categorySlots(type);
   const parts = list.map((c) => ({ id: c.id || 'none', name: c.name, cents: c.cents, slot: slots.get(c.id) || 0 }));
   return h('section', { class: `card card-list ring-card ${className}` },
     cardHead(null, title),
     ringChart(parts, { caption }),
-    catList(list.map((c, i) => categoryRow(c, r.totals[type], filter, { slot: parts[i].slot })), type));
+    catList(list.map((c, i) => categoryRow(c, r.totals[type], filter, { slot: parts[i].slot, avgMonths })), type));
 }
 
-/** Zeile einer Kategorie (antippen = Buchungen dieser Kategorie zeigen) */
-function categoryRow(c, total, filter, { slot = null } = {}) {
+/** Zeile einer Kategorie (antippen = Buchungen dieser Kategorie zeigen); avgMonths: darunter „Ø … / Monat“ */
+function categoryRow(c, total, filter, { slot = null, avgMonths = null } = {}) {
   const pct = total > 0 ? Math.round((c.cents / total) * 100) : 0;
   return h('button', {
     type: 'button',
@@ -109,7 +112,10 @@ function categoryRow(c, total, filter, { slot = null } = {}) {
   h('div', { class: 'report-main' },
     h('div', { class: 'report-name' }, c.name),
     h('div', { class: 'report-sub' }, `${c.count}\u00a0${c.count === 1 ? 'Buchung' : 'Buchungen'} · ${pct}\u00a0%`)),
-  h('div', { class: `report-amt ${c.type === 'income' ? 'pos' : 'neg'}` }, formatSigned(c.cents, c.type)));
+  h('div', { class: 'report-amts' },
+    h('div', { class: `report-amt ${c.type === 'income' ? 'pos' : 'neg'}` }, formatSigned(c.cents, c.type)),
+    // kurz und in ganzen Euro, damit Name und Unterzeile links Platz behalten
+    avgMonths ? h('div', { class: 'report-avg', title: 'Durchschnitt pro Monat' }, `Ø ${formatMoneyWhole(c.cents / avgMonths)} mtl.`) : null));
 }
 
 // ---------- Monat ----------
@@ -193,6 +199,12 @@ export function renderYear(root, rerender) {
   const head = h('section', { class: 'card' },
     periodNav({ options: allYears, value: view.year, label: 'Jahr', onChange: (v) => { view.year = Number(v); rerender(); } }),
     statBlock(r.totals, { key: 'report' }),
+    // Durchschnitt: Saldo je Monat und über wie viele Monate gemittelt wird
+    r.bookings.length
+      ? h('div', { class: 'stat avg' },
+        h('span', { class: 'stat-label' }, `Ø pro Monat (${r.avgMonths} ${r.avgMonths === 1 ? 'Monat' : 'Monate'})`),
+        h('span', { class: 'stat-value', 'data-k': 'report-avg' }, formatBalanceWhole(r.totals.balance / r.avgMonths)))
+      : null,
     r.bookings.length
       ? h('div', { class: 'card-foot' },
         h('button', { type: 'button', class: 'btn-text export-btn', onclick: () => openExport(view.year) }, icon('download', 20), 'Exportieren'))
