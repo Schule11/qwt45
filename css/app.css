@@ -751,7 +751,6 @@ select.field {
   text-align: left;
 }
 
-.picker-option + .picker-option { border-top: 1px solid var(--line); }
 .picker-option:active { background: var(--surface-2); }
 .picker-option[aria-selected="true"] { color: var(--type, var(--accent-ink)); font-weight: 650; }
 .picker-option-text { display: flex; flex-direction: column; min-width: 0; }
@@ -874,8 +873,20 @@ select.field {
   color: inherit;
 }
 
-.row + .row { border-top: 1px solid var(--line); }
-.row:active { background: var(--surface-2); }
+/* Trennlinien zwischen Einträgen: eingerückt wie in „Wohin ging das Geld?“ – nicht bis zum Rand.
+   Gezeichnet als 1-px-Hintergrund oben, um den Innenabstand der Zeile (--sep-inset) eingerückt. */
+.row + .row,
+.cat-row + .cat-row,
+.picker-option + .picker-option,
+.rows > .more-btn {
+  border-top: 0;
+  background-image: linear-gradient(var(--line), var(--line));
+  background-repeat: no-repeat;
+  background-position: center top;
+  background-size: calc(100% - 2 * var(--sep-inset, 16px)) 1px;
+}
+.list-card { --sep-inset: 18px; } /* Zeilen in Kästen haben 18 px Innenabstand */
+.row:active { background-color: var(--surface-2); }
 
 .row-main { flex: 1; min-width: 0; }
 
@@ -1071,7 +1082,6 @@ select.field {
 
 
 .cat-row { display: flex; align-items: center; gap: 4px; padding-right: 8px; }
-.cat-row + .cat-row { border-top: 1px solid var(--line); }
 
 .cat-main {
   flex: 1;
