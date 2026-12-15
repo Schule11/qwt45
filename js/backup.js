@@ -200,6 +200,9 @@ function sanitize(data) {
       settings.hoursStartSec = legacyMinutesToSec(data.settings.hoursStartMinutes);
     }
     if (!Number.isSafeInteger(settings.hoursStartSec)) settings.hoursStartSec = 0;
+    // Ausgeblendete Kästen der Übersicht: nur eine Liste von Texten
+    const hidden = data.settings.overviewHidden;
+    settings.overviewHidden = Array.isArray(hidden) ? hidden.filter((k) => typeof k === 'string') : [];
   }
 
   return {

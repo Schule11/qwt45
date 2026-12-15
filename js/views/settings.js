@@ -6,7 +6,8 @@
 import {
   h, mount, icon, toast, choiceDialog, confirmDialog, alertDialog, getTheme, setTheme, openSheet, ACCENTS, getAccent, setAccent,
 } from '../ui.js';
-import { state, storageIsPersistent, updateSettings, categoriesFor } from '../data.js';
+import { state, storageIsPersistent, updateSettings, categoriesFor, hiddenOverviewCards } from '../data.js';
+import { OVERVIEW_CARDS } from '../defaults.js';
 import { formatDateTime, formatSize } from '../format.js';
 import { APP_VERSION, APP_STAGE } from '../config.js';
 import { createBackupFile, markBackupDone, readBackupFile, applyBackup } from '../backup.js';
@@ -37,6 +38,39 @@ export function openHoursSettings(onClose) {
       return hoursToInput(seconds);
     },
   })));
+}
+
+// ---------- Kästen der Übersicht ----------
+
+let scrollToOverview = false;
+
+/** Einstellungen öffnen und gleich zum Kasten „Übersicht“ scrollen (z. B. wenn dort alles ausgeblendet ist) */
+export function showOverviewSettings() {
+  scrollToOverview = true;
+  location.hash = '#/einstellungen';
+}
+
+/** Je Kasten der Übersicht ein Schalter: an = wird angezeigt */
+function overviewToggles() {
+  const hidden = hiddenOverviewCards();
+  return OVERVIEW_CARDS.map(({ key, label, sub }) => {
+    const box = h('input', {
+      type: 'checkbox',
+      id: `ov-show-${key}`,
+      checked: !hidden.has(key),
+      onchange: async () => {
+        const now = hiddenOverviewCards();
+        if (box.checked) now.delete(key); else now.add(key);
+        // in der Reihenfolge der Übersicht speichern
+        await updateSettings({ overviewHidden: OVERVIEW_CARDS.map((c) => c.key).filter((k) => now.has(k)) }, { silent: true });
+      },
+    });
+    return h('label', { class: 'row toggle-row', for: box.id },
+      h('div', { class: 'row-main' },
+        h('div', { class: 'row-title' }, label),
+        h('div', { class: 'row-sub' }, sub)),
+      box);
+  });
 }
 
 // ---------- Hauptseite ----------
@@ -136,6 +170,11 @@ export function render(root) {
       h('div', { class: 'lbl', id: 'accent-label' }, 'Akzentfarbe'),
       h('div', { class: 'accent-grid', role: 'group', 'aria-labelledby': 'accent-label' }, accentButtons)),
 
+    h('section', { class: 'card list-card', id: 'overview-card' },
+      cardHead(null, 'Übersicht'),
+      h('p', { class: 'setting-text' }, 'Wähle, welche Kästen auf der Übersicht erscheinen.'),
+      h('div', { class: 'rows' }, overviewToggles())),
+
     h('section', { class: 'card', id: 'app-card' },
       cardHead(null, 'App'),
       h('div', { class: 'kv' }, h('span', null, 'Version'), h('span', null, APP_STAGE ? `${APP_VERSION} (${APP_STAGE})` : APP_VERSION)),
@@ -144,6 +183,12 @@ export function render(root) {
       h('div', { class: 'kv' }, h('span', null, 'Speicher'), storageInfo)),
     h('p', { class: 'credit' }, 'Pichouuu❤️'),
   );
+
+  // Von der Übersicht hierher geschickt: nach dem Aufbau (die App scrollt erst nach oben) zum Kasten
+  if (scrollToOverview) {
+    scrollToOverview = false;
+    requestAnimationFrame(() => root.querySelector('#overview-card')?.scrollIntoView({ block: 'start' }));
+  }
 }
 
 // ---------- Backup erstellen ----------

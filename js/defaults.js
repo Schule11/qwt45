@@ -51,5 +51,15 @@ export function defaultCategoryRecords() {
 export const DEFAULT_SETTINGS = {
   backupReminderDays: 30, // 0 = keine Erinnerung
   hoursStartSec: 0,       // Überstunden-Übertrag vor dem ersten erfassten Monat (Sekunden, auch negativ)
+  overviewHidden: [],     // ausgeblendete Kästen der Übersicht (Schlüssel aus OVERVIEW_CARDS)
   updatedAt: EPOCH,
 };
+
+// Kästen der Übersicht, in dieser Reihenfolge; in den Einstellungen einzeln ein- und ausblendbar.
+// Gespeichert werden nur die ausgeblendeten – neue Kästen sind also von selbst sichtbar.
+export const OVERVIEW_CARDS = [
+  { key: 'month', label: 'Aktueller Monat', sub: 'Einnahmen, Ausgaben und Saldo' },
+  { key: 'year', label: 'Aktuelles Jahr', sub: 'Einnahmen, Ausgaben und Saldo' },
+  { key: 'hours', label: 'Überstunden', sub: 'Stand und fehlende Monate' },
+  { key: 'recent', label: 'Zuletzt erfasst', sub: 'Die letzten drei Buchungen' },
+];

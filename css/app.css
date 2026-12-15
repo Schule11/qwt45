@@ -1128,7 +1128,8 @@ select.field {
 
 .lbl + .switch-row { margin-top: 0; }
 
-.switch-row input[type="checkbox"] {
+.switch-row input[type="checkbox"],
+.toggle-row input[type="checkbox"] {
   flex: none;
   appearance: none;
   -webkit-appearance: none;
@@ -1142,7 +1143,8 @@ select.field {
   margin: 0;
 }
 
-.switch-row input[type="checkbox"]::after {
+.switch-row input[type="checkbox"]::after,
+.toggle-row input[type="checkbox"]::after {
   content: "";
   position: absolute;
   top: 3px;
@@ -1155,8 +1157,17 @@ select.field {
   transition: transform 0.15s;
 }
 
-.switch-row input[type="checkbox"]:checked { background: var(--income-fill); border-color: transparent; }
-.switch-row input[type="checkbox"]:checked::after { transform: translateX(20px); }
+.switch-row input[type="checkbox"]:checked,
+.toggle-row input[type="checkbox"]:checked { background: var(--income-fill); border-color: transparent; }
+.switch-row input[type="checkbox"]:checked::after,
+.toggle-row input[type="checkbox"]:checked::after { transform: translateX(20px); }
+
+/* Schalter-Zeile in einer Liste (Einstellungen → Übersicht): ganze Zeile antippbar */
+.toggle-row { cursor: pointer; min-height: 64px; }
+.toggle-row .row-title { font-weight: 550; }
+.toggle-row .row-sub { white-space: normal; }
+#ov-all-hidden .empty { padding: 10px 8px 20px; }
+.list-card > .setting-text { padding: 0 18px; margin-bottom: 2px; }
 
 .setting-text { margin: 4px 0 14px; color: var(--muted); font-size: 15.5px; }
 .card .segmented-3 button { font-size: 16px; white-space: nowrap; } /* „Wie Handy“ in einer Zeile */

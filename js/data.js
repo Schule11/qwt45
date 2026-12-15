@@ -360,6 +360,12 @@ export async function updateSettings(patch, { silent = false } = {}) {
   if (!silent) emitChange();
 }
 
+/** Ausgeblendete Kästen der Übersicht (Set mit Schlüsseln aus OVERVIEW_CARDS) */
+export function hiddenOverviewCards() {
+  const list = state.settings.overviewHidden;
+  return new Set(Array.isArray(list) ? list : []);
+}
+
 /** Nur für dieses Gerät (wird nicht ins Backup übernommen) */
 export async function updateLocal(patch, { silent = false } = {}) {
   state.local = { ...state.local, ...patch };

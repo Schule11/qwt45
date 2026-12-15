@@ -1,13 +1,15 @@
 // Bildschirm "Übersicht": je ein Kasten für den aktuellen Monat, das aktuelle Jahr
 // und die Überstunden; darunter Hinweise und die zuletzt erfassten Buchungen.
 // Ein Tipp auf einen Kasten öffnet die passende Auswertung.
+// Welche Kästen erscheinen, lässt sich unter Einstellungen → Übersicht festlegen.
 
 import { h, mount } from '../ui.js';
 import { isIOS, isStandalone } from '../ui.js';
-import { state, sumBookings, updateLocal } from '../data.js';
+import { state, sumBookings, updateLocal, hiddenOverviewCards } from '../data.js';
 import { monthLabel, todayISO } from '../format.js';
+import { OVERVIEW_CARDS } from '../defaults.js';
 import { backupDue, snoozeUntil } from '../notices.js';
-import { doExport } from './settings.js';
+import { doExport, showOverviewSettings } from './settings.js';
 import { bookingRow, pageHeader, statBlock, cardHead, tapCard } from './components.js';
 import { balanceCard, missingHint } from './hours.js';
 import { showMonth, showYear } from './report.js';
@@ -15,44 +17,60 @@ import { showMonth, showYear } from './report.js';
 export function render(root) {
   const ym = todayISO().slice(0, 7);
   const year = ym.slice(0, 4);
-  const monthSums = sumBookings(state.bookings.filter((b) => b.date.startsWith(ym)));
-  const yearSums = sumBookings(state.bookings.filter((b) => b.date.startsWith(year)));
-
-  const recent = [...state.bookings]
-    .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1))
-    .slice(0, 3);
+  const hidden = hiddenOverviewCards();
+  const shows = (key) => !hidden.has(key);
 
   mount(root,
     pageHeader('Übersicht'),
     installHint(),
 
     // 1. Aktueller Monat
-    tapCard({ onClick: () => showMonth(ym), id: 'ov-month' },
+    shows('month') ? tapCard({ onClick: () => showMonth(ym), id: 'ov-month' },
       cardHead('calendar', monthLabel(ym), { chevron: true }),
-      statBlock(monthSums, { key: 'month' })),
+      statBlock(sumBookings(state.bookings.filter((b) => b.date.startsWith(ym))), { key: 'month' })) : null,
 
     // 2. Aktuelles Jahr
-    tapCard({ onClick: () => showYear(year), id: 'ov-year' },
+    shows('year') ? tapCard({ onClick: () => showYear(year), id: 'ov-year' },
       cardHead('chart', `Jahr ${year}`, { chevron: true }),
-      statBlock(yearSums, { key: 'year' })),
+      statBlock(sumBookings(state.bookings.filter((b) => b.date.startsWith(year))), { key: 'year' })) : null,
 
-    // 3. Überstunden: aktueller Stand, fehlende Monate
-    balanceCard({ onClick: () => { location.hash = '#/stunden'; } }),
-    missingHint(),
+    // 3. Überstunden: aktueller Stand, Lücken (der Hinweis gehört zum Kasten)
+    shows('hours') ? balanceCard({ onClick: () => { location.hash = '#/stunden'; } }) : null,
+    shows('hours') ? missingHint() : null,
 
     backupNotice(),
 
     // 4. Zuletzt erfasst
-    h('section', { class: 'card list-card', id: 'ov-recent' },
-      cardHead('history', 'Zuletzt erfasst'),
-      recent.length
-        ? h('div', { class: 'rows' },
-          recent.map(bookingRow),
-          h('a', { href: '#/finanzen/buchungen', class: 'btn-text more-btn' }, 'Alle Buchungen'))
-        : h('div', { class: 'empty' },
-          h('strong', null, 'Noch nichts erfasst'),
-          'Tippe unten rechts auf +, um die erste Einnahme oder Ausgabe einzutragen.')),
+    shows('recent') ? recentCard() : null,
+
+    // Alles ausgeblendet: Weg zurück zeigen
+    OVERVIEW_CARDS.every((c) => hidden.has(c.key)) ? allHiddenCard() : null,
   );
+}
+
+/** Die drei zuletzt erfassten Buchungen */
+function recentCard() {
+  const recent = [...state.bookings]
+    .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1))
+    .slice(0, 3);
+  return h('section', { class: 'card list-card', id: 'ov-recent' },
+    cardHead('history', 'Zuletzt erfasst'),
+    recent.length
+      ? h('div', { class: 'rows' },
+        recent.map(bookingRow),
+        h('a', { href: '#/finanzen/buchungen', class: 'btn-text more-btn' }, 'Alle Buchungen'))
+      : h('div', { class: 'empty' },
+        h('strong', null, 'Noch nichts erfasst'),
+        'Tippe unten rechts auf +, um die erste Einnahme oder Ausgabe einzutragen.'));
+}
+
+/** Hinweis, wenn in den Einstellungen alle Kästen ausgeblendet sind */
+function allHiddenCard() {
+  return h('section', { class: 'card', id: 'ov-all-hidden' },
+    h('div', { class: 'empty' },
+      h('strong', null, 'Alle Kästen ausgeblendet'),
+      'Unter Einstellungen → Übersicht wählst du, welche Kästen hier erscheinen.'),
+    h('button', { type: 'button', class: 'btn primary block', onclick: showOverviewSettings }, 'Kästen auswählen'));
 }
 
 /** Erinnerung an ein Backup */
