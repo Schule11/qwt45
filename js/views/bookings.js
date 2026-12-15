@@ -2,6 +2,8 @@
 // Oben nur Suche und ein Filter-Knopf; die Filter (Art, Jahr, Kategorie) liegen in
 // einem eigenen Fenster. Aktive Filter stehen als kleine Schilder unter der Suche
 // und lassen sich dort mit einem Tipp entfernen.
+// Ohne Suche/Filter zeigt jeder Monat nur die neuesten fünf Buchungen, der Rest
+// steht hinter „Alle … anzeigen“ (wie die Kategorien unter Monat/Jahr).
 
 import { h, mount, icon, openSheet } from '../ui.js';
 import { state, categoriesFor, categoryName, categoryById, sortBookings, sumBookings, bookingYears } from '../data.js';
@@ -9,6 +11,11 @@ import { formatSigned, formatBalance, formatDate, centsToInput, monthLabel, norm
 import { bookingRow, selectField } from './components.js';
 
 const TYPE_LABEL = { income: 'Einnahmen', expense: 'Ausgaben' };
+
+// Je Monat zuerst nur die neuesten fünf – erst ab sieben Buchungen
+// (eine einzelne versteckte Zeile lohnt den Knopf nicht)
+const SHOW_PER_MONTH = 5;
+const expandedMonths = new Set(); // aufgeklappte Monate ("JJJJ-MM"), solange die App offen ist
 
 // Filter bleiben erhalten, solange die App offen ist
 const filters = {
@@ -124,19 +131,44 @@ export function renderList(root) {
       groups.get(ym).push(b);
     }
 
-    // Mit Suche oder Filter: eine Zeile mit der Summe der Treffer.
-    // Jeder Monat zeigt rechts seinen Saldo.
+    // Mit Suche oder Filter: eine Zeile mit der Summe der Treffer – und alle Treffer
+    // sichtbar (man sucht ja gezielt). Jeder Monat zeigt rechts seinen Saldo.
     results.replaceChildren(
       ...(isFiltered ? [filterSummary(list)] : []),
-      ...[...groups].map(([ym, items]) => {
-        const sums = sumBookings(items);
-        return h('section', { 'aria-label': monthLabel(ym) },
-          h('div', { class: 'month-head' },
-            h('h2', null, monthLabel(ym)),
-            h('span', { class: `small num ${sums.balance < 0 ? 'neg' : 'muted'}` }, formatBalance(sums.balance))),
-          h('div', { class: 'rows' }, items.map(bookingRow)));
-      }),
+      ...[...groups].map(([ym, items]) => monthGroup(ym, items, { collapsible: !isFiltered })),
     );
+  }
+
+  /** Ein Monat: Überschrift mit Saldo, darunter die Buchungen (bei vielen gekürzt) */
+  function monthGroup(ym, items, { collapsible }) {
+    const sums = sumBookings(items);
+    const rows = h('div', { class: 'rows' });
+    const section = h('section', { 'aria-label': monthLabel(ym), 'data-month': ym },
+      h('div', { class: 'month-head' },
+        h('h2', null, monthLabel(ym)),
+        h('span', { class: `small num ${sums.balance < 0 ? 'neg' : 'muted'}` }, formatBalance(sums.balance))),
+      rows);
+    const long = collapsible && items.length > SHOW_PER_MONTH + 1;
+    const fill = () => {
+      const short = long && !expandedMonths.has(ym);
+      const more = long
+        ? h('button', {
+          type: 'button',
+          class: 'btn-text more-btn',
+          'aria-expanded': String(!short),
+          onclick: () => {
+            if (short) expandedMonths.add(ym);
+            else expandedMonths.delete(ym);
+            fill();
+            // Beim Zuklappen den Monat wieder ins Bild holen, falls er nach oben weggerutscht ist
+            if (!short && section.getBoundingClientRect().top < 0) section.scrollIntoView({ block: 'start', behavior: 'smooth' });
+          },
+        }, short ? `Alle ${items.length} Buchungen anzeigen` : 'Weniger anzeigen')
+        : null;
+      rows.replaceChildren(...(short ? items.slice(0, SHOW_PER_MONTH) : items).map(bookingRow), ...(more ? [more] : []));
+    };
+    fill();
+    return section;
   }
 
   mount(root,
