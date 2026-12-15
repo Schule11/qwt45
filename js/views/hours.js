@@ -94,7 +94,7 @@ export function render(root) {
     h('section', { class: 'card list-card' }, cardHead('list', 'Monate'), monthList(y)),
     h('section', { class: 'card' },
       cardHead('download', 'Export'),
-      h('div', { class: 'btn-pair', style: 'margin-top: 0' },
+      h('div', { class: 'btn-pair' },
         exportBtn('Als PDF', hoursPdf),
         exportBtn('Als CSV', hoursCsv)),
       h('p', { class: 'hint', style: 'margin-bottom: 0' }, 'Alle erfassten Monate mit Stand – z. B. für ein Gespräch mit dem Arbeitgeber.')),
@@ -110,7 +110,7 @@ function statRow(label, value, cls = '') {
 
 function explainText() {
   return [
-    h('p', { style: 'margin-top: 0' }, 'Trag jeden Monat ein: die Stunden, die du tatsächlich gearbeitet hast, '
+    h('p', null, 'Trag jeden Monat ein: die Stunden, die du tatsächlich gearbeitet hast, '
       + 'die ausbezahlten Stunden und – falls es welche gab – die Stunden, die vom Arbeitszeitkonto (AZK) ausbezahlt wurden. '
       + 'Beides steht auf der Lohnabrechnung.'),
     h('p', null, h('strong', null, 'Überstunden des Monats'), ' = gearbeitet − ausbezahlt. ',

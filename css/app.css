@@ -373,7 +373,9 @@ a { color: var(--accent-ink); }
 
 .tap-card:active { background: var(--surface-2); }
 
-.ov-head { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+/* Abstand Kopf → erster Eintrag überall ca. 16 px (gemessen bis zur ersten Schriftzeile bzw. Kante).
+   Achtung: Außenabstände untereinander stehender Elemente fallen zusammen (der größere gilt). */
+.ov-head { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
 .ov-icon {
   flex: none;
   width: 38px;
@@ -951,8 +953,9 @@ select.field {
 
 /* Kasten mit Kopf und Liste darunter: die Zeilen gehen bis an den Rand des Kastens */
 .list-card { padding: 0; overflow: hidden; }
-.list-card > .ov-head { padding: 16px 18px 14px; margin: 0; border-bottom: 1px solid var(--line); }
+.list-card > .ov-head { padding: 16px 18px 0; margin: 0; } /* kein Strich, die Zeilen bringen ihren Abstand mit */
 .list-card > .rows { border: 0; border-radius: 0; background: none; }
+.list-card > .rows > .row { padding-left: 18px; padding-right: 18px; } /* Symbole bündig mit dem Kopf */
 .list-card > .empty { padding: 28px 16px; }
 .export-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 8px 6px; }
 
@@ -1011,7 +1014,13 @@ select.field {
 .report-amt { font-weight: 720; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 .card-list { padding-bottom: 4px; } /* Zeilen bringen ihren eigenen Abstand mit */
-.card-list > .ov-head { margin-bottom: 8px; }
+.card-list > .ov-head { margin-bottom: 3px; }
+.ov-head:has(.head-select) { margin-bottom: 5px; } /* Kopf mit Auswahlfeld ist etwas höher */
+.ring-card > .ov-head { margin-bottom: 16px; }
+.card > .ov-head + p { margin-top: 14px; }
+.card > .ov-head + .btn-pair,
+.card > .ov-head + .segmented { margin-top: 16px; }
+.card > .ov-head + div > .chart-legend:first-child { margin-top: 15px; }
 .report-link { min-height: 60px; }
 .report-link:active { background: var(--surface-2); }
 
@@ -1120,7 +1129,6 @@ select.field {
 .switch-row input[type="checkbox"]:checked::after { transform: translateX(20px); }
 
 .setting-text { margin: 4px 0 14px; color: var(--muted); font-size: 15.5px; }
-.card > .ov-head + .segmented { margin-top: 10px; }
 .card .segmented-3 button { font-size: 16px; white-space: nowrap; } /* „Wie Handy“ in einer Zeile */
 
 .kv { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; }
