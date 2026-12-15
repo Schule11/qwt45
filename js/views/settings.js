@@ -3,7 +3,9 @@
 //
 // Eingaben werden beim Verlassen des Feldes gespeichert (auch beim Zurück-Tippen).
 
-import { h, mount, icon, toast, choiceDialog, confirmDialog, alertDialog, getTheme, setTheme, openSheet } from '../ui.js';
+import {
+  h, mount, icon, toast, choiceDialog, confirmDialog, alertDialog, getTheme, setTheme, openSheet, ACCENTS, getAccent, setAccent,
+} from '../ui.js';
 import { state, storageIsPersistent, updateSettings, categoriesFor } from '../data.js';
 import { formatDateTime, formatSize } from '../format.js';
 import { APP_VERSION, APP_STAGE } from '../config.js';
@@ -79,6 +81,20 @@ export function render(root) {
       },
     }, l));
 
+  // Akzentfarbe: Kreis mit dem Verlauf, gewählte mit ✓ und Ring
+  const accentButtons = ACCENTS.map(([key, name]) => h('button', {
+    type: 'button',
+    class: 'accent-opt',
+    'data-accent': key,
+    'aria-pressed': String(getAccent() === key),
+    onclick: (e) => {
+      setAccent(key);
+      for (const b of e.currentTarget.parentElement.children) b.setAttribute('aria-pressed', String(b === e.currentTarget));
+    },
+  },
+  h('span', { class: 'accent-dot', style: `background: var(--fill-${key})` }, icon('check', 22)),
+  h('span', { class: 'accent-name' }, name)));
+
   const storageInfo = h('span', null, '…');
   storageIsPersistent().then((p) => {
     storageInfo.textContent = p === true ? 'dauerhaft' : p === false ? 'nicht garantiert' : 'unbekannt';
@@ -113,6 +129,9 @@ export function render(root) {
 
     h('h2', { class: 'section-title' }, 'Darstellung'),
     h('div', { class: 'segmented segmented-3', role: 'group', 'aria-label': 'Darstellung' }, themeButtons),
+    h('div', { class: 'lbl', id: 'accent-label' }, 'Akzentfarbe'),
+    h('section', { class: 'card accent-card' },
+      h('div', { class: 'accent-grid', role: 'group', 'aria-labelledby': 'accent-label' }, accentButtons)),
 
     h('h2', { class: 'section-title' }, 'App'),
     h('section', { class: 'card' },

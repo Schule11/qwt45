@@ -12,11 +12,19 @@
   --text: #1c1b19;
   --muted: #6b6862;
 
-  /* Akzent: Verlauf Blau → Lila (wie das App-Symbol); Schrift darauf weiß.
+  /* Akzent: Standard ist der Verlauf Blau → Lila (wie das App-Symbol); Schrift darauf weiß.
      --accent ist die feste Farbe dazwischen (gewählter Tab, Auswahl, Rahmen),
-     --accent-fill der Verlauf für +-Knopf, Hauptknöpfe und ✓. */
+     --accent-fill der Verlauf für +-Knopf, Hauptknöpfe und ✓.
+     Andere Akzentfarben: Blöcke [data-accent="…"] am Ende des Farbteils. */
+  /* Verläufe aller Akzentfarben (Auswahl unter Einstellungen → Darstellung) */
+  --fill-standard: linear-gradient(135deg, #2563eb, #7c3aed);
+  --fill-ozean: linear-gradient(135deg, #1d4ed8, #0369a1);
+  --fill-petrol: linear-gradient(135deg, #0f766e, #0e7490);
+  --fill-beere: linear-gradient(135deg, #be185d, #7c3aed);
+  --fill-bernstein: linear-gradient(135deg, #f59e0b, #ea580c);
+  --fill-graphit: linear-gradient(135deg, #475569, #1e293b);
   --accent: #5b45e6;
-  --accent-fill: linear-gradient(135deg, #2563eb, #7c3aed);
+  --accent-fill: var(--fill-standard);
   --on-accent: #ffffff;
   --accent-ink: #4a33cf;   /* für Text/Links: dunkler, damit gut lesbar */
 
@@ -55,7 +63,7 @@
   --radius: 22px;
   --nav-h: 62px;  /* Höhe der schwebenden Menüleiste */
   --dock-bottom: max(10px, calc(env(safe-area-inset-bottom) - 6px));
-  --shadow-fab: 0 6px 20px rgba(91, 69, 230, 0.4), 0 2px 6px rgba(0, 0, 0, 0.12);
+  --shadow-fab: 0 6px 20px color-mix(in srgb, var(--accent) 40%, transparent), 0 2px 6px rgba(0, 0, 0, 0.12);
   color-scheme: light;
 }
 
@@ -67,8 +75,14 @@
     --line: #313134;
     --text: #f2f2f2;
     --muted: #a3a3a8;
+    --fill-standard: linear-gradient(135deg, #5b8cff, #a78bfa);
+    --fill-ozean: linear-gradient(135deg, #60a5fa, #38bdf8);
+    --fill-petrol: linear-gradient(135deg, #2dd4bf, #22b8cf);
+    --fill-beere: linear-gradient(135deg, #f472b6, #c084fc);
+    --fill-bernstein: linear-gradient(135deg, #fbbf24, #fb923c);
+    --fill-graphit: linear-gradient(135deg, #e2e8f0, #94a3b8);
     --accent: #8f87ff;
-    --accent-fill: linear-gradient(135deg, #5b8cff, #a78bfa);
+    --accent-fill: var(--fill-standard);
     --on-accent: #0b1220;
     --accent-ink: #a9a3ff;
     --income: #5ad796;
@@ -108,8 +122,14 @@
   --line: #313134;
   --text: #f2f2f2;
   --muted: #a3a3a8;
+  --fill-standard: linear-gradient(135deg, #5b8cff, #a78bfa);
+  --fill-ozean: linear-gradient(135deg, #60a5fa, #38bdf8);
+  --fill-petrol: linear-gradient(135deg, #2dd4bf, #22b8cf);
+  --fill-beere: linear-gradient(135deg, #f472b6, #c084fc);
+  --fill-bernstein: linear-gradient(135deg, #fbbf24, #fb923c);
+  --fill-graphit: linear-gradient(135deg, #e2e8f0, #94a3b8);
   --accent: #8f87ff;
-  --accent-fill: linear-gradient(135deg, #5b8cff, #a78bfa);
+  --accent-fill: var(--fill-standard);
   --on-accent: #0b1220;
   --accent-ink: #a9a3ff;
   --income: #5ad796;
@@ -138,6 +158,32 @@
   --glass-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
   color-scheme: dark;
 }
+
+/* ---------- Akzentfarben zur Auswahl ----------
+   Hell: :root[data-accent]; Dunkel: zusätzlich :not([data-theme="light"]) bzw. [data-theme="dark"]
+   (höhere Spezifität, gewinnt also im dunklen Modus). Kontraste geprüft: Schrift auf Verlauf und
+   Akzent ≥ 4,5 : 1, Akzent-Text auf Hintergrund ≥ 4,5 : 1, Rahmen ≥ 3 : 1.
+   Diagrammfarben (--chart-…) bleiben bewusst fest, damit Daten immer gleich aussehen. */
+
+:root[data-accent="ozean"] { --accent: #1660b8; --accent-fill: var(--fill-ozean); --accent-ink: #0f58a8; --on-accent: #ffffff; }
+:root[data-accent="petrol"] { --accent: #0f766e; --accent-fill: var(--fill-petrol); --accent-ink: #0b6560; --on-accent: #ffffff; }
+:root[data-accent="beere"] { --accent: #a21caf; --accent-fill: var(--fill-beere); --accent-ink: #8e1a9c; --on-accent: #ffffff; }
+:root[data-accent="bernstein"] { --accent: #c46a00; --accent-fill: var(--fill-bernstein); --accent-ink: #8f4a06; --on-accent: #231203; }
+:root[data-accent="graphit"] { --accent: #334155; --accent-fill: var(--fill-graphit); --accent-ink: #334155; --on-accent: #ffffff; }
+
+@media (prefers-color-scheme: dark) {
+  :root[data-accent="ozean"]:not([data-theme="light"]) { --accent: #4fb3f2; --accent-ink: #7cc6f7; --on-accent: #06131f; }
+  :root[data-accent="petrol"]:not([data-theme="light"]) { --accent: #2ec4b6; --accent-ink: #5eded0; --on-accent: #04201d; }
+  :root[data-accent="beere"]:not([data-theme="light"]) { --accent: #e47fe0; --accent-ink: #f0a6ec; --on-accent: #1d0716; }
+  :root[data-accent="bernstein"]:not([data-theme="light"]) { --accent: #f6a623; --accent-ink: #fbc45a; --on-accent: #231203; }
+  :root[data-accent="graphit"]:not([data-theme="light"]) { --accent: #cbd5e1; --accent-ink: #cbd5e1; --on-accent: #0f172a; }
+}
+
+:root[data-theme="dark"][data-accent="ozean"] { --accent: #4fb3f2; --accent-ink: #7cc6f7; --on-accent: #06131f; }
+:root[data-theme="dark"][data-accent="petrol"] { --accent: #2ec4b6; --accent-ink: #5eded0; --on-accent: #04201d; }
+:root[data-theme="dark"][data-accent="beere"] { --accent: #e47fe0; --accent-ink: #f0a6ec; --on-accent: #1d0716; }
+:root[data-theme="dark"][data-accent="bernstein"] { --accent: #f6a623; --accent-ink: #fbc45a; --on-accent: #231203; }
+:root[data-theme="dark"][data-accent="graphit"] { --accent: #cbd5e1; --accent-ink: #cbd5e1; --on-accent: #0f172a; }
 
 /* ---------- Grundlagen ---------- */
 
@@ -1360,4 +1406,35 @@ dialog.dlg::backdrop { background: rgba(0, 0, 0, 0.45); }
   font-size: 14px;
   font-weight: 600;
   color: var(--muted);
+}
+
+/* Einstellungen → Darstellung: Akzentfarbe wählen */
+.accent-card { padding: 16px 10px 12px; }
+.accent-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 6px; }
+.accent-opt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 550;
+}
+.accent-dot {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: transparent;
+}
+.accent-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.accent-opt[aria-pressed="true"] { color: var(--text); font-weight: 700; }
+.accent-opt[aria-pressed="true"] .accent-dot {
+  color: var(--on-accent); /* gewählt = aktuelle Akzentfarbe, daher passt die Schriftfarbe */
+  box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--text);
 }

@@ -207,6 +207,42 @@ export function applyTheme() {
   }
 }
 
+// ---------- Akzentfarbe (gilt nur für dieses Gerät) ----------
+
+/** Auswahl: [Schlüssel, Name]; Farben stehen in css/app.css ([data-accent], --fill-…) */
+export const ACCENTS = [
+  ['standard', 'Blau-Lila'],
+  ['ozean', 'Ozean'],
+  ['petrol', 'Petrol'],
+  ['beere', 'Beere'],
+  ['bernstein', 'Bernstein'],
+  ['graphit', 'Graphit'],
+];
+const ACCENT_KEY = storageKey('accent'); // auch in index.html (ohne Aufflackern)
+
+export function getAccent() {
+  try {
+    const a = localStorage.getItem(ACCENT_KEY);
+    return ACCENTS.some(([k]) => k === a) ? a : 'standard';
+  } catch {
+    return 'standard';
+  }
+}
+
+export function setAccent(accent) {
+  try {
+    if (accent && accent !== 'standard' && ACCENTS.some(([k]) => k === accent)) localStorage.setItem(ACCENT_KEY, accent);
+    else localStorage.removeItem(ACCENT_KEY);
+  } catch { /* egal */ }
+  applyAccent();
+}
+
+export function applyAccent() {
+  const accent = getAccent();
+  if (accent === 'standard') delete document.documentElement.dataset.accent;
+  else document.documentElement.dataset.accent = accent;
+}
+
 // ---------- Vollbild-Ebene (z. B. Kategorien bearbeiten) ----------
 
 /**

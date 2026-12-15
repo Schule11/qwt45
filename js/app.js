@@ -1,7 +1,7 @@
 // Start der App: Daten laden, Bildschirme anzeigen, Offline-Modus einrichten.
 
 import { load, onChange } from './data.js';
-import { h, toast, applyTheme } from './ui.js';
+import { h, toast, applyTheme, applyAccent } from './ui.js';
 import { APP_VERSION, storageKey } from './config.js';
 import { openBookingForm } from './views/form.js';
 import { isFormOpen, onFormClosed } from './views/formState.js';
@@ -47,6 +47,7 @@ function render({ keepScroll = false } = {}) {
 
 async function boot() {
   applyTheme();
+  applyAccent();
   try {
     await load();
   } catch (err) {

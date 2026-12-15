@@ -39,7 +39,7 @@ Eine kleine App für den eigenen Haushalt mit zwei Aufgaben:
 | **Übersicht** | Einnahmen, Ausgaben und Saldo für den aktuellen Monat und das gewählte Jahr, dazu dein Überstunden-Stand und die zuletzt erfassten Buchungen |
 | **Menüleiste unten** | Drei Reiter: Übersicht, Finanzen, Stunden – daneben der **+**-Knopf |
 | **Finanzen** | Oben der Umschalter **Buchungen \| Monat \| Jahr**. *Buchungen:* alle Buchungen nach Monaten (mit Saldo je Monat). Oben die **Suche** und daneben der **Filter-Knopf** (Art, Zeitraum, Kategorie); aktive Filter stehen als kleine Schilder unter der Suche und lassen sich dort mit ✕ entfernen, der Knopf zeigt ihre Anzahl. Mit Suche oder Filter erscheint die Summe der Treffer. Antippen zum Bearbeiten oder Löschen. Oben rechts (⟲) die **Daueraufträge**. *Monat:* mit ‹ › blättern (ein Tipp auf den Monatsnamen springt direkt), Ergebnis, Ring **„Wohin ging das Geld?“** mit den Ausgaben-Kategorien, Einnahmen nach Kategorie. *Jahr:* Ergebnis mit **Exportieren** (PDF, CSV), Diagramm umschaltbar „Je Monat“/„Saldo im Verlauf“ (mit Vorjahr), Liste der Monate (antippen öffnet den Monat), Ring und Kategorien |
-| **Einstellungen** (Zahnrad oben rechts) | Kategorien, Überstunden (Übertrag, Anzeige), Backup, hell/dunkel |
+| **Einstellungen** (Zahnrad oben rechts) | Kategorien, Überstunden (Übertrag), Backup, Darstellung: hell/dunkel und **Akzentfarbe** (Blau-Lila, Ozean, Petrol, Beere, Bernstein, Graphit – gilt für dieses Gerät, das App-Symbol auf dem Home-Bildschirm bleibt Blau-Lila) |
 
 - **Saldo** = Einnahmen minus Ausgaben. Ein Minus zeigt die App rot.
 - Neue Buchungen starten als **Ausgabe** (das Häufigste im Alltag); die zuletzt gewählte Art merkt sich die App.
@@ -170,7 +170,7 @@ Reines HTML, CSS und JavaScript, ohne Build-Werkzeuge und ohne fremde Bibliothek
 
 | Datei | Inhalt |
 |---|---|
-| `index.html`, `css/app.css` | Grundgerüst und Gestaltung (Farben als Variablen, hell/dunkel) |
+| `index.html`, `css/app.css` | Grundgerüst und Gestaltung (Farben als Variablen, hell/dunkel; Akzentfarben als `[data-accent]`-Blöcke mit Verläufen `--fill-…`, Liste der Namen in `js/ui.js`) |
 | `js/app.js` | Start, Navigation, +-Knopf, Updates |
 | `js/config.js` | App-Kennung (`APP_ID`), Version, Backup-Format |
 | `js/db.js` | Datenbank im Browser (IndexedDB), Versionen und Umbauten |
@@ -203,7 +203,7 @@ Kennung **`haushaltsbuch`**:
 |---|---|---|
 | Datenbank (IndexedDB) | `haushaltsbuch` | `js/db.js` (aus `APP_ID` in `js/config.js`) |
 | Caches (Offline-Modus) | `haushaltsbuch-<Version>` | `sw.js` (`PREFIX`) |
-| localStorage / sessionStorage | `haushaltsbuch.theme`, `haushaltsbuch.lastType`, … | `storageKey()` in `js/config.js`, `index.html` |
+| localStorage / sessionStorage | `haushaltsbuch.theme`, `haushaltsbuch.accent`, `haushaltsbuch.lastType`, … | `storageKey()` in `js/config.js`, `index.html` |
 | Backup-Datei | `"app": "haushaltsbuch"`, `haushaltsbuch-backup-….json` | `js/backup.js` |
 
 Der Service Worker löscht beim Aktualisieren nur **eigene** alte Caches (`haushaltsbuch-…`). Aus dem Cache der
