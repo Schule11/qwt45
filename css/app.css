@@ -779,7 +779,8 @@ select.field {
 
 /* ---------- Buchungsliste ---------- */
 
-.filters { display: grid; gap: 10px; margin-bottom: 8px; }
+/* Abstand zwischen allen Kästen: 16 px (wie .card) */
+.filters { display: grid; gap: 10px; margin-bottom: 16px; }
 
 /* Suche und Filter-Knopf in einer Zeile */
 .search-row { display: flex; gap: 8px; }
@@ -835,7 +836,7 @@ select.field {
 }
 .filter-row .field { font-size: 16px; min-height: 44px; padding: 8px 34px 8px 12px; background-position: right 11px center; }
 
-.list-summary { font-size: 15px; color: var(--muted); margin: 14px 4px 0; }
+.list-summary { font-size: 15px; color: var(--muted); margin: -4px 4px 16px; } /* gehört zur Suche, 16 px bis zum Kasten */
 .list-summary .num { font-weight: 650; }
 
 /* Saldo rechts im Kopf eines Monats (Buchungsliste) */
@@ -897,7 +898,7 @@ select.field {
   grid-template-columns: repeat(3, 1fr);
   gap: 4px;
   padding: 4px;
-  margin-bottom: 18px;
+  margin-bottom: 16px;
   background: var(--surface-2);
   border-radius: 999px;
 }

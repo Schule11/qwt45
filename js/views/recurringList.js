@@ -58,7 +58,7 @@ export function openRecurringList(onClose = null) {
   mount(body,
     h('p', { class: 'hint', style: 'margin: 0 2px 4px' },
       'Die App bucht fällige Zahlungen automatisch, sobald du sie öffnest – auch Termine, an denen sie nicht offen war.'),
-    h('div', { style: 'margin: 14px 0 16px' },
+    h('div', { style: 'margin: 16px 0' },
       h('button', { type: 'button', class: 'btn primary block', id: 'rec-add', onclick: () => openBookingForm(null, { repeat: true }) },
         icon('repeat'), 'Neuer Dauerauftrag')),
     list);
