@@ -11,14 +11,13 @@ import { saveFile, prefersShare } from '../files.js';
 import { shiftMonth } from '../hours.js';
 import { statBlock } from './components.js';
 import { showBookings } from './bookings.js';
-import { monthlyChart, cumulativeChart, shareBar, ringChart } from './charts.js';
+import { monthlyChart, shareBar, ringChart } from './charts.js';
 import { catTile } from './catIcons.js';
 
 // Auswahl bleibt erhalten, solange die App offen ist
 const view = {
   month: todayISO().slice(0, 7),
   year: new Date().getFullYear(),
-  chart: 'months', // Jahr: 'months' (je Monat) | 'cumulative' (aufsummiert)
 };
 
 /** Finanzen → Monat mit diesem Monat ("JJJJ-MM") öffnen, z. B. von der Übersicht */
@@ -81,7 +80,7 @@ function categoryRow(c, total, filter, { slot = null, bar = false } = {}) {
   catTile(categoryById(c.id), { slot }),
   h('div', { class: 'report-main' },
     h('div', { class: 'report-name' }, c.name),
-    h('div', { class: 'report-sub' }, `${c.count} ${c.count === 1 ? 'Buchung' : 'Buchungen'} · ${pct} %`),
+    h('div', { class: 'report-sub' }, `${c.count}\u00a0${c.count === 1 ? 'Buchung' : 'Buchungen'} · ${pct}\u00a0%`),
     bar ? shareBar(c.cents, total, c.type) : null),
   h('div', { class: `report-amt ${c.type === 'income' ? 'pos' : 'neg'}` }, formatSigned(c.cents, c.type)));
 }
@@ -188,32 +187,7 @@ export function renderYear(root, rerender) {
     return;
   }
 
-  // --- Diagramm: je Monat oder aufsummiert (umschaltbar) ---
-  const now = new Date();
-  const prevReport = yearReport(view.year - 1);
-  const lastMonth = view.year === now.getFullYear() ? now.getMonth() : view.year > now.getFullYear() ? 0 : 11;
-  const chartBox = h('div');
-  const drawChart = () => chartBox.replaceChildren(view.chart === 'months'
-    ? monthlyChart(r.months, { year: view.year })
-    : cumulativeChart({
-      year: view.year,
-      current: r.months.map((m) => m.balance),
-      previous: prevReport.bookings.length ? prevReport.months.map((m) => m.balance) : null,
-      lastMonth,
-    }));
-  const chartSwitch = h('div', { class: 'segmented chart-switch', role: 'group', 'aria-label': 'Diagramm' },
-    [['months', 'Je Monat'], ['cumulative', 'Saldo im Verlauf']].map(([key, label]) => h('button', {
-      type: 'button',
-      'aria-pressed': String(view.chart === key),
-      onclick: (e) => {
-        view.chart = key;
-        for (const b of e.currentTarget.parentElement.children) b.setAttribute('aria-pressed', String(b === e.currentTarget));
-        drawChart();
-      },
-    }, label)));
-  drawChart();
-
-  // --- Monate als Liste (antippen = Auswertung dieses Monats) ---
+  // --- Monate als Liste: nur der Saldo (grün/rot); antippen = Auswertung dieses Monats ---
   const monthRows = r.months
     .map((m, i) => ({ ...m, i }))
     .filter((m) => m.count)
@@ -224,19 +198,15 @@ export function renderYear(root, rerender) {
       'aria-label': `${MONTHS[m.i]} ${view.year}: Saldo ${formatBalance(m.balance)}. Auswertung öffnen`,
       onclick: () => showMonth(`${view.year}-${String(m.i + 1).padStart(2, '0')}`),
     },
-    h('div', { class: 'row-main' },
-      h('div', { class: 'row-title' }, MONTHS[m.i]),
-      h('div', { class: 'row-sub' },
-        h('span', { class: 'pos' }, formatSigned(m.income, 'income')),
-        h('span', null, '·'),
-        h('span', { class: 'neg' }, formatSigned(m.expense, 'expense')))),
-    h('div', { class: `amt ${m.balance < 0 ? 'neg' : ''}` }, formatBalance(m.balance)),
+    h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, MONTHS[m.i])),
+    h('div', { class: `amt ${m.balance > 0 ? 'pos' : m.balance < 0 ? 'neg' : ''}`.trim() }, formatBalance(m.balance)),
     h('span', { class: 'chevron', 'aria-hidden': 'true' }, '›')));
 
   const filter = { year: String(view.year) };
   mount(root,
     head,
-    h('section', { class: 'card' }, chartSwitch, chartBox),
+    h('h2', { class: 'section-title' }, 'Einnahmen und Ausgaben je Monat'),
+    h('section', { class: 'card' }, monthlyChart(r.months, { year: view.year })),
     h('h2', { class: 'section-title' }, 'Monate'),
     h('div', { class: 'rows' }, monthRows),
     r.categories.expense.length ? expenseCard(r, filter) : null,
