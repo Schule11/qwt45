@@ -54,7 +54,8 @@ function recentCard() {
     .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1))
     .slice(0, 3);
   return h('section', { class: 'card list-card', id: 'ov-recent' },
-    cardHead('history', 'Zuletzt erfasst'),
+    // Kopf mit › wie bei den anderen Kästen; führt zu allen Buchungen
+    cardHead('history', 'Zuletzt erfasst', { href: '#/finanzen/buchungen' }),
     recent.length
       ? h('div', { class: 'rows' },
         recent.map(bookingRow),

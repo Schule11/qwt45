@@ -65,8 +65,11 @@ export function statBlock(sums, { key = null } = {}) {
  * Symbol (iconName) nur auf der Übersicht: dort führen die Kästen in verschiedene Bereiche und das
  * Symbol hilft beim schnellen Erkennen. Auf allen anderen Seiten iconName = null (nur Text).
  */
-export function cardHead(iconName, title, { chevron = false, aside = null } = {}) {
-  return h('div', { class: iconName ? 'ov-head' : 'ov-head plain' },
+export function cardHead(iconName, title, { chevron = false, aside = null, href = null } = {}) {
+  const cls = `${iconName ? 'ov-head' : 'ov-head plain'}${href ? ' head-link' : ''}`;
+  // href: nur der Kopf ist ein Link mit › (z. B. „Zuletzt erfasst“, dessen Zeilen selbst antippbar sind)
+  if (href) chevron = true;
+  return h(href ? 'a' : 'div', { class: cls, href },
     iconName ? h('span', { class: 'ov-icon' }, icon(iconName, 22)) : null,
     // In einem antippbaren Kasten (Knopf) ist keine Überschrift erlaubt – dort reicht ein span
     h(chevron ? 'span' : 'h2', { class: 'ov-title' }, title),

@@ -400,6 +400,9 @@ a { color: var(--accent-ink); }
   white-space: nowrap;
 }
 .ov-head .chevron { font-size: 26px; }
+/* Nur der Kopf ist antippbar (Kasten mit eigenen antippbaren Zeilen, z. B. „Zuletzt erfasst“) */
+.head-link { color: inherit; text-decoration: none; }
+.head-link:active { background: var(--surface-2); }
 
 .pos { color: var(--income); }
 .neg { color: var(--expense); }
