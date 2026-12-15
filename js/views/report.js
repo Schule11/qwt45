@@ -65,19 +65,14 @@ export function showYear(year) {
  */
 function periodNav({ options, value, label, onChange }) {
   const i = options.findIndex(([v]) => String(v) === String(value));
-  // Sichtbar ist nur der Text mit ⌄; die (unsichtbare) Klappliste liegt darüber und öffnet beim Tippen
-  const select = h('select', { class: 'period-select', 'aria-label': `${label} wählen`, onchange: (e) => onChange(e.target.value) },
-    [...options].reverse().map(([v, text]) => h('option', { value: String(v) }, text)));
-  select.value = String(value);
+  // Blättern nur mit ‹ und › – der Monat bzw. das Jahr in der Mitte ist reiner Text
   const arrow = (dir, aria, disabled) => h('button', {
     type: 'button', class: 'round-btn nav-arrow', 'aria-label': aria, disabled,
     onclick: () => onChange(options[i + dir][0]),
   }, icon(dir < 0 ? 'back' : 'forward', 20));
   return h('div', { class: 'period-nav' },
     arrow(-1, label === 'Monat' ? 'Vorheriger Monat' : 'Vorheriges Jahr', i <= 0),
-    h('div', { class: 'period-select-wrap' },
-      h('span', { class: 'period-label', 'aria-hidden': 'true' }, options[i]?.[1] ?? String(value), icon('chevronDown', 18)),
-      select),
+    h('div', { class: 'period-label', 'data-value': String(value), 'aria-live': 'polite' }, options[i]?.[1] ?? String(value)),
     arrow(1, label === 'Monat' ? 'Nächster Monat' : 'Nächstes Jahr', i >= options.length - 1));
 }
 
