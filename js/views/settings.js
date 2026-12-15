@@ -120,6 +120,7 @@ export function render(root) {
       h('div', { class: 'kv' }, h('span', null, 'Gespeicherte Buchungen'), h('span', null, String(state.bookings.length))),
       h('div', { class: 'kv' }, h('span', null, 'Erfasste Monate (Überstunden)'), h('span', null, String(state.hours.length))),
       h('div', { class: 'kv' }, h('span', null, 'Speicher'), storageInfo)),
+    h('p', { class: 'credit' }, 'Pichouuu❤️'),
   );
 }
 
@@ -131,7 +132,8 @@ export async function doExport(btn) {
     const { file, counts } = await createBackupFile();
     const share = prefersShare(file);
     const text = h('div', null,
-      h('p', null, `${counts.bookings} Buchungen, ${counts.hours} Monate Überstunden und ${counts.receipts} Belegfotos · ${formatSize(file.size)}`),
+      h('p', null, `${counts.bookings} Buchungen und ${counts.hours} Monate Überstunden`
+        + `${counts.receipts ? ` (dazu ${counts.receipts} Belegfotos aus früheren Versionen)` : ''} · ${formatSize(file.size)}`),
       h('p', null, share
         ? 'Tippe auf „Sichern“ und wähle dann „In Dateien sichern“ → iCloud Drive. So liegt das Backup nicht nur auf dem Handy.'
         : 'Die Datei wird in deinen Download-Ordner geladen. Bewahre sie an einem sicheren Ort auf.'));
@@ -176,7 +178,8 @@ async function doImport(file) {
   const mode = await choiceDialog({
     title: 'Backup einspielen',
     text: h('div', null,
-      h('p', null, `Backup vom ${date}: ${backup.bookings.length} Buchungen, ${backup.hours.length} Monate Überstunden, ${backup.receipts.length} Belegfotos.`),
+      h('p', null, `Backup vom ${date}: ${backup.bookings.length} Buchungen, ${backup.hours.length} Monate Überstunden`
+        + `${backup.receipts.length ? `, ${backup.receipts.length} Belegfotos aus früheren Versionen` : ''}.`),
       h('p', null, h('strong', null, 'Zusammenführen: '), 'Buchungen und Monate aus dem Backup kommen dazu, nichts wird doppelt. Das jeweils Neuere gilt.'),
       h('p', null, h('strong', null, 'Ersetzen: '), 'Alle Daten auf diesem Gerät werden gelöscht und durch das Backup ersetzt.')),
     buttons: [

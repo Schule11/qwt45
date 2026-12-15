@@ -5,7 +5,7 @@
 // Bei jeder Änderung an der App: VERSION erhöhen (und in js/config.js),
 // damit Handys die neuen Dateien laden.
 
-const VERSION = '1.4.0';
+const VERSION = '1.5.0';
 // Eigener Präfix: Alle Apps unter schule11.github.io teilen sich dieselben Caches.
 // Gleiche Namen würden sich gegenseitig überschreiben oder löschen.
 const PREFIX = 'haushaltsbuch-';
@@ -27,7 +27,6 @@ const FILES = [
   'js/files.js',
   'js/format.js',
   'js/hours.js',
-  'js/image.js',
   'js/notices.js',
   'js/pdf.js',
   'js/recurring.js',

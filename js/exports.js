@@ -31,7 +31,7 @@ export function csvFile(rows, name) {
 /** Alle Buchungen eines Jahres, eine Zeile pro Buchung */
 export function bookingsCsv(year) {
   const r = yearReport(year);
-  const rows = [['Datum', 'Art', 'Kategorie', 'Beschreibung', 'Einnahme (EUR)', 'Ausgabe (EUR)', 'Beleg'].map(textCell)];
+  const rows = [['Datum', 'Art', 'Kategorie', 'Beschreibung', 'Einnahme (EUR)', 'Ausgabe (EUR)'].map(textCell)];
   for (const b of r.bookings) {
     rows.push([
       textCell(formatDate(b.date)),
@@ -40,11 +40,10 @@ export function bookingsCsv(year) {
       textCell(b.description),
       b.type === 'income' ? moneyCell(b.amountCents) : '',
       b.type === 'expense' ? moneyCell(b.amountCents) : '',
-      textCell(b.receiptId ? 'ja' : ''),
     ]);
   }
   rows.push([]);
-  rows.push(['', '', '', textCell('Summe'), moneyCell(r.totals.income), moneyCell(r.totals.expense), '']);
+  rows.push(['', '', '', textCell('Summe'), moneyCell(r.totals.income), moneyCell(r.totals.expense)]);
   return csvFile(rows, `haushaltsbuch-buchungen-${year}.csv`);
 }
 
@@ -163,13 +162,12 @@ export function reportPdf(year) {
     pdf.text(formatBalance(r.totals.balance), cols[2], y, { size: 10, bold: true, align: 'right' });
 
     // --- Einzelbuchungen ---
-    const X = { date: M, cat: M + 58, desc: M + 182, receipt: M + 420 };
+    const X = { date: M, cat: M + 58, desc: M + 182 };
     const tableHead = () => {
       y += 12;
       pdf.text('Datum', X.date, y, { size: 8.5, color: GREY });
       pdf.text('Kategorie', X.cat, y, { size: 8.5, color: GREY });
       pdf.text('Beschreibung', X.desc, y, { size: 8.5, color: GREY });
-      pdf.text('Beleg', X.receipt, y, { size: 8.5, color: GREY });
       pdf.text('Betrag', R, y, { size: 8.5, color: GREY, align: 'right' });
       y += 3;
     };
@@ -189,8 +187,7 @@ export function reportPdf(year) {
       y += 13;
       pdf.text(formatDate(b.date), X.date, y, { size: 9 });
       pdf.text(categoryName(b.categoryId), X.cat, y, { size: 9, maxWidth: 118 });
-      pdf.text(b.description, X.desc, y, { size: 9, maxWidth: 230 });
-      pdf.text(b.receiptId ? 'ja' : '', X.receipt, y, { size: 9 });
+      pdf.text(b.description, X.desc, y, { size: 9, maxWidth: R - X.desc - 80 }); // Platz für den Betrag rechts
       pdf.text(formatSigned(b.amountCents, b.type), R, y, { size: 9, align: 'right', color: b.type === 'income' ? GREEN : RED });
       y += 2;
     }

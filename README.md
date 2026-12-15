@@ -35,7 +35,7 @@ Eine kleine App für den eigenen Haushalt mit zwei Aufgaben:
 
 | Bereich | Was du dort machst |
 |---|---|
-| **+ (runder Knopf neben der Menüleiste)** | Neue Buchung: Ausgabe oder Einnahme, Betrag, Kategorie, Beschreibung, Datum, Beleg (Foto oder PDF, optional). Oben rechts ✓ speichert, ✕ bricht ab. |
+| **+ (runder Knopf neben der Menüleiste)** | Neue Buchung: Ausgabe oder Einnahme, Betrag, Kategorie, Beschreibung, Datum. Oben rechts ✓ speichert, ✕ bricht ab. |
 | **Übersicht** | Einnahmen, Ausgaben und Saldo für den aktuellen Monat und das gewählte Jahr, dazu dein Überstunden-Stand und die zuletzt erfassten Buchungen |
 | **Menüleiste unten** | Drei Reiter: Übersicht, Finanzen, Stunden – daneben der **+**-Knopf |
 | **Finanzen** | Oben der Umschalter **Buchungen \| Monat \| Jahr**. *Buchungen:* alle Buchungen nach Monaten (mit Saldo je Monat). Oben die **Suche** und daneben der **Filter-Knopf** (Art, Zeitraum, Kategorie); aktive Filter stehen als kleine Schilder unter der Suche und lassen sich dort mit ✕ entfernen, der Knopf zeigt ihre Anzahl. Mit Suche oder Filter erscheint die Summe der Treffer. Antippen zum Bearbeiten oder Löschen. Oben rechts (⟲) die **Daueraufträge**. *Monat:* mit ‹ › blättern (ein Tipp auf den Monatsnamen springt direkt), Ergebnis, Ring **„Wohin ging das Geld?“** mit den Ausgaben-Kategorien, Einnahmen nach Kategorie. *Jahr:* Ergebnis mit **Exportieren** (PDF, CSV), Diagramm umschaltbar „Je Monat“/„Saldo im Verlauf“ (mit Vorjahr), Liste der Monate (antippen öffnet den Monat), Ring und Kategorien |
@@ -131,7 +131,8 @@ Deine Daten liegen nur auf dem Handy. Die App erinnert dich regelmäßig an ein 
 
 **Backup erstellen:** *Einstellungen → Backup erstellen → Sichern …* und im Teilen-Menü
 **In Dateien sichern → iCloud Drive** wählen. Die Datei heißt z. B. `haushaltsbuch-backup-2026-11-22.json` und
-enthält alle Buchungen, Daueraufträge, Überstunden, Kategorien, Einstellungen und Belegfotos.
+enthält alle Buchungen, Daueraufträge, Überstunden, Kategorien und Einstellungen. (Belegfotos gibt es seit Version 1.5.0
+nicht mehr; falls aus früheren Versionen welche gespeichert sind, bleiben sie im Backup erhalten.)
 
 **Backup einspielen** (neues Handy, nach Neuinstallation, am Laptop): *Einstellungen → Backup einspielen*.
 **Zusammenführen** (empfohlen): Neues kommt dazu, nichts wird doppelt, das jeweils Neuere gilt.

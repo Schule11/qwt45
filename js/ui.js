@@ -40,8 +40,6 @@ function appendChildren(el, children) {
 // ---------- Symbole ----------
 
 const ICONS = {
-  camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
-  receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
   close: '<path d="M6 6l12 12M18 6 6 18"/>',
   back: '<path d="M15 5l-7 7 7 7"/>',
   forward: '<path d="M9 5l7 7-7 7"/>',
@@ -150,23 +148,6 @@ export async function confirmDialog({ title, text, confirmLabel = 'OK', cancelLa
 
 export function alertDialog({ title, text, label = 'OK' }) {
   return choiceDialog({ title, text, buttons: [{ label, value: true, kind: 'primary' }] });
-}
-
-// ---------- Vollbild-Bildansicht ----------
-
-export function openImageViewer(url, alt = 'Beleg') {
-  const close = () => {
-    viewer.remove();
-    document.removeEventListener('keydown', onKey);
-  };
-  const onKey = (e) => { if (e.key === 'Escape') close(); };
-  const viewer = h('div', { class: 'viewer', role: 'dialog', 'aria-label': alt },
-    h('div', { class: 'viewer-bar' },
-      h('button', { type: 'button', class: 'btn-text', onclick: close }, 'Schließen')),
-    h('div', { class: 'viewer-img', onclick: (e) => { if (e.target === e.currentTarget) close(); } },
-      h('img', { src: url, alt })));
-  document.addEventListener('keydown', onKey);
-  document.body.append(viewer);
 }
 
 // ---------- Gerät ----------

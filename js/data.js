@@ -1,7 +1,7 @@
 // Daten der App: Alles wird beim Start in den Arbeitsspeicher geladen
 // (das sind auch nach Jahren nur ein paar tausend Einträge) und bei jeder
 // Änderung sofort in die Datenbank auf dem Gerät geschrieben.
-// Nur die Belegfotos bleiben in der Datenbank und werden bei Bedarf geladen.
+// Belegfotos aus früheren Versionen bleiben in der Datenbank (und im Backup), werden aber nicht mehr angezeigt.
 
 import * as db from './db.js';
 import { DEFAULT_SETTINGS, defaultCategoryRecords } from './defaults.js';
@@ -11,7 +11,7 @@ import { DEFAULT_SETTINGS, defaultCategoryRecords } from './defaults.js';
  * {
  *   id, type: 'income'|'expense', date: 'JJJJ-MM-TT',
  *   amountCents: Integer, categoryId, description,
- *   receiptId: ID des Belegfotos oder null,
+ *   receiptId: ID eines Belegfotos aus früheren Versionen oder null,
  *   recurringId: ID des Dauerauftrags, aus dem die Buchung entstanden ist (sonst fehlt das Feld),
  *   createdAt, updatedAt
  * }
@@ -277,9 +277,9 @@ export function bookingMonths(currentYm) {
 
 /**
  * Speichert eine neue oder geänderte Buchung.
- * receiptChange: { add: { data, type, width, height } } | { remove: true } | null
+ * (Ein Belegfoto aus einer früheren Version bleibt dabei unverändert erhalten.)
  */
-export async function saveBooking(input, receiptChange = null) {
+export async function saveBooking(input) {
   const existing = input.id ? state.bookings.find((b) => b.id === input.id) : null;
   const now = nowISO();
   const booking = {
@@ -292,25 +292,7 @@ export async function saveBooking(input, receiptChange = null) {
     updatedAt: now,
   };
 
-  let newReceipt = null;
-  let oldReceiptId = null;
-  if (receiptChange?.add) {
-    newReceipt = { ...receiptChange.add, id: uid('r'), createdAt: now };
-    oldReceiptId = existing?.receiptId || null;
-    booking.receiptId = newReceipt.id;
-  } else if (receiptChange?.remove) {
-    oldReceiptId = existing?.receiptId || null;
-    booking.receiptId = null;
-  }
-
-  await db.write(['bookings', 'receipts', 'tombstones'], (s) => {
-    s.bookings.put(booking);
-    if (newReceipt) s.receipts.put(newReceipt);
-    if (oldReceiptId) {
-      s.receipts.delete(oldReceiptId);
-      s.tombstones.put({ id: oldReceiptId, kind: 'receipt', deletedAt: now });
-    }
-  });
+  await db.write(['bookings'], (s) => s.bookings.put(booking));
 
   replaceInState(state.bookings, booking);
   requestPersistentStorage();
@@ -367,16 +349,6 @@ export async function deleteHours(ym) {
   });
   state.hours = state.hours.filter((x) => x.id !== id);
   emitChange();
-}
-
-// ---------- Belegfotos ----------
-
-export function getReceipt(id) {
-  return db.get('receipts', id);
-}
-
-export function receiptToBlob(receipt) {
-  return new Blob([receipt.data], { type: receipt.type || 'image/jpeg' });
 }
 
 // ---------- Einstellungen ----------

@@ -2,15 +2,13 @@
 // Mit dem Schalter "Wiederholen" wird daraus ein Dauerauftrag; dasselbe Formular
 // bearbeitet auch bestehende Daueraufträge (Option `recurring`).
 
-import { h, icon, toast, confirmDialog, choiceDialog, openImageViewer, isTouchDevice } from '../ui.js';
+import { h, icon, toast, confirmDialog, choiceDialog, isTouchDevice } from '../ui.js';
 import {
-  state, categoriesFor, categoryById, saveBooking, deleteBooking, getReceipt, receiptToBlob, recentCategoryIds,
+  state, categoriesFor, categoryById, saveBooking, deleteBooking, recentCategoryIds,
 } from '../data.js';
 import { disclosurePicker, pickerOption } from './picker.js';
 import { catTile } from './catIcons.js';
 import { parseAmount, centsToInput, todayISO, formatMoney, formatDate } from '../format.js';
-import { prepareReceipt } from '../image.js';
-import { openFile } from '../files.js';
 import { storageKey } from '../config.js';
 import { registerForm } from './formState.js';
 import {
@@ -47,14 +45,9 @@ export function openBookingForm(existing = null, { recurring = null, repeat = fa
     repeat: recEdit || repeat,   // Dauerauftrag?
     interval: recurring?.interval || 1,
     endMode: recEdit && recurring.limit != null ? 'count' : 'never',
-    receiptId: existing?.receiptId || null, // gespeichertes Foto
-    newReceipt: null,                        // neu gewähltes Foto
-    removeReceipt: false,
-    receiptBusy: false,
     saving: false,
     dirty: false,
   };
-  const objectUrls = [];
 
   // ---------- Elemente ----------
 
@@ -161,10 +154,6 @@ export function openBookingForm(existing = null, { recurring = null, repeat = fa
       h('span', { class: 'chevron', 'aria-hidden': 'true' }, '›')),
     h('p', { class: 'hint' }, 'Änderungen hier gelten nur für diese eine Buchung.')) : null;
 
-  const fileInput = h('input', { type: 'file', accept: 'image/*,application/pdf,.pdf', hidden: true, onchange: onFileChosen });
-  const receiptRow = h('div', { class: 'receipt-row' });
-  const receiptWrap = h('div', null, h('div', { class: 'lbl' }, 'Beleg (optional)'), receiptRow, fileInput);
-
   const errorBox = h('p', { class: 'form-error', role: 'alert', hidden: true });
   const saveBtn = h('button', { type: 'submit', class: 'btn primary block' }, 'Speichern');
   const saveBtnTop = h('button', { type: 'submit', class: 'round-btn confirm', 'aria-label': 'Speichern' }, icon('check', 24));
@@ -194,7 +183,6 @@ export function openBookingForm(existing = null, { recurring = null, repeat = fa
       dateInput,
       dateHint,
 
-      receiptWrap,
       fromRecInfo,
 
       errorBox,
@@ -238,7 +226,6 @@ export function openBookingForm(existing = null, { recurring = null, repeat = fa
   /** Wiederholen an/aus: Felder, Beschriftungen und Zusammenfassung anpassen */
   function updateRepeat() {
     repeatWrap.hidden = !st.repeat;
-    receiptWrap.hidden = st.repeat; // Belege gehören zu einzelnen Buchungen
     saveBtn.textContent = st.repeat && !recEdit ? 'Dauerauftrag speichern' : 'Speichern';
     dateLabel.textContent = recEdit ? 'Nächste Zahlung am' : st.repeat ? 'Erste Zahlung am' : 'Datum';
     dateHint.hidden = !st.repeat;
@@ -298,78 +285,10 @@ export function openBookingForm(existing = null, { recurring = null, repeat = fa
 
   function clearError() { errorBox.hidden = true; }
 
-  // ---------- Belegfoto ----------
-
-  function urlFor(blob) {
-    const url = URL.createObjectURL(blob);
-    objectUrls.push(url);
-    return url;
-  }
-
-  function thumb(rec) {
-    const blob = receiptToBlob(rec);
-    if ((rec.type || '').includes('pdf')) {
-      const file = new File([blob], rec.name || 'Beleg.pdf', { type: 'application/pdf' });
-      return h('button', { type: 'button', class: 'receipt-thumb receipt-pdf', 'aria-label': 'PDF-Beleg öffnen', onclick: () => openFile(file) },
-        icon('receipt', 26), h('span', null, 'PDF'));
-    }
-    const url = urlFor(blob);
-    return h('button', { type: 'button', class: 'receipt-thumb', 'aria-label': 'Beleg ansehen', onclick: () => openImageViewer(url) },
-      h('img', { src: url, alt: 'Beleg' }));
-  }
-
-  async function renderReceipt() {
-    if (st.receiptBusy) {
-      receiptRow.replaceChildren(h('span', { class: 'muted' }, 'Beleg wird verarbeitet …'));
-      return;
-    }
-    const addBtn = (label) => h('button', { type: 'button', class: 'btn', onclick: () => fileInput.click() }, icon('camera'), label);
-    const removeBtn = h('button', {
-      type: 'button',
-      class: 'btn-text danger',
-      onclick: () => { st.newReceipt = null; st.removeReceipt = !!st.receiptId; st.dirty = true; renderReceipt(); },
-    }, 'Entfernen');
-
-    if (st.newReceipt) {
-      receiptRow.replaceChildren(thumb(st.newReceipt), addBtn('Ersetzen'), removeBtn);
-      return;
-    }
-    if (st.receiptId && !st.removeReceipt) {
-      receiptRow.replaceChildren(h('span', { class: 'muted' }, 'Beleg wird geladen …'));
-      const rec = await getReceipt(st.receiptId).catch(() => null);
-      if (st.newReceipt || st.removeReceipt) return; // inzwischen geändert
-      if (rec) {
-        receiptRow.replaceChildren(thumb(rec), addBtn('Ersetzen'), removeBtn);
-      } else {
-        receiptRow.replaceChildren(h('span', { class: 'muted' }, 'Beleg nicht gefunden.'), addBtn('Beleg hinzufügen'));
-      }
-      return;
-    }
-    receiptRow.replaceChildren(addBtn('Beleg hinzufügen'));
-  }
-
-  async function onFileChosen() {
-    const file = fileInput.files?.[0];
-    fileInput.value = '';
-    if (!file) return;
-    st.receiptBusy = true;
-    renderReceipt();
-    try {
-      st.newReceipt = await prepareReceipt(file); // Foto verkleinern oder PDF übernehmen
-      st.removeReceipt = false;
-      st.dirty = true;
-    } catch (err) {
-      showError(err.message || 'Der Beleg konnte nicht verarbeitet werden.');
-    } finally {
-      st.receiptBusy = false;
-      renderReceipt();
-    }
-  }
-
   // ---------- Speichern / Löschen / Schließen ----------
 
   async function save() {
-    if (st.saving || st.receiptBusy) return;
+    if (st.saving) return;
     const cat = categoryById(st.categoryId);
     const cents = parseAmount(amountInput.value);
     if (cents == null || cents <= 0) {
@@ -385,9 +304,6 @@ export function openBookingForm(existing = null, { recurring = null, repeat = fa
     saveBtn.disabled = true;
     saveBtnTop.disabled = true;
     try {
-      const receiptChange = st.newReceipt
-        ? { add: { data: st.newReceipt.data, type: st.newReceipt.type, width: st.newReceipt.width, height: st.newReceipt.height, name: st.newReceipt.name || null } }
-        : (st.removeReceipt ? { remove: true } : null);
       await saveBooking({
         id: existing?.id,
         type: st.type,
@@ -395,7 +311,7 @@ export function openBookingForm(existing = null, { recurring = null, repeat = fa
         amountCents: cents,
         categoryId: cat.id,
         description: descInput.value.trim(),
-      }, receiptChange);
+      });
       setLastType(st.type);
       close();
       toast(isEdit ? 'Änderung gespeichert' : `${st.type === 'income' ? 'Einnahme' : 'Ausgabe'} gespeichert`);
@@ -556,7 +472,6 @@ export function openBookingForm(existing = null, { recurring = null, repeat = fa
     document.removeEventListener('keydown', onKey);
     sheet.remove();
     document.body.classList.remove('sheet-open');
-    for (const url of objectUrls) URL.revokeObjectURL(url);
     done();
   }
 
@@ -564,7 +479,6 @@ export function openBookingForm(existing = null, { recurring = null, repeat = fa
 
   updateRepeat();
   renderCategories();
-  renderReceipt();
 
   document.body.append(sheet);
   document.body.classList.add('sheet-open');
