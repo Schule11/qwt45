@@ -54,7 +54,7 @@ export function yearReport(year) {
 }
 
 /**
- * Feste Farbe je Kategorie (für den Ring "Wohin ging das Geld?"): Die über die ganze
+ * Feste Farbe je Kategorie (für die Ringe "Wohin ging das Geld?" / "Woher kam das Geld?"): Die über die ganze
  * Zeit größten Kategorien bekommen die Farbplätze 1 bis max, alle anderen zählen
  * zu "Weitere". So behält eine Kategorie ihre Farbe, egal welcher Monat gezeigt wird.
  * Ergebnis: Map(categoryId → Platz 1…max)

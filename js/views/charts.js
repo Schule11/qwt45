@@ -146,10 +146,7 @@ export function monthlyChart(months, { year, onOpen = null }) {
   let selected = Math.max(0, months.reduce((last, m, i) => (m.income || m.expense ? i : last), 0));
   return h('div', null,
     legend([{ key: 'k-income', label: 'Einnahmen' }, { key: 'k-expense', label: 'Ausgaben' }]),
-    chartShell(`Einnahmen und Ausgaben pro Monat ${year}`, draw),
-    h('p', { class: 'chart-note' }, onOpen
-      ? 'Achse in Euro. Tippe auf einen Monat, um ihn zu öffnen.'
-      : 'Achse in Euro. Tippe auf einen Monat, um seine Werte zu sehen.'));
+    chartShell(`Einnahmen und Ausgaben pro Monat ${year}`, draw));
 }
 
 // ---------- Überstunden pro Monat ----------
@@ -235,7 +232,7 @@ export function hoursChart(rows, { year, fmt }) {
 // ---------- Ring: Wohin ging das Geld? ----------
 
 /**
- * Ringdiagramm der Ausgaben nach Kategorie.
+ * Ringdiagramm nach Kategorie (Ausgaben oder Einnahmen; caption steht in der Mitte).
  * parts: [{ id, name, cents, slot }] – slot 1–6 = feste Farbe der Kategorie, 0 = "Weitere".
  * Die farbigen Teile stehen in Platz-Reihenfolge (geprüfte Farbfolge), danach "Weitere" in Grau.
  * In der Mitte die Summe; ein Tipp auf einen Teil zeigt dort Name, Betrag und Anteil.
@@ -304,10 +301,4 @@ export function ringChart(parts, { caption = 'Ausgaben' } = {}) {
   center.addEventListener('click', () => { selected = null; show(null); });
   show(null);
   return wrap;
-}
-
-/** Dünner Anteilsbalken (z. B. Anteil einer Kategorie an allen Einnahmen) */
-export function shareBar(part, total, kind) {
-  const pct = total > 0 ? Math.max(1, Math.round((part / total) * 100)) : 0;
-  return h('div', { class: 'share', 'aria-hidden': 'true' }, h('div', { class: `share-fill ${kind}`, style: `width: ${pct}%` }));
 }

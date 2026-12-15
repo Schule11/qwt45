@@ -1260,10 +1260,6 @@ dialog.dlg::backdrop { background: rgba(0, 0, 0, 0.45); }
 .chart-tip-label { color: var(--muted); }
 
 /* Anteilsbalken in den Kategorie-Zeilen */
-.share { height: 6px; margin-top: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; max-width: 240px; }
-.share-fill { height: 100%; border-radius: 3px; }
-.share-fill.income { background: var(--chart-income); }
-.share-fill.expense { background: var(--chart-expense); }
 
 /* ---------- Überstunden ---------- */
 

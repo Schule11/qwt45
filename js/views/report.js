@@ -11,7 +11,7 @@ import { saveFile, prefersShare } from '../files.js';
 import { shiftMonth } from '../hours.js';
 import { statBlock, cardHead } from './components.js';
 import { showBookings } from './bookings.js';
-import { monthlyChart, shareBar, ringChart } from './charts.js';
+import { monthlyChart, ringChart } from './charts.js';
 import { catTile } from './catIcons.js';
 
 // Auswahl bleibt erhalten, solange die App offen ist
@@ -76,21 +76,29 @@ function periodNav({ options, value, label, onChange }) {
     arrow(1, label === 'Monat' ? 'Nächster Monat' : 'Nächstes Jahr', i >= options.length - 1));
 }
 
-/** Ring "Wohin ging das Geld?" mit Liste der Ausgaben-Kategorien (Farbe der Symbol-Kachel = Teil im Ring) */
-function expenseCard(r, filter) {
-  const list = r.categories.expense;
-  const slots = categorySlots('expense');
+const CATEGORY_CARD = {
+  expense: { title: 'Wohin ging das Geld?', caption: 'Ausgaben', className: 'expense-card' },
+  income: { title: 'Woher kam das Geld?', caption: 'Einnahmen', className: 'income-card' },
+};
+
+/**
+ * Ring mit Liste der Kategorien – „Wohin ging das Geld?“ (Ausgaben) bzw. „Woher kam das Geld?“ (Einnahmen).
+ * Die Farbe der Symbol-Kachel ist zugleich die Farbe des Ringteils (Legende).
+ */
+function categoryCard(r, filter, type) {
+  const list = r.categories[type];
+  if (!list.length) return null;
+  const { title, caption, className } = CATEGORY_CARD[type];
+  const slots = categorySlots(type);
   const parts = list.map((c) => ({ id: c.id || 'none', name: c.name, cents: c.cents, slot: slots.get(c.id) || 0 }));
-  return [
-    h('section', { class: 'card card-list ring-card' },
-      cardHead(null, 'Wohin ging das Geld?'),
-      ringChart(parts, { caption: 'Ausgaben' }),
-      catList(list.map((c, i) => categoryRow(c, r.totals.expense, filter, { slot: parts[i].slot })), 'expense')),
-  ];
+  return h('section', { class: `card card-list ring-card ${className}` },
+    cardHead(null, title),
+    ringChart(parts, { caption }),
+    catList(list.map((c, i) => categoryRow(c, r.totals[type], filter, { slot: parts[i].slot })), type));
 }
 
 /** Zeile einer Kategorie (antippen = Buchungen dieser Kategorie zeigen) */
-function categoryRow(c, total, filter, { slot = null, bar = false } = {}) {
+function categoryRow(c, total, filter, { slot = null } = {}) {
   const pct = total > 0 ? Math.round((c.cents / total) * 100) : 0;
   return h('button', {
     type: 'button',
@@ -100,19 +108,8 @@ function categoryRow(c, total, filter, { slot = null, bar = false } = {}) {
   catTile(categoryById(c.id), { slot }),
   h('div', { class: 'report-main' },
     h('div', { class: 'report-name' }, c.name),
-    h('div', { class: 'report-sub' }, `${c.count}\u00a0${c.count === 1 ? 'Buchung' : 'Buchungen'} · ${pct}\u00a0%`),
-    bar ? shareBar(c.cents, total, c.type) : null),
+    h('div', { class: 'report-sub' }, `${c.count}\u00a0${c.count === 1 ? 'Buchung' : 'Buchungen'} · ${pct}\u00a0%`)),
   h('div', { class: `report-amt ${c.type === 'income' ? 'pos' : 'neg'}` }, formatSigned(c.cents, c.type)));
-}
-
-function incomeCard(r, filter) {
-  const list = r.categories.income;
-  if (!list.length) return null;
-  return [
-    h('section', { class: 'card card-list income-card' },
-      cardHead(null, 'Woher kam das Geld?'),
-      catList(list.map((c) => categoryRow(c, r.totals.income, filter, { bar: list.length > 1 })), 'income')),
-  ];
 }
 
 // ---------- Monat ----------
@@ -149,8 +146,8 @@ export function renderMonth(root, rerender) {
   const filter = { month: view.month };
   mount(root,
     head,
-    r.categories.expense.length ? expenseCard(r, filter) : null,
-    incomeCard(r, filter),
+    categoryCard(r, filter, 'expense'),
+    categoryCard(r, filter, 'income'),
     h('p', { style: 'text-align:center; margin: 8px 0 0' },
       h('button', { type: 'button', class: 'btn-text', onclick: () => showBookings({ month: view.month }) },
         `Alle ${r.bookings.length} Buchungen im ${monthLabel(view.month)}`)),
@@ -235,7 +232,7 @@ export function renderYear(root, rerender) {
     h('section', { class: 'card list-card' },
       cardHead(null, 'Monate'),
       h('div', { class: 'rows' }, monthRows)),
-    r.categories.expense.length ? expenseCard(r, filter) : null,
-    incomeCard(r, filter),
+    categoryCard(r, filter, 'expense'),
+    categoryCard(r, filter, 'income'),
   );
 }
