@@ -9,7 +9,7 @@ import { yearReport, monthReport, categorySlots } from '../yearReport.js';
 import { bookingsCsv, summaryCsv, reportPdf } from '../exports.js';
 import { saveFile, prefersShare } from '../files.js';
 import { shiftMonth } from '../hours.js';
-import { statBlock } from './components.js';
+import { statBlock, cardHead } from './components.js';
 import { showBookings } from './bookings.js';
 import { monthlyChart, shareBar, ringChart } from './charts.js';
 import { catTile } from './catIcons.js';
@@ -82,8 +82,8 @@ function expenseCard(r, filter) {
   const slots = categorySlots('expense');
   const parts = list.map((c) => ({ id: c.id || 'none', name: c.name, cents: c.cents, slot: slots.get(c.id) || 0 }));
   return [
-    h('h2', { class: 'section-title' }, 'Wohin ging das Geld?'),
     h('section', { class: 'card card-list ring-card' },
+      cardHead('pie', 'Wohin ging das Geld?'),
       ringChart(parts, { caption: 'Ausgaben' }),
       catList(list.map((c, i) => categoryRow(c, r.totals.expense, filter, { slot: parts[i].slot })), 'expense')),
   ];
@@ -109,8 +109,8 @@ function incomeCard(r, filter) {
   const list = r.categories.income;
   if (!list.length) return null;
   return [
-    h('h2', { class: 'section-title' }, 'Einnahmen nach Kategorie'),
-    h('section', { class: 'card card-list' },
+    h('section', { class: 'card card-list income-card' },
+      cardHead('trendUp', 'Woher kam das Geld?'),
       catList(list.map((c) => categoryRow(c, r.totals.income, filter, { bar: list.length > 1 })), 'income')),
   ];
 }
@@ -226,13 +226,15 @@ export function renderYear(root, rerender) {
   const filter = { year: String(view.year) };
   mount(root,
     head,
-    h('h2', { class: 'section-title' }, 'Einnahmen und Ausgaben je Monat'),
-    h('section', { class: 'card' }, monthlyChart(r.months, {
-      year: view.year,
-      onOpen: (i) => showMonth(`${view.year}-${String(i + 1).padStart(2, '0')}`),
-    })),
-    h('h2', { class: 'section-title' }, 'Monate'),
-    h('div', { class: 'rows' }, monthRows),
+    h('section', { class: 'card' },
+      cardHead('chart', 'Einnahmen & Ausgaben'),
+      monthlyChart(r.months, {
+        year: view.year,
+        onOpen: (i) => showMonth(`${view.year}-${String(i + 1).padStart(2, '0')}`),
+      })),
+    h('section', { class: 'card list-card' },
+      cardHead('list', 'Monate'),
+      h('div', { class: 'rows' }, monthRows)),
     r.categories.expense.length ? expenseCard(r, filter) : null,
     incomeCard(r, filter),
   );

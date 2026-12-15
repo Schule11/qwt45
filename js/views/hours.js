@@ -65,16 +65,16 @@ export function render(root) {
 
   if (!state.hours.length) {
     mount(root, h('section', { class: 'card', style: 'margin-top: 16px' },
-      h('h2', { class: 'card-title' }, 'So funktioniert’s'),
+      cardHead('info', 'So funktioniert’s'),
       explainText()));
     return;
   }
 
   // Jahr: Summen und Monate
   const head = h('section', { class: 'card' },
-    h('div', { class: 'card-head' },
-      h('h2', { class: 'card-title' }, 'Jahr'),
-      h('div', { class: 'head-select' }, yearSelect(years, selectedYear, (v) => { selectedYear = Number(v); rerender(); }))),
+    cardHead('chart', 'Jahr', {
+      aside: h('div', { class: 'head-select' }, yearSelect(years, selectedYear, (v) => { selectedYear = Number(v); rerender(); })),
+    }),
     statRow('Gearbeitet', fmt(y.worked)),
     statRow('Ausbezahlt', fmt(y.paid)),
     statRow('Überstunden im Jahr', fmt(y.diff, true), y.diff < 0 ? 'neg' : ''),
@@ -88,16 +88,17 @@ export function render(root) {
 
   mount(root,
     head,
-    y.rows.length ? h('section', { class: 'card' }, hoursChart(y.rows, { year: selectedYear, fmt })) : null,
-    monthList(y),
-    h('h2', { class: 'section-title' }, 'Export'),
+    y.rows.length
+      ? h('section', { class: 'card' }, cardHead('plusMinus', 'Überstunden je Monat'), hoursChart(y.rows, { year: selectedYear, fmt }))
+      : null,
+    h('section', { class: 'card list-card' }, cardHead('list', 'Monate'), monthList(y)),
     h('section', { class: 'card' },
+      cardHead('download', 'Export'),
       h('div', { class: 'btn-pair', style: 'margin-top: 0' },
         exportBtn('Als PDF', hoursPdf),
         exportBtn('Als CSV', hoursCsv)),
       h('p', { class: 'hint', style: 'margin-bottom: 0' }, 'Alle erfassten Monate mit Stand – z. B. für ein Gespräch mit dem Arbeitgeber.')),
-    h('h2', { class: 'section-title' }, 'So rechnet die App'),
-    h('section', { class: 'card' }, explainText()),
+    h('section', { class: 'card' }, cardHead('info', 'So rechnet die App'), explainText()),
   );
 }
 

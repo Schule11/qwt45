@@ -59,11 +59,16 @@ export function statBlock(sums, { key = null } = {}) {
   ];
 }
 
-/** Kopf eines Kastens: Symbol im farbigen Feld, Titel, rechts optional › */
-export function cardHead(iconName, title, { chevron = false } = {}) {
+/**
+ * Kopf eines Kastens: Symbol im farbigen Feld und Titel – so beginnt jeder Kasten.
+ * Rechts optional › (ganzer Kasten antippbar) oder ein eigenes Element (aside, z. B. Saldo oder Jahresauswahl).
+ */
+export function cardHead(iconName, title, { chevron = false, aside = null } = {}) {
   return h('div', { class: 'ov-head' },
     h('span', { class: 'ov-icon' }, icon(iconName, 22)),
-    h('span', { class: 'ov-title' }, title),
+    // In einem antippbaren Kasten (Knopf) ist keine Überschrift erlaubt – dort reicht ein span
+    h(chevron ? 'span' : 'h2', { class: 'ov-title' }, title),
+    aside,
     chevron ? h('span', { class: 'chevron', 'aria-hidden': 'true' }, '›') : null);
 }
 

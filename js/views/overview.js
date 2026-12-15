@@ -42,13 +42,16 @@ export function render(root) {
 
     backupNotice(),
 
-    h('h2', { class: 'section-title' }, 'Zuletzt erfasst'),
-    recent.length
-      ? [h('div', { class: 'rows' }, recent.map(bookingRow)),
-        h('p', { style: 'text-align:center; margin: 8px 0 0' }, h('a', { href: '#/finanzen/buchungen', class: 'btn-text', style: 'display:inline-block' }, 'Alle Buchungen'))]
-      : h('div', { class: 'empty' },
-        h('strong', null, 'Noch nichts erfasst'),
-        'Tippe unten rechts auf +, um die erste Einnahme oder Ausgabe einzutragen.'),
+    // 4. Zuletzt erfasst
+    h('section', { class: 'card list-card', id: 'ov-recent' },
+      cardHead('history', 'Zuletzt erfasst'),
+      recent.length
+        ? h('div', { class: 'rows' },
+          recent.map(bookingRow),
+          h('a', { href: '#/finanzen/buchungen', class: 'btn-text more-btn' }, 'Alle Buchungen'))
+        : h('div', { class: 'empty' },
+          h('strong', null, 'Noch nichts erfasst'),
+          'Tippe unten rechts auf +, um die erste Einnahme oder Ausgabe einzutragen.')),
   );
 }
 

@@ -8,7 +8,7 @@
 import { h, mount, icon, openSheet } from '../ui.js';
 import { state, categoriesFor, categoryName, categoryById, sortBookings, sumBookings, bookingYears } from '../data.js';
 import { formatSigned, formatBalance, formatDate, centsToInput, monthLabel, normalizeText } from '../format.js';
-import { bookingRow, selectField } from './components.js';
+import { bookingRow, selectField, cardHead } from './components.js';
 
 const TYPE_LABEL = { income: 'Einnahmen', expense: 'Ausgaben' };
 
@@ -143,10 +143,10 @@ export function renderList(root) {
   function monthGroup(ym, items, { collapsible }) {
     const sums = sumBookings(items);
     const rows = h('div', { class: 'rows' });
-    const section = h('section', { 'aria-label': monthLabel(ym), 'data-month': ym },
-      h('div', { class: 'month-head' },
-        h('h2', null, monthLabel(ym)),
-        h('span', { class: `small num ${sums.balance < 0 ? 'neg' : 'muted'}` }, formatBalance(sums.balance))),
+    const section = h('section', { class: 'card list-card', 'data-month': ym },
+      cardHead('calendar', monthLabel(ym), {
+        aside: h('span', { class: `month-saldo num ${sums.balance < 0 ? 'neg' : 'muted'}` }, formatBalance(sums.balance)),
+      }),
       rows);
     const long = collapsible && items.length > SHOW_PER_MONTH + 1;
     const fill = () => {

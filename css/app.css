@@ -399,7 +399,7 @@ a { color: var(--accent-ink); }
   background: color-mix(in srgb, var(--accent) 14%, transparent);
   color: var(--accent-ink);
 }
-.ov-title { flex: 1; min-width: 0; font-size: 19px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ov-title { flex: 1; min-width: 0; margin: 0; font-size: 19px; font-weight: 700; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ov-head .chevron { font-size: 26px; }
 
 .pos { color: var(--income); }
@@ -851,16 +851,8 @@ select.field {
 .list-summary { font-size: 15px; color: var(--muted); margin: 14px 4px 0; }
 .list-summary .num { font-weight: 650; }
 
-.month-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 10px;
-  margin: 26px 4px 8px;
-}
-
-.month-head h2 { font-size: 17px; font-weight: 700; margin: 0; }
-.month-head .small { white-space: nowrap; }
+/* Saldo rechts im Kopf eines Monats (Buchungsliste) */
+.month-saldo { flex: none; font-size: 15.5px; font-weight: 600; white-space: nowrap; }
 
 .rows {
   background: var(--surface);
@@ -961,7 +953,22 @@ select.field {
 .card-foot { display: flex; justify-content: flex-end; margin: 6px -6px -10px 0; }
 
 /* Gekürzte Kategorienliste: Knopf „Alle … anzeigen“ unter der letzten Zeile */
-.more-btn { display: block; width: 100%; border-top: 1px solid var(--line); border-radius: 0; text-align: center; }
+.more-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  text-align: center;
+  text-decoration: none;
+}
+
+/* Kasten mit Kopf und Liste darunter: die Zeilen gehen bis an den Rand des Kastens */
+.list-card { padding: 0; overflow: hidden; }
+.list-card > .ov-head { padding: 16px 18px 14px; margin: 0; border-bottom: 1px solid var(--line); }
+.list-card > .rows { border: 0; border-radius: 0; background: none; }
+.list-card > .empty { padding: 28px 16px; }
 .export-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 8px 6px; }
 
 
@@ -972,7 +979,6 @@ select.field {
 .month-row .chevron { font-size: 24px; margin-left: -4px; }
 
 /* Ring "Wohin ging das Geld?" */
-.ring-card { padding-top: 18px; }
 .ring-wrap { position: relative; width: 200px; height: 200px; margin: 0 auto 10px; }
 .ring-svg { display: block; overflow: visible; }
 .ring-seg { transition: opacity 0.15s; }
@@ -1019,7 +1025,8 @@ select.field {
 .report-sub { font-size: 14.5px; color: var(--muted); margin-top: 2px; }
 .report-amt { font-weight: 720; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-.card-list { padding-top: 4px; padding-bottom: 4px; }
+.card-list { padding-bottom: 4px; } /* Zeilen bringen ihren eigenen Abstand mit */
+.card-list > .ov-head { margin-bottom: 8px; }
 .report-link { min-height: 60px; }
 .report-link:active { background: var(--surface-2); }
 
