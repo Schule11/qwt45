@@ -63,7 +63,7 @@ Eine kleine App für den eigenen Haushalt mit zwei Aufgaben:
 
 Für gleichbleibende Zahlungen wie Miete, Krankenversicherung, Abos oder das Gehalt:
 
-1. **+** tippen, Betrag, Kategorie und Beschreibung eingeben und den Schalter **„Wiederholen (Dauerauftrag)“** einschalten
+1. **+** tippen, Betrag, Kategorie und Beschreibung eingeben und unter **Dauerauftrag** den Schalter **„Regelmäßig wiederholen“** einschalten
    (oder *Finanzen* → oben rechts ⟲ *Daueraufträge* → *Neuer Dauerauftrag*).
 2. **Rhythmus** wählen: monatlich, vierteljährlich, halbjährlich oder jährlich.
 3. **Endet:** *Unbegrenzt* oder *Nach Anzahl Zahlungen* (z. B. 24 – die App zeigt, wann die letzte Zahlung ist).

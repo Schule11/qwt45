@@ -1,5 +1,5 @@
 // Formular "Neue Buchung" / "Buchung bearbeiten" – öffnet sich im Vollbild.
-// Mit dem Schalter "Wiederholen" wird daraus ein Dauerauftrag; dasselbe Formular
+// Mit dem Schalter "Regelmäßig wiederholen" wird daraus ein Dauerauftrag; dasselbe Formular
 // bearbeitet auch bestehende Daueraufträge (Option `recurring`).
 
 import { h, icon, toast, confirmDialog, choiceDialog, isTouchDevice } from '../ui.js';
@@ -28,7 +28,7 @@ function setLastType(type) {
  * Öffnet das Formular. WICHTIG: Muss direkt im Klick-Handler aufgerufen
  * werden (ohne await davor), sonst öffnet das iPhone die Tastatur nicht.
  * existing: Buchung zum Bearbeiten · recurring: Dauerauftrag zum Bearbeiten ·
- * repeat: neue Buchung gleich mit eingeschaltetem "Wiederholen" öffnen
+ * repeat: neue Buchung gleich mit eingeschaltetem "Regelmäßig wiederholen" öffnen
  */
 export function openBookingForm(existing = null, { recurring = null, repeat = false } = {}) {
   const done = registerForm();
@@ -109,11 +109,14 @@ export function openBookingForm(existing = null, { recurring = null, repeat = fa
     type: 'checkbox', id: 'repeat', checked: st.repeat,
     onchange: () => { st.repeat = repeatBox.checked; st.dirty = true; clearError(); updateRepeat(); },
   });
-  const repeatRow = (isEdit || recEdit) ? null : h('label', { class: 'switch-row', for: 'repeat' },
-    h('span', null,
-      h('strong', null, 'Wiederholen (Dauerauftrag)'),
-      h('span', { class: 'hint', style: 'display:block; margin: 2px 0 0' }, 'Für gleichbleibende Zahlungen wie Miete, Versicherung oder Abos.')),
-    repeatBox);
+  // Überschrift wie bei den anderen Feldern, darunter der Schalter
+  const repeatRow = (isEdit || recEdit) ? null : h('div', null,
+    h('div', { class: 'lbl', id: 'repeat-label' }, 'Dauerauftrag'),
+    h('label', { class: 'switch-row', for: 'repeat' },
+      h('span', null,
+        h('strong', null, 'Regelmäßig wiederholen'),
+        h('span', { class: 'hint', style: 'display:block; margin: 2px 0 0' }, 'Für gleichbleibende Zahlungen wie Miete, Versicherung oder Abos.')),
+      repeatBox));
   const intervalChips = h('div', { class: 'chips', role: 'group', 'aria-label': 'Rhythmus' },
     INTERVALS.map(([value, label]) => h('button', {
       type: 'button', class: 'chip', 'data-value': value,
@@ -173,7 +176,7 @@ export function openBookingForm(existing = null, { recurring = null, repeat = fa
       h('div', { class: 'lbl', id: 'cat-label' }, 'Kategorie'),
       catPicker.el,
 
-      h('label', { class: 'lbl', for: 'desc' }, 'Beschreibung (optional)'),
+      h('label', { class: 'lbl', for: 'desc' }, 'Beschreibung'),
       descInput,
 
       repeatRow,

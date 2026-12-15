@@ -1066,6 +1066,8 @@ select.field {
   border-radius: 14px;
 }
 
+.lbl + .switch-row { margin-top: 0; }
+
 .switch-row input[type="checkbox"] {
   flex: none;
   appearance: none;
