@@ -13,7 +13,7 @@ import { createBackupFile, markBackupDone, readBackupFile, applyBackup } from '.
 import { saveFile, prefersShare } from '../files.js';
 import { formatHours, hoursToInput, parseHours } from '../hours.js';
 import { openCategoryList } from './categories.js';
-import { pageHeader, settingField, invalid, navRow } from './components.js';
+import { pageHeader, settingField, invalid, navRow, cardHead } from './components.js';
 
 // ---------- Unterseite Überstunden ----------
 
@@ -103,17 +103,20 @@ export function render(root) {
   mount(root,
     pageHeader('Einstellungen', { active: true }),
 
-    h('h2', { class: 'section-title' }, 'Kategorien'),
-    h('div', { class: 'rows group' },
-      navRow('Kategorien Einnahmen', String(categoriesFor('income').length), () => openCategoryList('income', refresh), { id: 'nav-cat-income' }),
-      navRow('Kategorien Ausgaben', String(categoriesFor('expense').length), () => openCategoryList('expense', refresh), { id: 'nav-cat-expense' })),
+    // Jeder Bereich ist ein Kasten mit Symbol und Titel (wie in Übersicht, Finanzen und Stunden)
+    h('section', { class: 'card list-card' },
+      cardHead('tag', 'Kategorien'),
+      h('div', { class: 'rows' },
+        navRow('Kategorien Einnahmen', String(categoriesFor('income').length), () => openCategoryList('income', refresh), { id: 'nav-cat-income' }),
+        navRow('Kategorien Ausgaben', String(categoriesFor('expense').length), () => openCategoryList('expense', refresh), { id: 'nav-cat-expense' }))),
 
-    h('h2', { class: 'section-title' }, 'Überstunden'),
-    h('div', { class: 'rows group' },
-      navRow('Übertrag', formatHours(s.hoursStartSec || 0, { signed: true }), () => openHoursSettings(refresh), { id: 'nav-hours' })),
+    h('section', { class: 'card list-card' },
+      cardHead('clock', 'Überstunden'),
+      h('div', { class: 'rows' },
+        navRow('Übertrag', formatHours(s.hoursStartSec || 0, { signed: true }), () => openHoursSettings(refresh), { id: 'nav-hours' }))),
 
-    h('h2', { class: 'section-title' }, 'Datensicherung'),
     h('section', { class: 'card' },
+      cardHead('archive', 'Datensicherung'),
       h('p', { class: 'setting-text' },
         'Deine Daten liegen nur auf diesem Gerät. Sichere sie regelmäßig – am besten in iCloud Drive.'),
       h('div', { class: 'kv' },
@@ -127,14 +130,14 @@ export function render(root) {
       h('label', { class: 'lbl', for: 'backup-reminder' }, 'An Backup erinnern'),
       reminder),
 
-    h('h2', { class: 'section-title' }, 'Darstellung'),
-    h('div', { class: 'segmented segmented-3', role: 'group', 'aria-label': 'Darstellung' }, themeButtons),
-    h('div', { class: 'lbl', id: 'accent-label' }, 'Akzentfarbe'),
-    h('section', { class: 'card accent-card' },
+    h('section', { class: 'card' },
+      cardHead('contrast', 'Darstellung'),
+      h('div', { class: 'segmented segmented-3', role: 'group', 'aria-label': 'Hell oder dunkel' }, themeButtons),
+      h('div', { class: 'lbl', id: 'accent-label' }, 'Akzentfarbe'),
       h('div', { class: 'accent-grid', role: 'group', 'aria-labelledby': 'accent-label' }, accentButtons)),
 
-    h('h2', { class: 'section-title' }, 'App'),
-    h('section', { class: 'card' },
+    h('section', { class: 'card', id: 'app-card' },
+      cardHead('info', 'App'),
       h('div', { class: 'kv' }, h('span', null, 'Version'), h('span', null, APP_STAGE ? `${APP_VERSION} (${APP_STAGE})` : APP_VERSION)),
       h('div', { class: 'kv' }, h('span', null, 'Gespeicherte Buchungen'), h('span', null, String(state.bookings.length))),
       h('div', { class: 'kv' }, h('span', null, 'Erfasste Monate (Überstunden)'), h('span', null, String(state.hours.length))),

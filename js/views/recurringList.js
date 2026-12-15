@@ -7,6 +7,7 @@ import { formatSigned } from '../format.js';
 import { recurringSorted, nextDate, describeRhythm, describeStatus } from '../recurring.js';
 import { openBookingForm } from './form.js';
 import { catTile } from './catIcons.js';
+import { cardHead } from './components.js';
 
 export function openRecurringList(onClose = null) {
   const list = h('div');
@@ -44,15 +45,20 @@ export function openRecurringList(onClose = null) {
         'Lege wiederkehrende Zahlungen wie Miete, Versicherung oder Abos einmal an – die App bucht sie dann von selbst.'));
       return;
     }
+    // Wie überall: Überschrift mit Symbol im Kasten
     mount(list,
-      active.length ? [h('h2', { class: 'section-title' }, 'Aktiv'), h('div', { class: 'rows' }, active.map(row))] : null,
-      ended.length ? [h('h2', { class: 'section-title' }, 'Beendet'), h('div', { class: 'rows' }, ended.map(row))] : null);
+      active.length
+        ? h('section', { class: 'card list-card', id: 'rec-active' }, cardHead('repeat', 'Aktiv'), h('div', { class: 'rows' }, active.map(row)))
+        : null,
+      ended.length
+        ? h('section', { class: 'card list-card', id: 'rec-ended' }, cardHead('check', 'Beendet'), h('div', { class: 'rows' }, ended.map(row)))
+        : null);
   }
 
   mount(body,
     h('p', { class: 'hint', style: 'margin: 0 2px 4px' },
       'Die App bucht fällige Zahlungen automatisch, sobald du sie öffnest – auch Termine, an denen sie nicht offen war.'),
-    h('div', { style: 'margin-top: 14px' },
+    h('div', { style: 'margin: 14px 0 16px' },
       h('button', { type: 'button', class: 'btn primary block', id: 'rec-add', onclick: () => openBookingForm(null, { repeat: true }) },
         icon('repeat'), 'Neuer Dauerauftrag')),
     list);

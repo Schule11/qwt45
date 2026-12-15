@@ -236,13 +236,6 @@ a { color: var(--accent-ink); }
 .settings-btn { flex: none; text-decoration: none; }
 .settings-btn[aria-current="page"] { background: var(--accent-fill); color: var(--on-accent); border-color: transparent; }
 
-.section-title {
-  font-size: 15px;
-  font-weight: 650;
-  color: var(--muted);
-  margin: 28px 4px 10px;
-}
-
 .muted { color: var(--muted); }
 .small { font-size: 15px; }
 .num { font-variant-numeric: tabular-nums; }
@@ -345,14 +338,6 @@ a { color: var(--accent-ink); }
   border-radius: var(--radius);
   padding: 18px 18px;
   margin-bottom: 16px;
-}
-
-.card-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 10px;
 }
 
 .card-title { font-size: 20px; font-weight: 700; margin: 0; }
@@ -1134,7 +1119,9 @@ select.field {
 .switch-row input[type="checkbox"]:checked { background: var(--income-fill); border-color: transparent; }
 .switch-row input[type="checkbox"]:checked::after { transform: translateX(20px); }
 
-.setting-text { margin: 0 0 14px; }
+.setting-text { margin: 4px 0 14px; color: var(--muted); font-size: 15.5px; }
+.card > .ov-head + .segmented { margin-top: 10px; }
+.card .segmented-3 button { font-size: 16px; white-space: nowrap; } /* „Wie Handy“ in einer Zeile */
 
 .kv { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; }
 .kv span:first-child { color: var(--muted); }
@@ -1391,8 +1378,7 @@ dialog.dlg::backdrop { background: rgba(0, 0, 0, 0.45); }
 }
 
 /* Einstellungen → Darstellung: Akzentfarbe wählen */
-.accent-card { padding: 16px 10px 12px; }
-.accent-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 6px; }
+.accent-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 6px; margin: 0 -8px; }
 .accent-opt {
   display: flex;
   flex-direction: column;
