@@ -32,10 +32,13 @@ export function downloadFile(file) {
  * Gibt die Datei weiter. MUSS direkt im Tipp-Handler aufgerufen werden
  * (ohne await davor), sonst blockiert das iPhone das Teilen-Menü.
  * Ruft onDone(true) auf, wenn geteilt/heruntergeladen wurde.
+ *
+ * Bewusst nur die Datei teilen, ohne title/text: Sonst legt das iPhone bei
+ * „In Dateien sichern“ zusätzlich eine Textdatei mit diesem Text ab.
  */
 export function saveFile(file, onDone = () => {}) {
   if (prefersShare(file)) {
-    navigator.share({ files: [file], title: file.name })
+    navigator.share({ files: [file] })
       .then(() => onDone(true))
       .catch((err) => {
         if (err?.name === 'AbortError') { onDone(false); return; } // abgebrochen
