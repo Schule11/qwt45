@@ -10,13 +10,23 @@ import {
 } from '../hours.js';
 import { hoursCsv, hoursPdf } from '../exports.js';
 import { saveFile, prefersShare } from '../files.js';
-import { pageHeader, yearSelect, cardHead, tapCard } from './components.js';
+import { pageHeader, periodNav, cardHead, tapCard } from './components.js';
 import { hoursChart } from './charts.js';
 import { registerForm } from './formState.js';
 
 const MAX_SEC = 744 * 3600; // mehr als 31 × 24 Stunden hat kein Monat
 
-let selectedYear = new Date().getFullYear();
+// Selbst gewähltes Jahr (‹ ›); null = Jahr des zuletzt erfassten Monats (siehe defaultYear)
+let pickedYear = null;
+
+/**
+ * Jahr, das der Reiter zeigt, solange man nicht selbst blättert: das des zuletzt erfassten Monats.
+ * Im Januar bleibt so das Vorjahr sichtbar, bis der erste Monat des neuen Jahres erfasst ist.
+ */
+function defaultYear() {
+  const months = state.hours.map((x) => x.month).sort();
+  return months.length ? Number(months[months.length - 1].slice(0, 4)) : new Date().getFullYear();
+}
 
 const signedHours = (m) => formatHours(m, { signed: true });
 const currentMonth = () => todayISO().slice(0, 7);
@@ -51,8 +61,12 @@ export function missingHint() {
 // ---------- Bildschirm ----------
 
 export function render(root) {
-  const years = hoursYears();
-  if (!years.includes(selectedYear)) selectedYear = years[0];
+  const years = hoursYears(); // neu → alt, mit dem aktuellen Jahr
+  // Blättern über alle Jahre vom ersten bis zum neuesten, lückenlos (alt → neu)
+  const yearOptions = [];
+  for (let yy = years[years.length - 1]; yy <= years[0]; yy += 1) yearOptions.push([yy, String(yy)]);
+  if (pickedYear != null && !yearOptions.some(([yy]) => yy === pickedYear)) pickedYear = null;
+  const selectedYear = pickedYear ?? defaultYear();
   const rerender = () => { root.replaceChildren(); render(root); };
   const y = hoursYear(selectedYear);
   const fmt = (m, signed = false) => formatHours(m, { signed });
@@ -71,17 +85,16 @@ export function render(root) {
     return;
   }
 
-  // Jahr: Summen und Monate
-  const head = h('section', { class: 'card' },
-    cardHead(null, 'Jahr', {
-      aside: h('div', { class: 'head-select' }, yearSelect(years, selectedYear, (v) => { selectedYear = Number(v); rerender(); })),
-    }),
+  // Jahr: Summen und Monate – blättern mit ‹ › wie unter Finanzen → Jahr
+  const head = h('section', { class: 'card', id: 'hours-year-card' },
+    periodNav({ options: yearOptions, value: selectedYear, label: 'Jahr', onChange: (v) => { pickedYear = Number(v); rerender(); } }),
     statRow('Gearbeitet', fmt(y.worked)),
     statRow('Ausbezahlt', fmt(y.paid)),
     statRow('Überstunden im Jahr', fmt(y.diff, true), y.diff < 0 ? 'neg' : ''),
     y.azk ? statRow('Vom AZK ausbezahlt', fmt(-y.azk, true), 'neg') : null,
     h('div', { class: 'stat total' },
-      h('span', { class: 'stat-label' }, selectedYear === new Date().getFullYear() ? 'Stand bisher' : `Stand Ende ${selectedYear}`),
+      // „bisher“, solange danach noch nichts erfasst ist (auch im Januar für das Vorjahr)
+      h('span', { class: 'stat-label' }, selectedYear >= defaultYear() ? 'Stand bisher' : `Stand Ende ${selectedYear}`),
       h('span', { class: `stat-value${y.endOfYear < 0 ? ' neg' : ''}` }, fmt(y.endOfYear, true))),
     y.rows.length && y.startOfYear
       ? h('p', { class: 'hint', style: 'margin-bottom: 0' }, `Stand zu Jahresbeginn: ${fmt(y.startOfYear, true)}`)
@@ -113,7 +126,7 @@ function explainText() {
   return [
     h('p', null, 'Trag jeden Monat ein: die Stunden, die du tatsächlich gearbeitet hast, '
       + 'die ausbezahlten Stunden und – falls es welche gab – die Stunden, die vom Arbeitszeitkonto (AZK) ausbezahlt wurden. '
-      + 'Beides steht auf der Lohnabrechnung.'),
+      + 'Alles steht auf der Lohnabrechnung.'),
     h('p', null, h('strong', null, 'Überstunden des Monats'), ' = gearbeitet − ausbezahlt. ',
       h('strong', null, 'Stand'), ' = Übertrag + alle Überstunden − alle AZK-Auszahlungen.'),
     h('p', { class: 'hint' }, 'Überstunden abgebaut (Freizeitausgleich)? Dann hast du weniger gearbeitet als ausbezahlt – der Stand sinkt von selbst. '

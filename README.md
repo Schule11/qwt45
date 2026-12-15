@@ -35,13 +35,13 @@ Eine kleine App für den eigenen Haushalt mit zwei Aufgaben:
 
 | Bereich | Was du dort machst |
 |---|---|
-| **+ (runder Knopf neben der Menüleiste)** | Neue Buchung: Ausgabe oder Einnahme, Betrag, Kategorie, Beschreibung, Datum. Oben rechts ✓ speichert, ✕ bricht ab. |
+| **+ (runder Knopf neben der Menüleiste)** | Neue Buchung: Ausgabe oder Einnahme, Betrag, Kategorie, Beschreibung, Datum – darunter der Schalter für einen Dauerauftrag (diese Reihenfolge gilt auch beim Bearbeiten). Oben rechts ✓ speichert, ✕ bricht ab. |
 | **Übersicht** | Einnahmen, Ausgaben und Saldo für den aktuellen Monat und das gewählte Jahr, dazu dein Überstunden-Stand und die zuletzt erfassten Buchungen. Jeder Kasten hat oben rechts ein ›: Monat und Jahr öffnen die Auswertung, Überstunden den Reiter Stunden, „Zuletzt erfasst“ alle Buchungen (die einzelnen Buchungen darin lassen sich weiterhin direkt antippen). Welche dieser Kästen erscheinen, stellst du unter *Einstellungen → Übersicht* ein (Schalter je Kasten; der Hinweis auf fehlende Überstunden-Monate gehört zum Kasten Überstunden). Überall gilt – auch in den Einstellungen und bei den Daueraufträgen: Jeder Kasten trägt seine Überschrift oben im Kasten, groß und fett (z. B. „Dezember 2026“, „Wohin ging das Geld?“, „Datensicherung“). Ein Symbol davor gibt es nur auf der Übersicht, wo die Kästen in verschiedene Bereiche führen |
 | **Menüleiste unten** | Drei Reiter: Übersicht, Finanzen, Stunden – daneben der **+**-Knopf |
-| **Finanzen** | Oben der Umschalter **Buchungen \| Monat \| Jahr**. *Buchungen:* alle Buchungen nach Monaten (mit Saldo je Monat); ab sieben Buchungen zeigt ein Monat zuerst die neuesten fünf, der Rest steht hinter **„Alle … anzeigen“** (mit Suche oder Filter erscheinen immer alle Treffer). Oben die **Suche** und daneben der **Filter-Knopf** (Art, Zeitraum, Kategorie); aktive Filter stehen als kleine Schilder unter der Suche und lassen sich dort mit ✕ entfernen, der Knopf zeigt ihre Anzahl. Mit Suche oder Filter erscheint die Summe der Treffer. Antippen zum Bearbeiten oder Löschen. Oben rechts (⟲) die **Daueraufträge**. *Monat:* mit ‹ › blättern, Ergebnis, Ring **„Wohin ging das Geld?“** mit den Ausgaben-Kategorien und Ring **„Woher kam das Geld?“** mit den Einnahmen-Kategorien (jede Kategorie mit fester Farbe, das Symbol in der Liste zeigt sie). *Jahr:* Ergebnis mit **Exportieren** (PDF, CSV), Diagramm „Einnahmen & Ausgaben“ je Monat (eine Säule antippen öffnet den Monat), Liste der Monate mit ihrem Saldo (grün = Plus, rot = Minus; antippen öffnet den Monat), Ring und Kategorien. **Ø pro Monat:** im Jahreskasten für den Saldo und bei jeder Kategorie unter dem Betrag (z. B. „Ø 230 € mtl.“, ganze Euro). Gemittelt wird über die Monate des Jahres ab der ersten Buchung überhaupt – im laufenden Jahr bis zum aktuellen Monat; wer z. B. im September angefangen hat, sieht für dieses Jahr den Schnitt über 4 Monate. Lange Kategorienlisten (ab 7) zeigen erst die fünf größten, der Rest steht hinter **„Alle … anzeigen“** |
+| **Finanzen** | Oben der Umschalter **Buchungen \| Monat \| Jahr**. *Buchungen:* alle Buchungen nach Monaten (mit Saldo je Monat), jede mit kurzem Datum samt Wochentag (z. B. „Di., 15.12.“ – das Jahr steht in der Überschrift); ab sieben Buchungen zeigt ein Monat zuerst die neuesten fünf, der Rest steht hinter **„Alle … anzeigen“** (mit Suche oder Filter erscheinen immer alle Treffer). Oben die **Suche** und daneben der **Filter-Knopf** (Art, Zeitraum, Kategorie); aktive Filter stehen als kleine Schilder unter der Suche und lassen sich dort mit ✕ entfernen, der Knopf zeigt ihre Anzahl. Mit Suche oder Filter stehen alle Treffer in **einem Kasten**: oben die Anzahl und ihre Summe, darunter die Monate als Zwischenzeilen (mit Monatssumme, wenn es dort mehrere Treffer gibt). Antippen zum Bearbeiten oder Löschen. Oben rechts (⟲) die **Daueraufträge**. *Monat:* mit ‹ › blättern, Ergebnis, Ring **„Wohin ging das Geld?“** mit den Ausgaben-Kategorien und Ring **„Woher kam das Geld?“** mit den Einnahmen-Kategorien (jede Kategorie mit fester Farbe, das Symbol in der Liste zeigt sie). *Jahr:* Ergebnis mit **Exportieren** (PDF, CSV), Diagramm „Einnahmen & Ausgaben“ je Monat (eine Säule antippen öffnet den Monat), Liste der Monate mit ihrem Saldo (grün = Plus, rot = Minus; antippen öffnet den Monat), Ring und Kategorien. **Ø pro Monat:** im Jahreskasten für den Saldo und bei jeder Kategorie unter dem Betrag (z. B. „Ø 230 € mtl.“, ganze Euro). Die Kategorien zeigen im Reiter Jahr auch die Jahressumme in ganzen Euro – so bleiben Name und Betrag auch bei Summen ab 10.000 € in einer Zeile. Gemittelt wird über die Monate des Jahres ab der ersten Buchung überhaupt – im laufenden Jahr bis zum aktuellen Monat; wer z. B. im September angefangen hat, sieht für dieses Jahr den Schnitt über 4 Monate. Lange Kategorienlisten (ab 7) zeigen erst die fünf größten, der Rest steht hinter **„Alle … anzeigen“** |
 | **Einstellungen** (Zahnrad oben rechts) | Kategorien, Überstunden (Übertrag), Backup, **Übersicht** (welche Kästen dort erscheinen – wird mit dem Backup gesichert), Darstellung: hell/dunkel und **Akzentfarbe** (Blau-Lila, Ozean, Petrol, Beere, Bernstein, Graphit – gilt für dieses Gerät, das App-Symbol auf dem Home-Bildschirm bleibt Blau-Lila) |
 
-- **Saldo** = Einnahmen minus Ausgaben. Ein Minus zeigt die App rot.
+- **Saldo** = Einnahmen minus Ausgaben. Überall gleich: ein Plus grün, ein Minus rot (Übersicht, Monat, Jahr, Monatsköpfe der Buchungen, Ø pro Monat).
 - Neue Buchungen starten als **Ausgabe** (das Häufigste im Alltag); die zuletzt gewählte Art merkt sich die App.
 - **Kategorien** sind vorbelegt (z. B. Gehalt, Lebensmittel, Miete & Wohnen) und unter *Einstellungen → Kategorien*
   frei änderbar: umbenennen, Symbol wählen, sortieren, neue anlegen, löschen (die Buchungen wandern dann in eine
@@ -63,7 +63,7 @@ Eine kleine App für den eigenen Haushalt mit zwei Aufgaben:
 
 Für gleichbleibende Zahlungen wie Miete, Krankenversicherung, Abos oder das Gehalt:
 
-1. **+** tippen, Betrag, Kategorie und Beschreibung eingeben und unter **Dauerauftrag** den Schalter **„Regelmäßig wiederholen“** einschalten
+1. **+** tippen, Betrag, Kategorie, Beschreibung und Datum eingeben und darunter bei **Dauerauftrag** den Schalter **„Regelmäßig wiederholen“** einschalten
    (oder *Finanzen* → oben rechts ⟲ *Daueraufträge* → *Neuer Dauerauftrag*).
 2. **Rhythmus** wählen: monatlich, vierteljährlich, halbjährlich oder jährlich.
 3. **Endet:** *Unbegrenzt* oder *Nach Anzahl Zahlungen* (z. B. 24 – die App zeigt, wann die letzte Zahlung ist).
@@ -75,6 +75,8 @@ So funktioniert es:
 - Die App bucht fällige Zahlungen **automatisch beim Öffnen** (ohne Server geht es nicht zu einer festen Uhrzeit).
   War die App ein paar Tage zu, werden verpasste Termine nachgeholt; ein kurzer Hinweis zeigt, was gebucht wurde.
 - Liegt die erste Zahlung in der Vergangenheit, fragt die App, ob die vergangenen Termine **nachgetragen** werden sollen.
+- Die Liste der Daueraufträge zeigt je Auftrag Rhythmus, Kategorie und nächste Zahlung; ein Ende steht nur bei begrenzten
+  Aufträgen da („noch 3 Zahlungen“).
 - Gebuchte Zahlungen sind normale Buchungen (mit kleinem ⟲-Symbol) – du kannst sie einzeln ändern oder löschen;
   eine gelöschte Zahlung wird nicht noch einmal angelegt.
 - **Ändern** (z. B. Mieterhöhung): *Finanzen* → oben rechts ⟲ *Daueraufträge* → antippen. Die Änderung gilt ab der
@@ -117,7 +119,9 @@ Beispiel: 8:56 gearbeitet und 8,93 ausbezahlt ergeben 12 Sekunden Unterschied (a
 Tage summieren sich diese korrekt auf 4 Minuten (+0,07 Std.).
 
 Der Bildschirm zeigt den aktuellen Stand, je Jahr die Summen (gearbeitet, ausbezahlt, Überstunden, vom AZK
-ausbezahlt, Stand am Jahresende), ein Diagramm und alle Monate mit Überstunden, AZK-Auszahlung und laufendem Stand. **Fehlt ein Monat zwischen
+ausbezahlt, Stand am Jahresende), ein Diagramm und alle Monate mit Überstunden, AZK-Auszahlung und laufendem Stand.
+Das Jahr wechselst du mit ‹ › wie unter Finanzen. Angezeigt wird zuerst das Jahr des zuletzt erfassten Monats – im
+Januar also noch das Vorjahr, bis du den ersten Monat des neuen Jahres erfasst hast. **Fehlt ein Monat zwischen
 zwei erfassten Monaten** (Lücke), erscheint ein Hinweis – auch auf der Übersicht; ein Tipp darauf öffnet genau diesen Monat.
 Monate nach dem zuletzt erfassten meldet die App nicht – die trägst du ja oft erst später nach. Einen Monat korrigierst oder löschst
 du, indem du ihn in der Liste antippst.
@@ -128,7 +132,9 @@ Arbeitgeber) oder **CSV**.
 ## 4. Backup (bitte regelmäßig!)
 
 Deine Daten liegen nur auf dem Handy. Die App erinnert dich regelmäßig an ein Backup
-(einstellbar unter *Einstellungen → An Backup erinnern*).
+(einstellbar unter *Einstellungen → An Backup erinnern*). Unter *Einstellungen → Datensicherung* steht, was sich seit dem
+letzten Backup geändert hat („Seitdem: 3 neu, 1 geändert, 2 gelöscht“ – Buchungen, Überstunden, Daueraufträge,
+Kategorien und Einstellungen). Bucht ein Dauerauftrag von selbst, zählt nur die neue Buchung.
 
 **Backup erstellen:** *Einstellungen → Backup erstellen → Sichern …* und im Teilen-Menü
 **In Dateien sichern → iCloud Drive** wählen. Die Datei heißt z. B. `haushaltsbuch-backup-2026-11-22.json` und
@@ -181,7 +187,7 @@ Reines HTML, CSS und JavaScript, ohne Build-Werkzeuge und ohne fremde Bibliothek
 | `js/hours.js` | Überstunden: Rechnen in Sekunden (Stand, Jahre, fehlende Monate), Eingabe lesen (Std.:Min. bzw. Kommazahl `172,78`), Anzeige als Kommazahl |
 | `js/yearReport.js`, `js/exports.js`, `js/pdf.js` | Auswertung je Monat/Jahr, CSV, PDF (auch für Überstunden) |
 | `js/backup.js` | Backup erstellen, prüfen, zusammenführen |
-| `js/notices.js` | Backup-Erinnerung |
+| `js/notices.js` | Backup-Erinnerung und „seit dem Backup geändert“ (neu, geändert, gelöscht) |
 | `js/views/*.js` | Die Bildschirme (`finances.js`: Reiter „Finanzen“ mit Buchungsliste `bookings.js` und Auswertung `report.js`; `recurringList.js`: Daueraufträge; `hours.js`: Überstunden und Formular „Monat erfassen“; `form.js`: Buchung und Dauerauftrag) |
 | `js/views/charts.js` | Diagramme (SVG, ohne Bibliothek; Farben in `css/app.css` als `--chart-…`) |
 | `js/views/catIcons.js` | Kategorie-Symbole (Linien, Raster 24 × 24), Gruppen der Auswahl, Vorschlag nach Name. Eine Kategorie speichert ihr Symbol in `icon`; fehlt es, gilt das Standard-Symbol aus `js/defaults.js` bzw. ein passendes zum Namen |

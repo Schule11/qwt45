@@ -27,12 +27,20 @@ export function formatSigned(cents, type) {
   return (type === 'income' ? '+' : '−') + formatMoney(Math.abs(cents));
 }
 
+/** Wie formatSigned, aber in ganzen Euro: "−13.195 €" (Jahressummen je Kategorie, passend zum Ø) */
+export function formatSignedWhole(cents, type) {
+  return (type === 'income' ? '+' : '−') + formatMoneyWhole(Math.abs(cents));
+}
 /** Saldo (Einnahmen minus Ausgaben): "+12,00 €", "−12,00 €" bzw. "0,00 €" */
 export function formatBalance(cents) {
   if (!cents) return formatMoney(0);
   return (cents > 0 ? '+' : '−') + formatMoney(Math.abs(cents));
 }
 
+/** CSS-Klasse für einen Saldo: positiv grün ("pos"), negativ rot ("neg"), null ohne Farbe – überall gleich */
+export function saldoClass(cents) {
+  return cents > 0 ? 'pos' : cents < 0 ? 'neg' : '';
+}
 /** 4550 → "45,50" (für Eingabefelder) */
 export function centsToInput(cents) {
   if (cents == null) return '';
@@ -76,6 +84,17 @@ export function formatDate(iso) {
   return `${d}.${m}.${y}`;
 }
 
+const WEEKDAYS = ['So.', 'Mo.', 'Di.', 'Mi.', 'Do.', 'Fr.', 'Sa.'];
+/**
+ * Kurz mit Wochentag für Listen: "2026-12-15" → "Di., 15.12." (mit withYear: "Di., 15.12.2026").
+ * In Listen nach Monaten steht das Jahr schon in der Überschrift – so bleibt Platz für die Kategorie.
+ */
+export function formatDateShort(iso, { withYear = false } = {}) {
+  if (!iso) return '';
+  const [y, m, d] = iso.split('-');
+  const weekday = WEEKDAYS[new Date(Number(y), Number(m) - 1, Number(d)).getDay()];
+  return `${weekday}, ${d}.${m}.${withYear ? y : ''}`;
+}
 /** ISO-Zeitstempel → "17.11.2026, 14:05" */
 export function formatDateTime(isoTimestamp) {
   const d = new Date(isoTimestamp);

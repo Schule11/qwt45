@@ -4,10 +4,11 @@
 // und lassen sich dort mit einem Tipp entfernen.
 // Ohne Suche/Filter zeigt jeder Monat nur die neuesten fünf Buchungen, der Rest
 // steht hinter „Alle … anzeigen“ (wie die Kategorien unter Monat/Jahr).
+// Mit Suche/Filter stehen alle Treffer in einem Kasten, die Monate als Zwischenzeilen.
 
 import { h, mount, icon, openSheet } from '../ui.js';
 import { state, categoriesFor, categoryName, categoryById, sortBookings, sumBookings, bookingYears } from '../data.js';
-import { formatSigned, formatBalance, formatDate, centsToInput, monthLabel, normalizeText } from '../format.js';
+import { formatBalance, formatDate, centsToInput, monthLabel, normalizeText, saldoClass } from '../format.js';
 import { bookingRow, selectField, cardHead } from './components.js';
 
 const TYPE_LABEL = { income: 'Einnahmen', expense: 'Ausgaben' };
@@ -131,24 +132,24 @@ export function renderList(root) {
       groups.get(ym).push(b);
     }
 
-    // Mit Suche oder Filter: eine Zeile mit der Summe der Treffer – und alle Treffer
-    // sichtbar (man sucht ja gezielt). Jeder Monat zeigt rechts seinen Saldo.
-    results.replaceChildren(
-      ...(isFiltered ? [filterSummary(list)] : []),
-      ...[...groups].map(([ym, items]) => monthGroup(ym, items, { collapsible: !isFiltered })),
-    );
+    // Mit Suche oder Filter: alle Treffer sichtbar (man sucht ja gezielt), in einem Kasten
+    if (isFiltered) {
+      results.replaceChildren(resultsCard(list, groups));
+      return;
+    }
+    results.replaceChildren(...[...groups].map(([ym, items]) => monthGroup(ym, items)));
   }
 
   /** Ein Monat: Überschrift mit Saldo, darunter die Buchungen (bei vielen gekürzt) */
-  function monthGroup(ym, items, { collapsible }) {
+  function monthGroup(ym, items) {
     const sums = sumBookings(items);
     const rows = h('div', { class: 'rows' });
     const section = h('section', { class: 'card list-card', 'data-month': ym },
       cardHead(null, monthLabel(ym), {
-        aside: h('span', { class: `month-saldo num ${sums.balance < 0 ? 'neg' : 'muted'}` }, formatBalance(sums.balance)),
+        aside: h('span', { class: `month-saldo num ${saldoClass(sums.balance) || 'muted'}` }, formatBalance(sums.balance)),
       }),
       rows);
-    const long = collapsible && items.length > SHOW_PER_MONTH + 1;
+    const long = items.length > SHOW_PER_MONTH + 1;
     const fill = () => {
       const short = long && !expandedMonths.has(ym);
       const more = long
@@ -165,7 +166,7 @@ export function renderList(root) {
           },
         }, short ? `Alle ${items.length} Buchungen anzeigen` : 'Weniger anzeigen')
         : null;
-      rows.replaceChildren(...(short ? items.slice(0, SHOW_PER_MONTH) : items).map(bookingRow), ...(more ? [more] : []));
+      rows.replaceChildren(...(short ? items.slice(0, SHOW_PER_MONTH) : items).map((b) => bookingRow(b)), ...(more ? [more] : []));
     };
     fill();
     return section;
@@ -180,17 +181,26 @@ export function renderList(root) {
   update();
 }
 
-/** Summe der gefundenen Buchungen, z. B. "3 Buchungen · zusammen −180,00 €" */
-function filterSummary(list) {
-  const join = (parts) => parts.flatMap((p, i) => (i ? [' · ', p] : [p]));
-  const total = sumBookings(list);
-  const amounts = [];
-  if (total.income) amounts.push(h('span', { class: 'num pos' }, formatSigned(total.income, 'income')));
-  if (total.expense) amounts.push(h('span', { class: 'num neg' }, formatSigned(total.expense, 'expense')));
-  const parts = [`${list.length} ${list.length === 1 ? 'Buchung' : 'Buchungen'}`];
-  if (amounts.length === 1) parts.push(h('span', null, 'zusammen ', amounts[0]));
-  else parts.push(...amounts);
-  return h('p', { class: 'list-summary' }, join(parts));
+/**
+ * Treffer einer Suche bzw. eines Filters in einem Kasten: oben Anzahl und Summe (Saldo der Treffer,
+ * wie bei den Monaten), darunter je Monat eine Zwischenzeile. Deren Summe steht nur bei mehreren
+ * Treffern da – bei einem wäre sie genau der Betrag der Buchung.
+ */
+function resultsCard(list, groups) {
+  const total = sumBookings(list).balance;
+  const rows = [];
+  for (const [ym, items] of groups) {
+    const sum = sumBookings(items).balance;
+    rows.push(h('div', { class: 'month-sep', role: 'heading', 'aria-level': '3', 'data-month': ym },
+      h('span', null, monthLabel(ym)),
+      items.length > 1 ? h('span', { class: `num ${saldoClass(sum) || 'muted'}` }, formatBalance(sum)) : null));
+    rows.push(...items.map((b) => bookingRow(b)));
+  }
+  return h('section', { class: 'card list-card', id: 'search-results' },
+    cardHead(null, `${list.length} ${list.length === 1 ? 'Buchung' : 'Buchungen'}`, {
+      aside: h('span', { class: `month-saldo num ${saldoClass(total) || 'muted'}`, 'data-k': 'results-sum' }, formatBalance(total)),
+    }),
+    h('div', { class: 'rows' }, rows));
 }
 
 // ---------- Filter-Fenster ----------

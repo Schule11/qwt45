@@ -11,6 +11,7 @@ import { OVERVIEW_CARDS } from '../defaults.js';
 import { formatDateTime, formatSize } from '../format.js';
 import { APP_VERSION, APP_STAGE } from '../config.js';
 import { createBackupFile, markBackupDone, readBackupFile, applyBackup } from '../backup.js';
+import { changesSinceBackup, describeChanges } from '../notices.js';
 import { saveFile, prefersShare } from '../files.js';
 import { formatHours, hoursToInput, parseHours } from '../hours.js';
 import { openCategoryList } from './categories.js';
@@ -81,7 +82,7 @@ export function render(root) {
 
   // --- Datensicherung ---
   const lastBackup = state.local.lastBackupAt;
-  const since = state.bookings.length - (state.local.bookingsAtLastBackup || 0);
+  const changes = changesSinceBackup(); // null, solange es kein Backup gibt
   const exportBtn = h('button', { type: 'button', class: 'btn primary block', onclick: () => doExport(exportBtn) },
     icon('download'), 'Backup erstellen');
   const importInput = h('input', {
@@ -156,9 +157,8 @@ export function render(root) {
       h('div', { class: 'kv' },
         h('span', null, 'Letztes Backup'),
         h('span', null, lastBackup ? formatDateTime(lastBackup) : 'noch keins')),
-      lastBackup && since > 0
-        ? h('div', { class: 'kv' }, h('span', null, 'Seitdem neu/gelöscht'), h('span', null, `${since} Buchungen`))
-        : null,
+      // Alles, was im nächsten Backup neu wäre: Buchungen, Überstunden, Daueraufträge, Kategorien, Einstellungen
+      changes ? h('div', { class: 'kv', id: 'backup-changes' }, h('span', null, 'Seitdem'), h('span', null, describeChanges(changes))) : null,
       h('div', { class: 'btn-row', style: 'margin-top: 14px' }, exportBtn, importBtn),
       importInput,
       h('label', { class: 'lbl', for: 'backup-reminder' }, 'An Backup erinnern'),

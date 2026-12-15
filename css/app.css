@@ -850,8 +850,19 @@ select.field {
 }
 .filter-row .field { font-size: 16px; min-height: 44px; padding: 8px 34px 8px 12px; background-position: right 11px center; }
 
-.list-summary { font-size: 15px; color: var(--muted); margin: -4px 4px 16px; } /* gehört zur Suche, 16 px bis zum Kasten */
-.list-summary .num { font-weight: 650; }
+/* Suche/Filter: alle Treffer in einem Kasten, die Monate als Zwischenzeilen (ohne Strich, mit Abstand) */
+.month-sep {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 18px 18px 2px;
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--muted);
+}
+.rows > .month-sep:first-child { padding-top: 14px; } /* Überschrift → erste Zwischenzeile wie überall ca. 14–16 px */
+.month-sep .num { font-weight: 600; white-space: nowrap; }
 
 /* Saldo rechts im Kopf eines Monats (Buchungsliste) */
 .month-saldo { flex: none; font-size: 15.5px; font-weight: 600; white-space: nowrap; }
@@ -960,9 +971,6 @@ select.field {
   text-overflow: ellipsis;
 }
 
-/* Auswahl im Kopf eines Kastens (z. B. Jahr bei den Überstunden) */
-.head-select { width: 180px; max-width: 58%; }
-.head-select .field { min-height: 44px; padding: 8px 34px 8px 12px; font-size: 16px; background-position: right 11px center; }
 
 .card-foot { display: flex; justify-content: flex-end; margin: 6px -6px -10px 0; }
 
@@ -1045,11 +1053,13 @@ select.field {
 /* Jahr: „Ø pro Monat“ unter dem Saldo – dezent */
 .stat.avg { padding-top: 2px; }
 .stat.avg .stat-label, .stat.avg .stat-value { color: var(--muted); font-size: 15.5px; font-weight: 550; }
+/* Saldo überall gleich: positiv grün, negativ rot (auch der Durchschnitt) */
+.stat.avg .stat-value.pos { color: var(--income); }
+.stat.avg .stat-value.neg { color: var(--expense); }
 
 .card-list { padding-bottom: 4px; } /* Zeilen bringen ihren eigenen Abstand mit */
 .card-list > .ov-head { margin-bottom: 3px; }
 /* Auswahlfeld im Kopf (Jahr bei den Überstunden) macht den Kopf nicht höher als die Überschrift */
-.ov-head .head-select { margin: -9px 0; }
 .ring-card > .ov-head { margin-bottom: 16px; }
 .card > .ov-head + p { margin-top: 14px; }
 .card > .ov-head + .btn-pair,
@@ -1176,7 +1186,8 @@ select.field {
 .card .segmented-3 button { font-size: 16px; white-space: nowrap; } /* „Wie Handy“ in einer Zeile */
 
 .kv { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; }
-.kv span:first-child { color: var(--muted); }
+.kv span:first-child { color: var(--muted); flex: none; }
+.kv span:last-child { text-align: right; } /* längere Werte brechen rechtsbündig um (z. B. „Seitdem“) */
 .kv span:last-child { text-align: right; }
 
 /* ---------- Dialoge & Meldungen ---------- */

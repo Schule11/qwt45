@@ -36,7 +36,7 @@ export function openCategoryList(type, onClose = null) {
   mount(body,
     h('p', { class: 'hint', style: 'margin: 0 2px 14px' },
       'Tippe auf eine Kategorie, um Namen oder Symbol zu ändern oder sie zu löschen. Mit den Pfeilen änderst du die Reihenfolge im '
-      + 'Buchungsformular (die zuletzt benutzten stehen dort zusätzlich vorne).'),
+      + 'Buchungsformular (die zuletzt benutzten stehen dort ganz oben).'),
     list,
     h('div', { style: 'margin-top: 16px' },
       h('button', { type: 'button', class: 'btn block', onclick: () => openCategoryEditor({ type }) }, '+ Neue Kategorie')),
@@ -142,7 +142,7 @@ export function openCategoryEditor({ type, category = null }) {
     try {
       const moved = await deleteCategory(category.id, moveTo);
       close();
-      toast(moved ? `Gelöscht – ${moved} Buchungen verschoben` : 'Kategorie gelöscht');
+      toast(moved ? `Gelöscht – ${moved} ${moved === 1 ? 'Buchung' : 'Buchungen'} verschoben` : 'Kategorie gelöscht');
     } catch (err) {
       alertDialog({ title: 'Löschen nicht möglich', text: err.message || String(err) });
     }

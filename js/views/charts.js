@@ -5,7 +5,7 @@
 // damit hell/dunkel stimmen. Hover/Tipp zeigt die genauen Werte.
 
 import { h } from '../ui.js';
-import { formatMoney, formatBalance, MONTHS } from '../format.js';
+import { formatMoney, formatBalance, MONTHS, saldoClass } from '../format.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const svgEl = (tag, attrs = {}) => {
@@ -57,7 +57,7 @@ function showTip(tip, rows, title) {
     h('div', { class: 'chart-tip-title' }, title),
     h('div', { class: 'chart-tip-rows' }, rows.map((r) => h('span', { class: 'chart-tip-row' },
       r.key ? h('span', { class: `chart-key ${r.key}` }) : null,
-      h('strong', null, r.value),
+      h('strong', { class: r.cls || null }, r.value),
       h('span', { class: 'chart-tip-label' }, r.label)))));
 }
 
@@ -121,7 +121,7 @@ export function monthlyChart(months, { year, onOpen = null }) {
         showTip(tip, [
           { key: 'k-income', value: formatMoney(m.income), label: 'Einnahmen' },
           { key: 'k-expense', value: formatMoney(m.expense), label: 'Ausgaben' },
-          { value: formatBalance(m.balance), label: 'Saldo' },
+          { value: formatBalance(m.balance), label: 'Saldo', cls: saldoClass(m.balance) },
         ], `${MONTHS[i]} ${year}`);
       };
       shows.push(show);

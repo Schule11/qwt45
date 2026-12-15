@@ -1,6 +1,7 @@
 // Formular "Neue Buchung" / "Buchung bearbeiten" – öffnet sich im Vollbild.
 // Mit dem Schalter "Regelmäßig wiederholen" wird daraus ein Dauerauftrag; dasselbe Formular
 // bearbeitet auch bestehende Daueraufträge (Option `recurring`).
+// Reihenfolge überall: Art, Betrag, Kategorie, Beschreibung, Datum – darunter der Dauerauftrag.
 
 import { h, icon, toast, confirmDialog, choiceDialog, isTouchDevice } from '../ui.js';
 import {
@@ -179,12 +180,13 @@ export function openBookingForm(existing = null, { recurring = null, repeat = fa
       h('label', { class: 'lbl', for: 'desc' }, 'Beschreibung'),
       descInput,
 
-      repeatRow,
-      repeatWrap,
-
+      // Immer gleiche Reihenfolge: Datum direkt nach der Beschreibung, der Dauerauftrag ganz unten
       dateLabel,
       dateInput,
       dateHint,
+
+      repeatRow,
+      repeatWrap,
 
       fromRecInfo,
 

@@ -5,13 +5,14 @@
 import { h, mount, icon, toast, alertDialog, choiceDialog } from '../ui.js';
 import { state, bookingYears, categoryById } from '../data.js';
 import {
-  formatMoney, formatSigned, formatBalance, formatMoneyWhole, formatBalanceWhole, monthLabel, todayISO, MONTHS,
+  formatMoney, formatSigned, formatSignedWhole, formatBalance, formatMoneyWhole, formatBalanceWhole, monthLabel, todayISO, MONTHS,
+  saldoClass,
 } from '../format.js';
 import { yearReport, monthReport, categorySlots } from '../yearReport.js';
 import { bookingsCsv, summaryCsv, reportPdf } from '../exports.js';
 import { saveFile, prefersShare } from '../files.js';
 import { shiftMonth } from '../hours.js';
-import { statBlock, cardHead } from './components.js';
+import { statBlock, cardHead, periodNav } from './components.js';
 import { showBookings } from './bookings.js';
 import { monthlyChart, ringChart } from './charts.js';
 import { catTile } from './catIcons.js';
@@ -61,23 +62,6 @@ export function showYear(year) {
 
 // ---------- Bausteine ----------
 
-/**
- * Kopf zum Blättern: ‹ [Auswahl] ›. options: [[Wert, Text], …] in Reihenfolge alt → neu.
- * Die Mitte ist eine Klappliste (zum Springen), die Pfeile blättern um eins.
- */
-function periodNav({ options, value, label, onChange }) {
-  const i = options.findIndex(([v]) => String(v) === String(value));
-  // Blättern nur mit ‹ und › – der Monat bzw. das Jahr in der Mitte ist reiner Text
-  const arrow = (dir, aria, disabled) => h('button', {
-    type: 'button', class: 'round-btn nav-arrow', 'aria-label': aria, disabled,
-    onclick: () => onChange(options[i + dir][0]),
-  }, icon(dir < 0 ? 'back' : 'forward', 20));
-  return h('div', { class: 'period-nav' },
-    arrow(-1, label === 'Monat' ? 'Vorheriger Monat' : 'Vorheriges Jahr', i <= 0),
-    h('div', { class: 'period-label', 'data-value': String(value), 'aria-live': 'polite' }, options[i]?.[1] ?? String(value)),
-    arrow(1, label === 'Monat' ? 'Nächster Monat' : 'Nächstes Jahr', i >= options.length - 1));
-}
-
 const CATEGORY_CARD = {
   expense: { title: 'Wohin ging das Geld?', caption: 'Ausgaben', className: 'expense-card' },
   income: { title: 'Woher kam das Geld?', caption: 'Einnahmen', className: 'income-card' },
@@ -100,7 +84,10 @@ function categoryCard(r, filter, type) {
     catList(list.map((c, i) => categoryRow(c, r.totals[type], filter, { slot: parts[i].slot, avgMonths })), type));
 }
 
-/** Zeile einer Kategorie (antippen = Buchungen dieser Kategorie zeigen); avgMonths: darunter „Ø … / Monat“ */
+/**
+ * Zeile einer Kategorie (antippen = Buchungen dieser Kategorie zeigen). avgMonths (nur im Reiter Jahr):
+ * darunter „Ø … mtl.“ – und der Betrag in ganzen Euro, damit Jahressummen ab 10.000 € nicht den Namen umbrechen.
+ */
 function categoryRow(c, total, filter, { slot = null, avgMonths = null } = {}) {
   const pct = total > 0 ? Math.round((c.cents / total) * 100) : 0;
   return h('button', {
@@ -113,7 +100,8 @@ function categoryRow(c, total, filter, { slot = null, avgMonths = null } = {}) {
     h('div', { class: 'report-name' }, c.name),
     h('div', { class: 'report-sub' }, `${c.count}\u00a0${c.count === 1 ? 'Buchung' : 'Buchungen'} · ${pct}\u00a0%`)),
   h('div', { class: 'report-amts' },
-    h('div', { class: `report-amt ${c.type === 'income' ? 'pos' : 'neg'}` }, formatSigned(c.cents, c.type)),
+    h('div', { class: `report-amt ${c.type === 'income' ? 'pos' : 'neg'}` },
+      avgMonths ? formatSignedWhole(c.cents, c.type) : formatSigned(c.cents, c.type)),
     // kurz und in ganzen Euro, damit Name und Unterzeile links Platz behalten
     avgMonths ? h('div', { class: 'report-avg', title: 'Durchschnitt pro Monat' }, `Ø ${formatMoneyWhole(c.cents / avgMonths)} mtl.`) : null));
 }
@@ -203,7 +191,8 @@ export function renderYear(root, rerender) {
     r.bookings.length
       ? h('div', { class: 'stat avg' },
         h('span', { class: 'stat-label' }, `Ø pro Monat (${r.avgMonths} ${r.avgMonths === 1 ? 'Monat' : 'Monate'})`),
-        h('span', { class: 'stat-value', 'data-k': 'report-avg' }, formatBalanceWhole(r.totals.balance / r.avgMonths)))
+        h('span', { class: `stat-value ${saldoClass(Math.round(r.totals.balance / r.avgMonths / 100))}`.trim(), 'data-k': 'report-avg' },
+          formatBalanceWhole(r.totals.balance / r.avgMonths)))
       : null,
     r.bookings.length
       ? h('div', { class: 'card-foot' },
@@ -229,7 +218,7 @@ export function renderYear(root, rerender) {
       onclick: () => showMonth(`${view.year}-${String(m.i + 1).padStart(2, '0')}`),
     },
     h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, MONTHS[m.i])),
-    h('div', { class: `amt ${m.balance > 0 ? 'pos' : m.balance < 0 ? 'neg' : ''}`.trim() }, formatBalance(m.balance)),
+    h('div', { class: `amt ${saldoClass(m.balance)}`.trim() }, formatBalance(m.balance)),
     h('span', { class: 'chevron', 'aria-hidden': 'true' }, '›')));
 
   const filter = { year: String(view.year) };

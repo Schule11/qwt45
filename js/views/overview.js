@@ -58,7 +58,7 @@ function recentCard() {
     cardHead('history', 'Zuletzt erfasst', { href: '#/finanzen/buchungen' }),
     recent.length
       ? h('div', { class: 'rows' },
-        recent.map(bookingRow),
+        recent.map((b) => bookingRow(b, { withYear: b.date.slice(0, 4) !== todayISO().slice(0, 4) })),
         h('a', { href: '#/finanzen/buchungen', class: 'btn-text more-btn' }, 'Alle Buchungen'))
       : h('div', { class: 'empty' },
         h('strong', null, 'Noch nichts erfasst'),

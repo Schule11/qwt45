@@ -31,6 +31,7 @@ export const state = {
   categories: [],
   hours: [],
   recurring: [], // Daueraufträge
+  tombstones: [], // Gelöschtes: { id, kind, deletedAt } (fürs Zusammenführen von Backups und „seit dem Backup“)
   settings: { ...DEFAULT_SETTINGS },
   local: {}, // nur für dieses Gerät (z. B. Zeitpunkt des letzten Backups)
 };
@@ -97,11 +98,12 @@ export function legacyHoursToSec(rec) {
 }
 
 export async function load() {
-  let [bookings, categories, hours, recurring, meta] = await Promise.all([
+  let [bookings, categories, hours, recurring, tombstones, meta] = await Promise.all([
     db.getAll('bookings'),
     db.getAll('categories'),
     db.getAll('hours'),
     db.getAll('recurring'),
+    db.getAll('tombstones'),
     db.getAll('meta'),
   ]);
   const m = Object.fromEntries(meta.map((x) => [x.key, x.value]));
@@ -115,6 +117,7 @@ export async function load() {
   state.categories = categories;
   state.hours = hours;
   state.recurring = recurring;
+  state.tombstones = tombstones;
   state.settings = { ...DEFAULT_SETTINGS, ...(m.settings || {}) };
   state.local = m.local || {};
 
@@ -194,6 +197,7 @@ export async function saveCategory(input) {
     ...input,
     id: existing?.id || uid('cat'),
     order: existing ? existing.order : Math.max(-1, ...sameType.map((c) => c.order)) + 1,
+    ...(existing ? {} : { createdAt: nowISO() }),
     updatedAt: nowISO(),
   };
   await db.write(['categories'], (s) => s.categories.put(cat));
@@ -236,6 +240,7 @@ export async function deleteCategory(id, moveToId = null) {
     for (const r of movedRec) s.recurring.put(r);
   });
   state.categories = state.categories.filter((c) => c.id !== id);
+  noteDeleted(id, 'category', now);
   for (const b of moved) replaceInState(state.bookings, b);
   for (const r of movedRec) replaceInState(state.recurring, r);
   emitChange();
@@ -313,6 +318,7 @@ export async function deleteBooking(id) {
     }
   });
   state.bookings = state.bookings.filter((b) => b.id !== id);
+  noteDeleted(id, 'booking', now);
   emitChange();
 }
 
@@ -348,7 +354,13 @@ export async function deleteHours(ym) {
     s.tombstones.put({ id, kind: 'hours', deletedAt: now });
   });
   state.hours = state.hours.filter((x) => x.id !== id);
+  noteDeleted(id, 'hours', now);
   emitChange();
+}
+
+/** Löschung auch im Speicher vermerken (die Datenbank hat den Eintrag schon) */
+export function noteDeleted(id, kind, deletedAt) {
+  state.tombstones = [...state.tombstones.filter((t) => t.id !== id), { id, kind, deletedAt }];
 }
 
 // ---------- Einstellungen ----------

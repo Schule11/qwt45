@@ -2,7 +2,7 @@
 
 import { h, icon, toast, alertDialog } from '../ui.js';
 import { categoryById } from '../data.js';
-import { formatDate, formatSigned, formatMoney, formatBalance } from '../format.js';
+import { formatDate, formatDateShort, formatSigned, formatMoney, formatBalance, saldoClass } from '../format.js';
 import { openBookingForm } from './form.js';
 import { catTile } from './catIcons.js';
 
@@ -21,12 +21,15 @@ export function pageHeader(title, { active = false, actions = [] } = {}) {
       }, icon('gear', 23))));
 }
 
-/** Eine Zeile in der Buchungsliste – Tippen öffnet die Buchung zum Bearbeiten. */
-export function bookingRow(b) {
+/**
+ * Eine Zeile in der Buchungsliste – Tippen öffnet die Buchung zum Bearbeiten.
+ * Datum kurz mit Wochentag ("Di., 15.12."); withYear hängt das Jahr an (z. B. „Zuletzt erfasst“ mit Vorjahr).
+ */
+export function bookingRow(b, { withYear = false } = {}) {
   const category = categoryById(b.categoryId);
   const cat = category?.name || 'Ohne Kategorie';
   const title = b.description || cat;
-  const sub = [formatDate(b.date)];
+  const sub = [formatDateShort(b.date, { withYear })];
   if (title !== cat) sub.push(cat);
   const kind = b.type === 'income' ? 'Einnahme' : 'Ausgabe';
   return h('button', {
@@ -55,7 +58,7 @@ export function statBlock(sums, { key = null } = {}) {
       h('span', { class: 'stat-value neg', 'data-k': k('expense') }, formatSigned(sums.expense, 'expense'))),
     h('div', { class: 'stat total' },
       h('span', { class: 'stat-label' }, 'Saldo'),
-      h('span', { class: `stat-value ${sums.balance < 0 ? 'neg' : ''}`, 'data-k': k('balance') }, formatBalance(sums.balance))),
+      h('span', { class: `stat-value ${saldoClass(sums.balance)}`.trim(), 'data-k': k('balance') }, formatBalance(sums.balance))),
   ];
 }
 
@@ -92,11 +95,21 @@ export function selectField(options, value, onChange, { label }) {
   return select;
 }
 
-/** Jahresauswahl als Klappliste */
-export function yearSelect(years, value, onChange, { withAll = false, label = 'Jahr' } = {}) {
-  const options = years.map((y) => [y, String(y)]);
-  if (withAll) options.unshift(['all', 'Alle Jahre']);
-  return selectField(options, value, onChange, { label });
+/**
+ * Blättern: ‹ November 2026 › (Finanzen → Monat/Jahr, Stunden → Jahr).
+ * options: [[Wert, Text], …] in Reihenfolge alt → neu; die Pfeile blättern um eins,
+ * die Mitte ist reiner Text. label: 'Monat' oder 'Jahr' (für die Beschriftung der Pfeile).
+ */
+export function periodNav({ options, value, label, onChange }) {
+  const i = options.findIndex(([v]) => String(v) === String(value));
+  const arrow = (dir, aria, disabled) => h('button', {
+    type: 'button', class: 'round-btn nav-arrow', 'aria-label': aria, disabled,
+    onclick: () => onChange(options[i + dir][0]),
+  }, icon(dir < 0 ? 'back' : 'forward', 20));
+  return h('div', { class: 'period-nav' },
+    arrow(-1, label === 'Monat' ? 'Vorheriger Monat' : 'Vorheriges Jahr', i <= 0),
+    h('div', { class: 'period-label', 'data-value': String(value), 'aria-live': 'polite' }, options[i]?.[1] ?? String(value)),
+    arrow(1, label === 'Monat' ? 'Nächster Monat' : 'Nächstes Jahr', i >= options.length - 1));
 }
 
 /** Eingabefeld, das beim Verlassen prüft und speichert */

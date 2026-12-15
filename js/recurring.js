@@ -21,7 +21,7 @@
 // Zusammenführen zweier Geräte nie eine Zahlung doppelt.
 
 import * as db from './db.js';
-import { state, emitChange, uid, nowISO, replaceInState, requestPersistentStorage } from './data.js';
+import { state, emitChange, uid, nowISO, replaceInState, requestPersistentStorage, noteDeleted } from './data.js';
 import { todayISO, formatDate, MONTHS } from './format.js';
 
 export const INTERVALS = [
@@ -90,7 +90,8 @@ export function describeStatus(rec) {
   const next = nextDate(rec);
   if (!next) return rec.lastDate ? `Beendet · letzte Zahlung ${formatDate(rec.lastDate)}` : 'Beendet';
   const left = remaining(rec);
-  return `Nächste Zahlung ${formatDate(next)} · ${left == null ? 'unbegrenzt' : `noch ${left} ${left === 1 ? 'Zahlung' : 'Zahlungen'}`}`;
+  // Unbegrenzt ist der Normalfall – nur ein Ende wird genannt („noch 3 Zahlungen“)
+  return `Nächste Zahlung ${formatDate(next)}${left == null ? '' : ` · noch ${left} ${left === 1 ? 'Zahlung' : 'Zahlungen'}`}`;
 }
 
 /** Feste ID der Buchung, die ein Dauerauftrag an einem Tag erzeugt */
@@ -221,6 +222,7 @@ export async function deleteRecurring(id) {
     s.tombstones.put({ id, kind: 'recurring', deletedAt: now });
   });
   state.recurring = state.recurring.filter((r) => r.id !== id);
+  noteDeleted(id, 'recurring', now);
   emitChange();
 }
 
