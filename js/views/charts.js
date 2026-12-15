@@ -1,8 +1,8 @@
 // Diagramme für die Auswertung – schlicht, ohne fremde Bibliothek (SVG).
-// - Einnahmen/Ausgaben pro Monat (gruppierte Säulen)
-// - Saldo im Jahresverlauf, verglichen mit dem Vorjahr (Linien)
+// - Einnahmen/Ausgaben pro Monat (gruppierte Säulen; im Reiter Jahr öffnet ein Tipp den Monat)
+// - Überstunden pro Monat, Ring „Wohin ging das Geld?“
 // Farben kommen aus CSS-Variablen (--chart-income, --chart-expense …),
-// damit hell/dunkel stimmen. Ein Tipp/Hover zeigt die genauen Werte.
+// damit hell/dunkel stimmen. Hover/Tipp zeigt die genauen Werte.
 
 import { h } from '../ui.js';
 import { formatMoney, formatBalance, MONTHS } from '../format.js';
@@ -63,13 +63,16 @@ function showTip(tip, rows, title) {
 
 function legend(items) {
   return h('div', { class: 'chart-legend' }, items.map((it) => h('span', { class: 'chart-legend-item' },
-    h('span', { class: `chart-key ${it.key}${it.line ? ' line' : ''}` }), it.label)));
+    h('span', { class: `chart-key ${it.key}` }), it.label)));
 }
 
 // ---------- Einnahmen & Ausgaben pro Monat ----------
 
-/** months: 12 × { income, expense, balance } in Cent */
-export function monthlyChart(months, { year }) {
+/**
+ * months: 12 × { income, expense, balance } in Cent.
+ * onOpen(i): Tipp auf einen Monat mit Buchungen öffnet ihn (Monat 0–11); ohne onOpen zeigt der Tipp die Werte.
+ */
+export function monthlyChart(months, { year, onOpen = null }) {
   const draw = (W, tip) => {
     const H = 190;
     const pad = { l: 44, r: 6, t: 10, b: 24 };
@@ -107,9 +110,11 @@ export function monthlyChart(months, { year }) {
       lbl.textContent = short ? MONTHS[i][0] : MONTHS[i].slice(0, 3);
       svg.append(lbl);
       // Trefferfläche: die ganze Monatsspalte (größer als die Säulen)
+      const canOpen = !!onOpen && (m.income > 0 || m.expense > 0);
       const hit = svgEl('rect', {
-        x: gx, y: pad.t, width: gw, height: ih + pad.b, class: 'chart-hit', tabindex: 0,
-        'aria-label': `${MONTHS[i]} ${year}: Einnahmen ${formatMoney(m.income)}, Ausgaben ${formatMoney(m.expense)}`,
+        x: gx, y: pad.t, width: gw, height: ih + pad.b, class: `chart-hit${canOpen ? ' opens' : ''}`, tabindex: 0,
+        'data-month': i,
+        'aria-label': `${MONTHS[i]} ${year}: Einnahmen ${formatMoney(m.income)}, Ausgaben ${formatMoney(m.expense)}${canOpen ? '. Monat öffnen' : ''}`,
       });
       const show = () => {
         hl.setAttribute('x', gx);
@@ -121,7 +126,14 @@ export function monthlyChart(months, { year }) {
       };
       shows.push(show);
       hit.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') show(); });
-      hit.addEventListener('click', () => { selected = i; show(); });
+      hit.addEventListener('click', () => {
+        selected = i;
+        show();
+        if (canOpen) onOpen(i);
+      });
+      hit.addEventListener('keydown', (e) => {
+        if (canOpen && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onOpen(i); }
+      });
       hit.addEventListener('focus', show);
       svg.append(hit);
     });
@@ -135,7 +147,9 @@ export function monthlyChart(months, { year }) {
   return h('div', null,
     legend([{ key: 'k-income', label: 'Einnahmen' }, { key: 'k-expense', label: 'Ausgaben' }]),
     chartShell(`Einnahmen und Ausgaben pro Monat ${year}`, draw),
-    h('p', { class: 'chart-note' }, 'Achse in Euro. Tippe auf einen Monat, um seine Werte zu sehen.'));
+    h('p', { class: 'chart-note' }, onOpen
+      ? 'Achse in Euro. Tippe auf einen Monat, um ihn zu öffnen.'
+      : 'Achse in Euro. Tippe auf einen Monat, um seine Werte zu sehen.'));
 }
 
 // ---------- Überstunden pro Monat ----------

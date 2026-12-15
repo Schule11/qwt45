@@ -18,7 +18,32 @@ import { catTile } from './catIcons.js';
 const view = {
   month: todayISO().slice(0, 7),
   year: new Date().getFullYear(),
+  allCats: { expense: false, income: false }, // „Alle anzeigen“ aufgeklappt?
 };
+
+// Lange Kategorienlisten: die größten fünf zeigen, der Rest hinter „Alle … anzeigen“.
+// Erst ab sieben Kategorien – eine einzelne versteckte Zeile lohnt den Knopf nicht.
+const CAT_SHOW = 5;
+
+/** Zeilen einer Kategorienliste, bei Bedarf gekürzt; kind: 'expense' | 'income' */
+function catList(rows, kind) {
+  const box = h('div', { class: 'cat-list' });
+  const render = () => {
+    const long = rows.length > CAT_SHOW + 1;
+    const short = long && !view.allCats[kind];
+    const more = long
+      ? h('button', {
+        type: 'button',
+        class: 'btn-text more-btn',
+        'aria-expanded': String(!short),
+        onclick: () => { view.allCats[kind] = short; render(); },
+      }, short ? `Alle ${rows.length} Kategorien anzeigen` : 'Weniger anzeigen')
+      : null;
+    box.replaceChildren(...(short ? rows.slice(0, CAT_SHOW) : rows), ...(more ? [more] : []));
+  };
+  render();
+  return box;
+}
 
 /** Finanzen → Monat mit diesem Monat ("JJJJ-MM") öffnen, z. B. von der Übersicht */
 export function showMonth(ym) {
@@ -65,7 +90,7 @@ function expenseCard(r, filter) {
     h('h2', { class: 'section-title' }, 'Wohin ging das Geld?'),
     h('section', { class: 'card card-list ring-card' },
       ringChart(parts, { caption: 'Ausgaben' }),
-      list.map((c, i) => categoryRow(c, r.totals.expense, filter, { slot: parts[i].slot }))),
+      catList(list.map((c, i) => categoryRow(c, r.totals.expense, filter, { slot: parts[i].slot })), 'expense')),
   ];
 }
 
@@ -90,7 +115,8 @@ function incomeCard(r, filter) {
   if (!list.length) return null;
   return [
     h('h2', { class: 'section-title' }, 'Einnahmen nach Kategorie'),
-    h('section', { class: 'card card-list' }, list.map((c) => categoryRow(c, r.totals.income, filter, { bar: list.length > 1 }))),
+    h('section', { class: 'card card-list' },
+      catList(list.map((c) => categoryRow(c, r.totals.income, filter, { bar: list.length > 1 })), 'income')),
   ];
 }
 
@@ -206,7 +232,10 @@ export function renderYear(root, rerender) {
   mount(root,
     head,
     h('h2', { class: 'section-title' }, 'Einnahmen und Ausgaben je Monat'),
-    h('section', { class: 'card' }, monthlyChart(r.months, { year: view.year })),
+    h('section', { class: 'card' }, monthlyChart(r.months, {
+      year: view.year,
+      onOpen: (i) => showMonth(`${view.year}-${String(i + 1).padStart(2, '0')}`),
+    })),
     h('h2', { class: 'section-title' }, 'Monate'),
     h('div', { class: 'rows' }, monthRows),
     r.categories.expense.length ? expenseCard(r, filter) : null,

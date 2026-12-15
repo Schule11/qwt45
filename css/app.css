@@ -971,6 +971,9 @@ select.field {
 .head-select .field { min-height: 44px; padding: 8px 34px 8px 12px; font-size: 16px; background-position: right 11px center; }
 
 .card-foot { display: flex; justify-content: flex-end; margin: 6px -6px -10px 0; }
+
+/* Gekürzte Kategorienliste: Knopf „Alle … anzeigen“ unter der letzten Zeile */
+.more-btn { display: block; width: 100%; border-top: 1px solid var(--line); border-radius: 0; text-align: center; }
 .export-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 8px 6px; }
 
 
