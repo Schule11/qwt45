@@ -386,7 +386,19 @@ a { color: var(--accent-ink); }
   background: color-mix(in srgb, var(--accent) 14%, transparent);
   color: var(--accent-ink);
 }
-.ov-title { flex: 1; min-width: 0; margin: 0; font-size: 19px; font-weight: 700; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Überschrift eines Kastens: klar größer und kräftiger als der Inhalt (18 px) */
+.ov-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 22px;
+  font-weight: 760;
+  letter-spacing: -0.012em;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .ov-head .chevron { font-size: 26px; }
 
 .pos { color: var(--income); }
@@ -954,7 +966,7 @@ select.field {
 
 /* Kasten mit Kopf und Liste darunter: die Zeilen gehen bis an den Rand des Kastens */
 .list-card { padding: 0; overflow: hidden; }
-.list-card > .ov-head { padding: 16px 18px 0; margin: 0; } /* kein Strich, die Zeilen bringen ihren Abstand mit */
+.list-card > .ov-head { padding: 18px 18px 0; margin: 0; } /* kein Strich, die Zeilen bringen ihren Abstand mit */
 .list-card > .rows { border: 0; border-radius: 0; background: none; }
 .list-card > .rows > .row { padding-left: 18px; padding-right: 18px; } /* Symbole bündig mit dem Kopf */
 .list-card > .empty { padding: 28px 16px; }
@@ -1016,7 +1028,8 @@ select.field {
 
 .card-list { padding-bottom: 4px; } /* Zeilen bringen ihren eigenen Abstand mit */
 .card-list > .ov-head { margin-bottom: 3px; }
-.ov-head:has(.head-select) { margin-bottom: 5px; } /* Kopf mit Auswahlfeld ist etwas höher */
+/* Auswahlfeld im Kopf (Jahr bei den Überstunden) macht den Kopf nicht höher als die Überschrift */
+.ov-head .head-select { margin: -9px 0; }
 .ring-card > .ov-head { margin-bottom: 16px; }
 .card > .ov-head + p { margin-top: 14px; }
 .card > .ov-head + .btn-pair,

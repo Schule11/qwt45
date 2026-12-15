@@ -105,18 +105,18 @@ export function render(root) {
 
     // Jeder Bereich ist ein Kasten mit Symbol und Titel (wie in Übersicht, Finanzen und Stunden)
     h('section', { class: 'card list-card' },
-      cardHead('tag', 'Kategorien'),
+      cardHead(null, 'Kategorien'),
       h('div', { class: 'rows' },
         navRow('Kategorien Einnahmen', String(categoriesFor('income').length), () => openCategoryList('income', refresh), { id: 'nav-cat-income' }),
         navRow('Kategorien Ausgaben', String(categoriesFor('expense').length), () => openCategoryList('expense', refresh), { id: 'nav-cat-expense' }))),
 
     h('section', { class: 'card list-card' },
-      cardHead('clock', 'Überstunden'),
+      cardHead(null, 'Überstunden'),
       h('div', { class: 'rows' },
         navRow('Übertrag', formatHours(s.hoursStartSec || 0, { signed: true }), () => openHoursSettings(refresh), { id: 'nav-hours' }))),
 
     h('section', { class: 'card' },
-      cardHead('archive', 'Datensicherung'),
+      cardHead(null, 'Datensicherung'),
       h('p', { class: 'setting-text' },
         'Deine Daten liegen nur auf diesem Gerät. Sichere sie regelmäßig – am besten in iCloud Drive.'),
       h('div', { class: 'kv' },
@@ -131,13 +131,13 @@ export function render(root) {
       reminder),
 
     h('section', { class: 'card' },
-      cardHead('contrast', 'Darstellung'),
+      cardHead(null, 'Darstellung'),
       h('div', { class: 'segmented segmented-3', role: 'group', 'aria-label': 'Hell oder dunkel' }, themeButtons),
       h('div', { class: 'lbl', id: 'accent-label' }, 'Akzentfarbe'),
       h('div', { class: 'accent-grid', role: 'group', 'aria-labelledby': 'accent-label' }, accentButtons)),
 
     h('section', { class: 'card', id: 'app-card' },
-      cardHead('info', 'App'),
+      cardHead(null, 'App'),
       h('div', { class: 'kv' }, h('span', null, 'Version'), h('span', null, APP_STAGE ? `${APP_VERSION} (${APP_STAGE})` : APP_VERSION)),
       h('div', { class: 'kv' }, h('span', null, 'Gespeicherte Buchungen'), h('span', null, String(state.bookings.length))),
       h('div', { class: 'kv' }, h('span', null, 'Erfasste Monate (Überstunden)'), h('span', null, String(state.hours.length))),

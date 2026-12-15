@@ -48,10 +48,10 @@ export function openRecurringList(onClose = null) {
     // Wie überall: Überschrift mit Symbol im Kasten
     mount(list,
       active.length
-        ? h('section', { class: 'card list-card', id: 'rec-active' }, cardHead('repeat', 'Aktiv'), h('div', { class: 'rows' }, active.map(row)))
+        ? h('section', { class: 'card list-card', id: 'rec-active' }, cardHead(null, 'Aktiv'), h('div', { class: 'rows' }, active.map(row)))
         : null,
       ended.length
-        ? h('section', { class: 'card list-card', id: 'rec-ended' }, cardHead('check', 'Beendet'), h('div', { class: 'rows' }, ended.map(row)))
+        ? h('section', { class: 'card list-card', id: 'rec-ended' }, cardHead(null, 'Beendet'), h('div', { class: 'rows' }, ended.map(row)))
         : null);
   }
 

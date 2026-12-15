@@ -30,7 +30,8 @@ export function balanceCard({ onClick = null, title = null } = {}) {
     ? `Stand nach ${monthLabel(b.lastMonth)} · ${b.count} ${b.count === 1 ? 'Monat' : 'Monate'} erfasst`
     : 'Noch kein Monat erfasst';
   return tapCard({ onClick, className: 'hours-card', id: 'ov-hours', label: 'Aktueller Stand' },
-    cardHead('clock', title || (b.seconds < 0 ? 'Minusstunden' : 'Überstunden'), { chevron: !!onClick }),
+    // Symbol nur auf der Übersicht (dort ist der Kasten antippbar)
+    cardHead(onClick ? 'clock' : null, title || (b.seconds < 0 ? 'Minusstunden' : 'Überstunden'), { chevron: !!onClick }),
     h('span', { class: `hours-big${b.seconds < 0 ? ' neg' : ''}`, 'data-k': 'hours-balance' }, signedHours(b.seconds)),
     h('span', { class: 'hours-sub' }, sub),
     startBalance() && b.count ? h('span', { class: 'hours-sub' }, `inkl. Übertrag ${signedHours(startBalance())}`) : null);
@@ -65,14 +66,14 @@ export function render(root) {
 
   if (!state.hours.length) {
     mount(root, h('section', { class: 'card', style: 'margin-top: 16px' },
-      cardHead('info', 'So funktioniert’s'),
+      cardHead(null, 'So funktioniert’s'),
       explainText()));
     return;
   }
 
   // Jahr: Summen und Monate
   const head = h('section', { class: 'card' },
-    cardHead('chart', 'Jahr', {
+    cardHead(null, 'Jahr', {
       aside: h('div', { class: 'head-select' }, yearSelect(years, selectedYear, (v) => { selectedYear = Number(v); rerender(); })),
     }),
     statRow('Gearbeitet', fmt(y.worked)),
@@ -89,16 +90,16 @@ export function render(root) {
   mount(root,
     head,
     y.rows.length
-      ? h('section', { class: 'card' }, cardHead('plusMinus', 'Überstunden je Monat'), hoursChart(y.rows, { year: selectedYear, fmt }))
+      ? h('section', { class: 'card' }, cardHead(null, 'Überstunden je Monat'), hoursChart(y.rows, { year: selectedYear, fmt }))
       : null,
-    h('section', { class: 'card list-card' }, cardHead('list', 'Monate'), monthList(y)),
+    h('section', { class: 'card list-card' }, cardHead(null, 'Monate'), monthList(y)),
     h('section', { class: 'card' },
-      cardHead('download', 'Export'),
+      cardHead(null, 'Export'),
       h('div', { class: 'btn-pair' },
         exportBtn('Als PDF', hoursPdf),
         exportBtn('Als CSV', hoursCsv)),
       h('p', { class: 'hint', style: 'margin-bottom: 0' }, 'Alle erfassten Monate mit Stand – z. B. für ein Gespräch mit dem Arbeitgeber.')),
-    h('section', { class: 'card' }, cardHead('info', 'So rechnet die App'), explainText()),
+    h('section', { class: 'card' }, cardHead(null, 'So rechnet die App'), explainText()),
   );
 }
 

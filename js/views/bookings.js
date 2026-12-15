@@ -144,7 +144,7 @@ export function renderList(root) {
     const sums = sumBookings(items);
     const rows = h('div', { class: 'rows' });
     const section = h('section', { class: 'card list-card', 'data-month': ym },
-      cardHead('calendar', monthLabel(ym), {
+      cardHead(null, monthLabel(ym), {
         aside: h('span', { class: `month-saldo num ${sums.balance < 0 ? 'neg' : 'muted'}` }, formatBalance(sums.balance)),
       }),
       rows);

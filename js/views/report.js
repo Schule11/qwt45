@@ -83,7 +83,7 @@ function expenseCard(r, filter) {
   const parts = list.map((c) => ({ id: c.id || 'none', name: c.name, cents: c.cents, slot: slots.get(c.id) || 0 }));
   return [
     h('section', { class: 'card card-list ring-card' },
-      cardHead('pie', 'Wohin ging das Geld?'),
+      cardHead(null, 'Wohin ging das Geld?'),
       ringChart(parts, { caption: 'Ausgaben' }),
       catList(list.map((c, i) => categoryRow(c, r.totals.expense, filter, { slot: parts[i].slot })), 'expense')),
   ];
@@ -110,7 +110,7 @@ function incomeCard(r, filter) {
   if (!list.length) return null;
   return [
     h('section', { class: 'card card-list income-card' },
-      cardHead('trendUp', 'Woher kam das Geld?'),
+      cardHead(null, 'Woher kam das Geld?'),
       catList(list.map((c) => categoryRow(c, r.totals.income, filter, { bar: list.length > 1 })), 'income')),
   ];
 }
@@ -227,13 +227,13 @@ export function renderYear(root, rerender) {
   mount(root,
     head,
     h('section', { class: 'card' },
-      cardHead('chart', 'Einnahmen & Ausgaben'),
+      cardHead(null, 'Einnahmen & Ausgaben'),
       monthlyChart(r.months, {
         year: view.year,
         onOpen: (i) => showMonth(`${view.year}-${String(i + 1).padStart(2, '0')}`),
       })),
     h('section', { class: 'card list-card' },
-      cardHead('list', 'Monate'),
+      cardHead(null, 'Monate'),
       h('div', { class: 'rows' }, monthRows)),
     r.categories.expense.length ? expenseCard(r, filter) : null,
     incomeCard(r, filter),
