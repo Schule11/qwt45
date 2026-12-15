@@ -37,9 +37,9 @@ export function balanceCard({ onClick = null, title = null } = {}) {
     startBalance() && b.count ? h('span', { class: 'hours-sub' }, `inkl. Übertrag ${signedHours(startBalance())}`) : null);
 }
 
-/** Hinweiszeile, wenn Monate fehlen (z. B. der Vormonat); null, wenn alles da ist */
+/** Hinweiszeile, wenn zwischen zwei erfassten Monaten einer fehlt; null, wenn es keine Lücke gibt */
 export function missingHint() {
-  const missing = missingMonths(currentMonth());
+  const missing = missingMonths();
   if (!missing.length) return null;
   const text = missing.length === 1
     ? `${monthLabel(missing[0])} noch nicht erfasst`
@@ -123,9 +123,9 @@ function explainText() {
   ];
 }
 
-/** Monate des Jahres, neueste zuerst – fehlende Monate (ab dem ersten erfassten) zum Nachtragen */
+/** Monate des Jahres, neueste zuerst – Lücken zwischen erfassten Monaten zum Nachtragen */
 function monthList(y) {
-  const missing = new Set(missingMonths(currentMonth()).filter((m) => m.startsWith(String(y.year))));
+  const missing = new Set(missingMonths().filter((m) => m.startsWith(String(y.year))));
   const items = [...y.rows.map((r) => ({ month: r.month, row: r })), ...[...missing].map((m) => ({ month: m, row: null }))]
     .sort((a, b) => (a.month < b.month ? 1 : -1));
   if (!items.length) {

@@ -117,8 +117,9 @@ Beispiel: 8:56 gearbeitet und 8,93 ausbezahlt ergeben 12 Sekunden Unterschied (a
 Tage summieren sich diese korrekt auf 4 Minuten (+0,07 Std.).
 
 Der Bildschirm zeigt den aktuellen Stand, je Jahr die Summen (gearbeitet, ausbezahlt, Überstunden, vom AZK
-ausbezahlt, Stand am Jahresende), ein Diagramm und alle Monate mit Überstunden, AZK-Auszahlung und laufendem Stand. **Fehlt ein Monat** (z. B. der Vormonat), erscheint
-ein Hinweis – auch auf der Übersicht; ein Tipp darauf öffnet genau diesen Monat. Einen Monat korrigierst oder löschst
+ausbezahlt, Stand am Jahresende), ein Diagramm und alle Monate mit Überstunden, AZK-Auszahlung und laufendem Stand. **Fehlt ein Monat zwischen
+zwei erfassten Monaten** (Lücke), erscheint ein Hinweis – auch auf der Übersicht; ein Tipp darauf öffnet genau diesen Monat.
+Monate nach dem zuletzt erfassten meldet die App nicht – die trägst du ja oft erst später nach. Einen Monat korrigierst oder löschst
 du, indem du ihn in der Liste antippst.
 
 **Export:** Alle Monate mit Überstunden, AZK-Auszahlung und Stand als **PDF** (z. B. für ein Gespräch mit dem

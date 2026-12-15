@@ -188,26 +188,32 @@ export function hoursYears() {
 }
 
 /**
- * Monate, die fehlen: vom ersten erfassten Monat bis zum Vormonat
- * (der laufende Monat ist ja noch nicht vorbei). Älteste zuerst.
+ * Lücken: Monate, die zwischen zwei erfassten Monaten fehlen. Älteste zuerst.
+ * Monate nach dem zuletzt erfassten zählen nicht – die werden oft erst später nachgetragen.
  */
-export function missingMonths(currentYm) {
+export function missingMonths() {
   const list = hoursSorted();
-  if (!list.length) return [];
+  if (list.length < 2) return [];
   const have = new Set(list.map((x) => x.month));
   const missing = [];
-  const lastDone = shiftMonth(currentYm, -1);
-  for (let ym = list[0].month; ym <= lastDone; ym = shiftMonth(ym, 1)) {
+  const last = list[list.length - 1].month;
+  for (let ym = list[0].month; ym < last; ym = shiftMonth(ym, 1)) {
     if (!have.has(ym)) missing.push(ym);
   }
   return missing;
 }
 
-/** Welcher Monat soll ein neues Formular vorschlagen? Erst Lücken, dann der laufende Monat, dann der nächste freie. */
+/**
+ * Welcher Monat soll ein neues Formular vorschlagen? Erst Lücken, dann der Monat nach dem
+ * zuletzt erfassten (falls der vor dem laufenden liegt), sonst der laufende bzw. nächste freie.
+ */
 export function suggestedMonth(currentYm) {
-  const missing = missingMonths(currentYm);
+  const missing = missingMonths();
   if (missing.length) return missing[0];
-  if (!state.hours.length) return shiftMonth(currentYm, -1);
+  const list = hoursSorted();
+  if (!list.length) return shiftMonth(currentYm, -1);
+  const last = list[list.length - 1].month;
+  if (last < currentYm) return shiftMonth(last, 1);
   if (!hoursFor(currentYm)) return currentYm;
   let ym = currentYm;
   while (hoursFor(ym)) ym = shiftMonth(ym, 1);
