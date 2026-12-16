@@ -5,7 +5,7 @@
 import { h, mount, icon, toast, alertDialog, choiceDialog } from '../ui.js';
 import { state, bookingYears, categoryById } from '../data.js';
 import {
-  formatMoney, formatSigned, formatSignedWhole, formatBalance, formatMoneyWhole, formatBalanceWhole, monthLabel, todayISO, MONTHS,
+  formatSignedWhole, formatBalance, formatMoneyWhole, formatBalanceWhole, monthLabel, todayISO, MONTHS,
   saldoClass,
 } from '../format.js';
 import { yearReport, monthReport, categorySlots } from '../yearReport.js';
@@ -85,8 +85,9 @@ function categoryCard(r, filter, type) {
 }
 
 /**
- * Zeile einer Kategorie (antippen = Buchungen dieser Kategorie zeigen). avgMonths (nur im Reiter Jahr):
- * darunter „Ø … mtl.“ – und der Betrag in ganzen Euro, damit Jahressummen ab 10.000 € nicht den Namen umbrechen.
+ * Zeile einer Kategorie (antippen = Buchungen dieser Kategorie zeigen). Betrag in ganzen Euro – im Monat wie im
+ * Jahr und wie die Summe in der Ring-Mitte (so bricht auch bei Jahressummen ab 10.000 € der Name nicht um).
+ * avgMonths (nur im Reiter Jahr): darunter „Ø … mtl.“.
  */
 function categoryRow(c, total, filter, { slot = null, avgMonths = null } = {}) {
   const pct = total > 0 ? Math.round((c.cents / total) * 100) : 0;
@@ -101,7 +102,7 @@ function categoryRow(c, total, filter, { slot = null, avgMonths = null } = {}) {
     h('div', { class: 'report-sub' }, `${c.count}\u00a0${c.count === 1 ? 'Buchung' : 'Buchungen'} · ${pct}\u00a0%`)),
   h('div', { class: 'report-amts' },
     h('div', { class: `report-amt ${c.type === 'income' ? 'pos' : 'neg'}` },
-      avgMonths ? formatSignedWhole(c.cents, c.type) : formatSigned(c.cents, c.type)),
+      formatSignedWhole(c.cents, c.type)),
     // kurz und in ganzen Euro, damit Name und Unterzeile links Platz behalten
     avgMonths ? h('div', { class: 'report-avg', title: 'Durchschnitt pro Monat' }, `Ø ${formatMoneyWhole(c.cents / avgMonths)} mtl.`) : null));
 }
