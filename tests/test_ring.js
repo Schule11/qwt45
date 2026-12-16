@@ -1,0 +1,102 @@
+// Ende-zu-Ende-Test 1.17.1: Ring folgt der Reihenfolge der Liste; Summe in der Mitte in ganzen Euro, rot/grün.
+// Nachgestellt wie im Screenshot: Die Farbplätze (über alle Monate) passen nicht zur Rangfolge im Monat,
+// dazu graue Kategorien mitten in der Liste.
+const { chromium, devices } = require('playwright');
+const path = require('path');
+const fs = require('fs');
+
+const { APP, BASE, ROOT, OUT } = require('./lib');
+const SHOTS = OUT;
+fs.mkdirSync(SHOTS, { recursive: true });
+const results = [];
+const check = (name, ok, info = '') => { results.push([name, !!ok]); console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${info ? ' – ' + info : ''}`); };
+const nb = (s) => (s || '').replace(/[  ]/g, ' ').trim();
+
+(async () => {
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext({ ...devices['iPhone 13'], locale: 'de-DE', timezoneId: 'Europe/Berlin', colorScheme: 'dark' });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  page.on('pageerror', (e) => errors.push(String(e.stack || e)));
+  await page.clock.setFixedTime(new Date('2026-12-15T10:00:00+01:00'));
+  await page.goto(APP);
+  await page.waitForSelector('.page-title');
+  await page.evaluate(async () => {
+    const d = await import('./js/data.js');
+    await d.updateLocal({ installHintDismissed: true }, { silent: true });
+    const add = (type, cents, cat, date) => d.saveBooking({ type, amountCents: cents, categoryId: `cat-${cat}`, description: '', date });
+    // Vormonate: bestimmen die Farbplätze (Miete 1, Auto 2, Lebensmittel 3, Versicherungen 4, Essen 5, Geschenke 6)
+    for (let m = 1; m <= 11; m += 1) {
+      const day = `2026-${String(m).padStart(2, '0')}-05`;
+      for (const [cat, cents] of [['wohnen', 45500], ['mobilitaet', 30000], ['lebensmittel', 20000], ['versicherungen', 14500], ['essen-gehen', 9000], ['geschenke-ausgaben', 5000]]) {
+        await add('expense', cents, cat, day);
+      }
+    }
+    // Dezember: andere Rangfolge, graue Kategorien (Freizeit, Kleidung, Haushalt) mitten drin
+    for (const [cat, cents] of [['wohnen', 45500], ['versicherungen', 14500], ['geschenke-ausgaben', 14000], ['freizeit', 8900],
+      ['lebensmittel', 7400], ['mobilitaet', 4000], ['kleidung', 3000], ['haushalt', 2900], ['sonstiges-ausgaben', 2500]]) {
+      await add('expense', cents, cat, '2026-12-03');
+    }
+    for (const [cat, cents] of [['nebeneinkuenfte', 90700], ['gehalt', 81100], ['erstattungen', 30000], ['sonstiges-einnahmen', 13000]]) {
+      await add('income', cents, cat, '2026-12-01');
+    }
+  });
+
+  const ringVsList = (card) => page.evaluate((sel) => {
+    const c = document.querySelector(sel);
+    const more = c.querySelector('.more-btn[aria-expanded="false"]');
+    if (more) more.click();
+    return {
+      ring: [...c.querySelectorAll('.ring-hit')].map((x) => x.getAttribute('aria-label').split(':')[0]),
+      ringSlots: [...c.querySelectorAll('.ring-seg')].map((x) => x.dataset.slot),
+      list: [...c.querySelectorAll('.report-row .report-name')].map((x) => x.textContent),
+      listSlots: [...c.querySelectorAll('.report-row .cat-tile')].map((x) => x.dataset.slot),
+    };
+  }, card);
+
+  for (const mode of ['monat', 'jahr']) {
+    await page.evaluate((m) => { location.hash = `#/finanzen/${m}`; }, mode);
+    await page.waitForSelector('.expense-card .ring-seg');
+    await page.waitForTimeout(300);
+    const exp = await ringVsList('.expense-card');
+    check(`${mode}: Ausgaben-Ring in der Reihenfolge der Liste`, JSON.stringify(exp.ring) === JSON.stringify(exp.list), `${exp.ring.join(' › ')}  |  ${exp.list.join(' › ')}`);
+    check(`${mode}: Farben im Ring wie die Symbole der Liste`, JSON.stringify(exp.ringSlots) === JSON.stringify(exp.listSlots), `${exp.ringSlots} / ${exp.listSlots}`);
+    const inc = await ringVsList('.income-card');
+    check(`${mode}: Einnahmen-Ring in der Reihenfolge der Liste`, JSON.stringify(inc.ring) === JSON.stringify(inc.list), inc.ring.join(' › '));
+    const center = await page.evaluate(() => [...document.querySelectorAll('.ring-card')].map((c) => {
+      const v = c.querySelector('.ring-value');
+      return { text: v.textContent, cls: v.className, color: getComputedStyle(v).color };
+    }));
+    const colors = await page.evaluate(() => {
+      const probe = (cls) => { const x = document.createElement('span'); x.className = cls; document.body.append(x); const col = getComputedStyle(x).color; x.remove(); return col; };
+      return { neg: probe('neg'), pos: probe('pos') };
+    });
+    if (mode === 'monat') {
+      check('monat: Mitte Ausgaben „−1.027 €“ in Rot', nb(center[0].text) === '−1.027 €' && center[0].color === colors.neg, JSON.stringify(center[0]));
+      check('monat: Mitte Einnahmen „+2.148 €“ in Grün', nb(center[1].text) === '+2.148 €' && center[1].color === colors.pos, JSON.stringify(center[1]));
+      await page.screenshot({ path: path.join(SHOTS, '1171-monat.png'), fullPage: true });
+      // Teil antippen: Kategorie in ganzen Euro, gleiche Farbe
+      // Klick direkt auf das Ringteil (die Mitte seines Rahmens liegt im Ring-Innern)
+      await page.evaluate(() => document.querySelector('.expense-card .ring-hit').dispatchEvent(new MouseEvent('click', { bubbles: true })));
+      await page.waitForTimeout(150);
+      const sel = await page.evaluate(() => ({
+        value: document.querySelector('.expense-card .ring-value').textContent,
+        label: document.querySelector('.expense-card .ring-label').textContent,
+      }));
+      check('monat: Tipp auf den größten Teil zeigt „−455 €“ und Miete', nb(sel.value) === '−455 €' && nb(sel.label) === 'Miete & Wohnen · 44 %', JSON.stringify(sel));
+      // Graue Kategorie mitten in der Liste ist ein eigener Teil an der richtigen Stelle
+      const greyPos = exp.list.indexOf('Freizeit & Hobby');
+      check('monat: graue „Freizeit & Hobby“ eigener Teil an Platz 4', greyPos === 3 && exp.ring[3] === 'Freizeit & Hobby' && exp.ringSlots[3] === '0', `${greyPos} ${exp.ring[3]} ${exp.ringSlots[3]}`);
+    } else {
+      check('jahr: Mitte in ganzen Euro, rot/grün', /^−[\d.]+ €$/.test(nb(center[0].text)) && /^\+[\d.]+ €$/.test(nb(center[1].text))
+        && center[0].color === colors.neg && center[1].color === colors.pos, JSON.stringify(center));
+    }
+  }
+
+  check('Keine Fehler in der Konsole', errors.length === 0, errors.join(' | '));
+  await browser.close();
+  const failed = results.filter(([, ok]) => !ok);
+  console.log(`\n${results.length - failed.length}/${results.length} OK`);
+  process.exit(failed.length ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });
