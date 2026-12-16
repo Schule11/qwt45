@@ -5,7 +5,7 @@
 // damit hell/dunkel stimmen. Hover/Tipp zeigt die genauen Werte.
 
 import { h } from '../ui.js';
-import { formatMoney, formatBalance, MONTHS, saldoClass } from '../format.js';
+import { formatMoney, formatBalance, formatSignedWhole, MONTHS, saldoClass } from '../format.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const svgEl = (tag, attrs = {}) => {
@@ -246,19 +246,17 @@ export function hoursChart(rows, { year, fmt }) {
  * Die farbigen Teile stehen in Platz-Reihenfolge (geprüfte Farbfolge), danach "Weitere" in Grau.
  * In der Mitte die Summe; ein Tipp auf einen Teil zeigt dort Name, Betrag und Anteil.
  */
-export function ringChart(parts, { caption = 'Ausgaben' } = {}) {
+/**
+ * Ring „Wohin ging das Geld?“ / „Woher kam das Geld?“: ein Teil je Kategorie, in der Reihenfolge der Liste
+ * darunter (größter Betrag zuerst, im Uhrzeigersinn ab 12 Uhr). Die Farbe ist der feste Platz der Kategorie
+ * (außerhalb der sechs größten: grau). In der Mitte die Summe in ganzen Euro – rot bei Ausgaben, grün bei
+ * Einnahmen; ein Tipp auf einen Teil zeigt dort Name, Betrag und Anteil.
+ * parts: [{ id, name, cents, slot }] in Listenreihenfolge; type: 'expense' | 'income'
+ */
+export function ringChart(parts, { caption = 'Ausgaben', type = 'expense' } = {}) {
   const total = parts.reduce((s, p) => s + p.cents, 0);
-  const colored = parts.filter((p) => p.slot).sort((a, b) => a.slot - b.slot);
-  const rest = parts.filter((p) => !p.slot);
-  const segs = colored.map((p) => ({ key: p.id, name: p.name, cents: p.cents, slot: p.slot }));
-  if (rest.length) {
-    segs.push({
-      key: 'rest',
-      name: rest.length === 1 ? rest[0].name : `Weitere (${rest.length} Kategorien)`,
-      cents: rest.reduce((s, p) => s + p.cents, 0),
-      slot: 0,
-    });
-  }
+  // Reihenfolge wie die Liste (nach Betrag) – nicht nach Farbe; jede Kategorie ein eigener Teil
+  const segs = parts.map((p) => ({ key: p.id, name: p.name, cents: p.cents, slot: p.slot || 0 }));
   const pct = (c) => (total > 0 ? Math.round((c / total) * 100) : 0);
 
   const SIZE = 200;
@@ -269,7 +267,7 @@ export function ringChart(parts, { caption = 'Ausgaben' } = {}) {
     width: SIZE, height: SIZE, viewBox: `0 0 ${SIZE} ${SIZE}`, class: 'ring-svg',
     role: 'img', 'aria-label': `${caption} nach Kategorie: ${segs.map((s) => `${s.name} ${pct(s.cents)} %`).join(', ')}`,
   });
-  const valueEl = h('span', { class: 'ring-value' });
+  const valueEl = h('span', { class: `ring-value ${type === 'income' ? 'pos' : 'neg'}` });
   const labelEl = h('span', { class: 'ring-label' });
   const center = h('div', { class: 'ring-center', 'aria-live': 'polite' }, valueEl, labelEl);
   const wrap = h('div', { class: 'ring-wrap' }, svg, center);
@@ -279,7 +277,7 @@ export function ringChart(parts, { caption = 'Ausgaben' } = {}) {
     const s = segs.find((x) => x.key === key);
     wrap.classList.toggle('has-sel', !!s);
     for (const el of svg.querySelectorAll('.ring-seg')) el.classList.toggle('sel', el.dataset.key === key);
-    valueEl.textContent = formatMoney(s ? s.cents : total);
+    valueEl.textContent = formatSignedWhole(s ? s.cents : total, type);
     labelEl.textContent = s ? `${s.name} · ${pct(s.cents)} %` : caption;
   };
 

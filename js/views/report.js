@@ -80,7 +80,7 @@ function categoryCard(r, filter, type) {
   const parts = list.map((c) => ({ id: c.id || 'none', name: c.name, cents: c.cents, slot: slots.get(c.id) || 0 }));
   return h('section', { class: `card card-list ring-card ${className}` },
     cardHead(null, title),
-    ringChart(parts, { caption }),
+    ringChart(parts, { caption, type }),
     catList(list.map((c, i) => categoryRow(c, r.totals[type], filter, { slot: parts[i].slot, avgMonths })), type));
 }
 

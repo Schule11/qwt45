@@ -1065,7 +1065,9 @@ select.field {
   padding: 0 6px;
   text-align: center;
 }
-.ring-value { font-size: 22px; font-weight: 750; line-height: 1.15; }
+.ring-value { font-size: 22px; font-weight: 750; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.ring-value.pos { color: var(--income); }
+.ring-value.neg { color: var(--expense); }
 .ring-label { font-size: 13.5px; color: var(--muted); line-height: 1.25; }
 
 

@@ -58,7 +58,8 @@ Eine kleine App für den eigenen Haushalt mit zwei Aufgaben:
 - Ein Tipp auf eine Kategorie (Finanzen → Monat oder Jahr) zeigt alle Buchungen dieser Kategorie im gewählten Monat bzw. Jahr.
 - **Ring „Wohin ging das Geld?“:** Die sechs Kategorien, für die du insgesamt am meisten ausgibst, haben eine feste Farbe
   (gleich in jedem Monat und Jahr: Blau, Orange, Grün, Gelb, Rosa, Braun – geprüft auf Farbsehschwächen); alle übrigen
-  sind grau als „Weitere“ zusammengefasst. Ein Tipp auf den Ring zeigt in
+  sind grau. Die Teile stehen im Uhrzeigersinn ab 12 Uhr in derselben Reihenfolge wie die Liste darunter (größter Betrag
+  zuerst). In der Mitte steht die Summe in ganzen Euro – rot bei den Ausgaben, grün bei den Einnahmen. Ein Tipp auf den Ring zeigt in
   der Mitte Name, Betrag und Anteil; die Liste darunter nennt alle Kategorien mit genauen Beträgen (Symbol in der Farbe
   des Ringteils).
 
