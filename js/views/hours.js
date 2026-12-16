@@ -1,7 +1,7 @@
-// Bildschirm "Überstunden": aktueller Stand, Monate eines Jahres, Diagramm, Export –
-// und das Formular, mit dem ein Monat erfasst wird.
+// Bildschirm "Stunden" (Überstunden): aktueller Stand mit Export, Monate eines Jahres, Diagramm,
+// Erklärung (eingeklappt) – und das Formular, mit dem ein Monat erfasst wird.
 
-import { h, mount, icon, toast, confirmDialog, alertDialog } from '../ui.js';
+import { h, mount, icon, toast, confirmDialog, alertDialog, choiceDialog } from '../ui.js';
 import { state, saveHours, deleteHours } from '../data.js';
 import { MONTHS, monthLabel, todayISO } from '../format.js';
 import {
@@ -33,18 +33,23 @@ const currentMonth = () => todayISO().slice(0, 7);
 
 // ---------- Bausteine (auch für die Übersicht) ----------
 
-/** Karte mit dem aktuellen Stand; onClick macht sie antippbar (Übersicht) */
-export function balanceCard({ onClick = null, title = null } = {}) {
+/**
+ * Karte mit dem aktuellen Stand; onClick macht sie antippbar (Übersicht), foot steht unten rechts
+ * (im Reiter Stunden: „Exportieren“ – wie unter Finanzen → Jahr).
+ */
+export function balanceCard({ onClick = null, title = null, foot = null } = {}) {
   const b = hoursBalance();
-  const sub = b.lastMonth
-    ? `Stand nach ${monthLabel(b.lastMonth)} · ${b.count} ${b.count === 1 ? 'Monat' : 'Monate'} erfasst`
-    : 'Noch kein Monat erfasst';
+  // Zwei kurze Zeilen: wonach der Stand gilt – und wie viel erfasst ist (mit Übertrag)
+  const count = `${b.count} ${b.count === 1 ? 'Monat' : 'Monate'} erfasst`;
+  const lines = b.lastMonth
+    ? [`Stand nach ${monthLabel(b.lastMonth)}`, startBalance() ? `${count} · inkl. Übertrag ${signedHours(startBalance())}` : count]
+    : ['Noch kein Monat erfasst'];
   return tapCard({ onClick, className: 'hours-card', id: 'ov-hours', label: 'Aktueller Stand' },
     // Symbol nur auf der Übersicht (dort ist der Kasten antippbar)
     cardHead(onClick ? 'clock' : null, title || (b.seconds < 0 ? 'Minusstunden' : 'Überstunden'), { chevron: !!onClick }),
     h('span', { class: `hours-big${b.seconds < 0 ? ' neg' : ''}`, 'data-k': 'hours-balance' }, signedHours(b.seconds)),
-    h('span', { class: 'hours-sub' }, sub),
-    startBalance() && b.count ? h('span', { class: 'hours-sub' }, `inkl. Übertrag ${signedHours(startBalance())}`) : null);
+    lines.map((t) => h('span', { class: 'hours-sub' }, t)),
+    foot ? h('div', { class: 'card-foot' }, foot) : null);
 }
 
 /** Hinweiszeile, wenn zwischen zwei erfassten Monaten einer fehlt; null, wenn es keine Lücke gibt */
@@ -72,16 +77,21 @@ export function render(root) {
   const fmt = (m, signed = false) => formatHours(m, { signed });
 
   mount(root,
-    pageHeader('Überstunden'),
-    balanceCard({ title: 'Aktueller Stand' }),
+    pageHeader('Stunden'),
+    balanceCard({
+      title: 'Aktueller Stand',
+      foot: state.hours.length
+        ? h('button', { type: 'button', class: 'btn-text export-btn', id: 'hours-export', onclick: openHoursExport }, icon('download', 20), 'Exportieren')
+        : null,
+    }),
     missingHint(),
     h('button', { type: 'button', class: 'btn primary block', id: 'hours-add', onclick: () => openHoursForm() },
       icon('clock'), 'Monat erfassen'));
 
   if (!state.hours.length) {
-    mount(root, h('section', { class: 'card', style: 'margin-top: 16px' },
+    mount(root, h('section', { class: 'card explain-card', style: 'margin-top: 16px' },
       cardHead(null, 'So funktioniert’s'),
-      explainText()));
+      h('div', { class: 'explain' }, explainText())));
     return;
   }
 
@@ -106,14 +116,53 @@ export function render(root) {
       ? h('section', { class: 'card' }, cardHead(null, 'Überstunden je Monat'), hoursChart(y.rows, { year: selectedYear, fmt }))
       : null,
     h('section', { class: 'card list-card' }, cardHead(null, 'Monate'), monthList(y)),
-    h('section', { class: 'card' },
-      cardHead(null, 'Export'),
-      h('div', { class: 'btn-pair' },
-        exportBtn('Als PDF', hoursPdf),
-        exportBtn('Als CSV', hoursCsv)),
-      h('p', { class: 'hint', style: 'margin-bottom: 0' }, 'Alle erfassten Monate mit Stand – z. B. für ein Gespräch mit dem Arbeitgeber.')),
-    h('section', { class: 'card' }, cardHead(null, 'So rechnet die App'), explainText()),
+    explainCard(),
   );
+}
+
+// „So rechnet die App“: eingeklappt (man braucht es selten) – ein Tipp auf die Überschrift klappt auf
+let explainOpen = false;
+
+function explainCard() {
+  const body = h('div', { class: 'explain', id: 'hours-explain', hidden: !explainOpen }, explainText());
+  const toggle = h('button', {
+    type: 'button',
+    class: 'ov-head plain explain-toggle',
+    'aria-expanded': String(explainOpen),
+    'aria-controls': 'hours-explain',
+    onclick: () => {
+      explainOpen = !explainOpen;
+      body.hidden = !explainOpen;
+      toggle.setAttribute('aria-expanded', String(explainOpen));
+    },
+  }, h('span', { class: 'ov-title' }, 'So rechnet die App'), h('span', { class: 'explain-chev', 'aria-hidden': 'true' }, icon('chevronDown', 22)));
+  return h('section', { class: 'card explain-card', id: 'hours-explain-card' }, toggle, body);
+}
+
+/** Export als Auswahl: PDF oder CSV – wie unter Finanzen → Jahr. Die Datei entsteht direkt im Tipp (iPhone). */
+function openHoursExport() {
+  const run = (make) => {
+    let file;
+    try {
+      file = make();
+    } catch (err) {
+      console.error(err);
+      alertDialog({ title: 'Export fehlgeschlagen', text: err.message || String(err) });
+      return;
+    }
+    const share = prefersShare(file);
+    saveFile(file, (ok) => { if (ok && !share) toast(`${file.name} heruntergeladen`); });
+  };
+  choiceDialog({
+    title: 'Export Überstunden',
+    text: 'Alle erfassten Monate mit Überstunden, AZK-Auszahlung und Stand – z. B. für ein Gespräch mit dem Arbeitgeber. '
+      + 'PDF zum Ablegen oder Ausdrucken, CSV für Excel oder Numbers.',
+    buttons: [
+      { label: 'PDF-Übersicht', kind: 'primary', onClick: () => run(hoursPdf) },
+      { label: 'Monate als CSV', onClick: () => run(hoursCsv) },
+      { label: 'Abbrechen' },
+    ],
+  });
 }
 
 function statRow(label, value, cls = '') {
@@ -122,6 +171,7 @@ function statRow(label, value, cls = '') {
     h('span', { class: `stat-value ${cls}` }, value));
 }
 
+/** Erklärung (alle Absätze gleich gesetzt); die Details aus dem Formular stehen hier */
 function explainText() {
   return [
     h('p', null, 'Trag jeden Monat ein: die Stunden, die du tatsächlich gearbeitet hast, '
@@ -129,10 +179,11 @@ function explainText() {
       + 'Alles steht auf der Lohnabrechnung.'),
     h('p', null, h('strong', null, 'Überstunden des Monats'), ' = gearbeitet − ausbezahlt. ',
       h('strong', null, 'Stand'), ' = Übertrag + alle Überstunden − alle AZK-Auszahlungen.'),
-    h('p', { class: 'hint' }, 'Überstunden abgebaut (Freizeitausgleich)? Dann hast du weniger gearbeitet als ausbezahlt – der Stand sinkt von selbst. '
-      + 'Überstunden vom AZK ausbezahlt bekommen? Dann trag sie im Feld „Vom AZK ausbezahlt“ ein – auch das senkt den Stand.'),
-    h('p', { class: 'hint', style: 'margin-bottom: 0' }, 'Gearbeitet trägst du als Stunden und Minuten ein (z. B. 172:47), ausbezahlt und AZK als '
-      + 'Kommazahl wie auf der Abrechnung (z. B. 172,78). Angezeigt wird alles als Kommazahl. Überstunden von vorher: Einstellungen → Überstunden.'),
+    h('p', null, 'Überstunden abgebaut (Freizeitausgleich)? Dann hast du weniger gearbeitet als ausbezahlt – der Stand sinkt von selbst. '
+      + 'Vom AZK ausbezahlte Stunden gehören ins eigene Feld „Vom AZK ausbezahlt“ (nicht zu „Ausbezahlt“) – auch sie senken den Stand.'),
+    h('p', null, 'Gearbeitet trägst du als Stunden und Minuten ein (z. B. 172:47), ausbezahlt und AZK als '
+      + 'Kommazahl wie auf der Abrechnung (z. B. 172,78). Angezeigt wird alles als Kommazahl mit zwei Nachkommastellen. '
+      + 'Überstunden von vorher: Einstellungen → Überstunden → Übertrag.'),
   ];
 }
 
@@ -144,7 +195,9 @@ function monthList(y) {
   if (!items.length) {
     return h('div', { class: 'empty' }, h('strong', null, `Keine Monate in ${y.year}`), 'Tippe auf „Monat erfassen“.');
   }
-  return h('div', { class: 'rows', id: 'hours-list' }, items.map(({ month, row }) => {
+  // Unterzeile je Monat kurz: „163,68 − 160,00“ – was die Zahlen bedeuten, steht einmal oben
+  return [h('p', { class: 'setting-text', id: 'hours-legend' }, 'Gearbeitet − ausbezahlt = Überstunden'),
+    h('div', { class: 'rows', id: 'hours-list' }, items.map(({ month, row }) => {
     if (!row) {
       return h('button', { type: 'button', class: 'row hours-row missing', onclick: () => openHoursForm({ month }) },
         h('div', { class: 'row-main' },
@@ -153,12 +206,13 @@ function monthList(y) {
         h('span', { class: 'amt muted' }, '+'));
     }
     const n = (m) => formatHours(m, { unit: false });
-    const sub = `${n(row.rec.workedSec)} gearbeitet · ${n(row.rec.paidSec)} ausbezahlt`;
+    const sub = `${n(row.rec.workedSec)} − ${n(row.rec.paidSec)}`;
     const azkText = row.azk ? `, vom AZK ausbezahlt ${formatHours(row.azk)}` : '';
     return h('button', {
       type: 'button',
       class: 'row hours-row',
-      'aria-label': `${monthLabel(month)}: Überstunden ${signedHours(row.diff)}${azkText}, Stand ${signedHours(row.balance)}. Bearbeiten`,
+      'aria-label': `${monthLabel(month)}: gearbeitet ${formatHours(row.rec.workedSec)}, ausbezahlt ${formatHours(row.rec.paidSec)}, `
+        + `Überstunden ${signedHours(row.diff)}${azkText}, Stand ${signedHours(row.balance)}. Bearbeiten`,
       onclick: () => openHoursForm({ month }),
     },
     h('div', { class: 'row-main' },
@@ -169,34 +223,14 @@ function monthList(y) {
       h('span', { class: `amt ${row.diff < 0 ? 'expense' : row.diff > 0 ? 'income' : ''}` }, signedHours(row.diff)),
       row.azk ? h('span', { class: 'hours-azk' }, `AZK ${signedHours(-row.azk)}`) : null,
       h('span', { class: 'hours-balance' }, `Stand ${signedHours(row.balance)}`)));
-  }));
-}
-
-function exportBtn(label, make) {
-  return h('button', {
-    type: 'button',
-    class: 'btn block btn-small',
-    onclick: () => {
-      // Datei sofort im Tipp erzeugen und weitergeben (wichtig fürs iPhone)
-      let file;
-      try {
-        file = make();
-      } catch (err) {
-        console.error(err);
-        alertDialog({ title: 'Export fehlgeschlagen', text: err.message || String(err) });
-        return;
-      }
-      const share = prefersShare(file);
-      saveFile(file, (ok) => { if (ok && !share) toast(`${file.name} heruntergeladen`); });
-    },
-  }, label);
+  }))];
 }
 
 // ---------- Formular: Monat erfassen ----------
 
 /**
- * Öffnet das Formular für einen Monat ("JJJJ-MM"). Ohne Monat wird der nächste
- * sinnvolle vorgeschlagen (z. B. der fehlende Vormonat). Gibt es den Monat schon,
+ * Öffnet das Formular für einen Monat ("JJJJ-MM"). Ohne Monat wird der Monat nach dem zuletzt
+ * erfassten vorgeschlagen (eine Lücke öffnet der Hinweis „… noch nicht erfasst“). Gibt es den Monat schon,
  * wird er bearbeitet. Muss direkt im Klick-Handler aufgerufen werden (Tastatur am iPhone).
  */
 export function openHoursForm({ month = null } = {}) {
@@ -276,17 +310,15 @@ export function openHoursForm({ month = null } = {}) {
       h('label', { class: 'lbl', for: 'hours-paid' }, 'Ausbezahlt'),
       h('div', { class: 'unit-field' }, paidInput, h('span', { class: 'unit' }, 'Std.')),
       paidHint,
-      h('p', { class: 'hint' }, 'Als Kommazahl wie auf der Lohnabrechnung (z. B. 172,78) – ohne die Auszahlung vom Arbeitszeitkonto '
-        + '(die kommt ins Feld darunter).'),
+      h('p', { class: 'hint' }, 'Ohne die Auszahlung vom Arbeitszeitkonto – die kommt ins Feld darunter.'),
 
-      h('label', { class: 'lbl', for: 'hours-azk' }, 'Vom AZK ausbezahlt (optional)'),
+      h('label', { class: 'lbl', for: 'hours-azk' }, 'Vom AZK ausbezahlt'),
       h('div', { class: 'unit-field' }, azkInput, h('span', { class: 'unit' }, 'Std.')),
-      h('p', { class: 'hint' }, 'Steht auf der Lohnabrechnung als eigener Posten „AZK“. Diese Stunden werden von deinen Überstunden abgezogen. '
-        + 'Leer lassen, wenn nichts ausbezahlt wurde.'),
+      h('p', { class: 'hint' }, 'Leer lassen, wenn nichts vom Arbeitszeitkonto ausbezahlt wurde.'),
 
       preview,
 
-      h('label', { class: 'lbl', for: 'hours-note' }, 'Notiz (optional)'),
+      h('label', { class: 'lbl', for: 'hours-note' }, 'Notiz'),
       noteInput,
 
       errorBox,
@@ -315,7 +347,7 @@ export function openHoursForm({ month = null } = {}) {
       const prev = previousRecord(st.month);
       if (prev && (!paidInput.value || hadExisting)) {
         paidInput.value = hoursToInput(prev.paidSec);
-        paidHint.textContent = `Von ${monthLabel(prev.month)} übernommen – bitte mit der Lohnabrechnung vergleichen.`;
+        paidHint.textContent = `Von ${monthLabel(prev.month)} übernommen – bitte mit der Abrechnung vergleichen.`;
         paidHint.hidden = false;
       } else if (!prev) {
         paidHint.hidden = true;

@@ -1,5 +1,6 @@
 // Aufklappbares Auswahlfeld: zeigt den gewählten Wert; ein Tipp klappt eine
-// Liste darunter auf. Es ist immer nur eine Liste gleichzeitig offen.
+// Liste darunter auf – in voller Länge (keine eigene Scroll-Fläche im Formular).
+// Es ist immer nur eine Liste gleichzeitig offen.
 
 import { h, icon } from '../ui.js';
 
@@ -29,8 +30,8 @@ export function disclosurePicker({ id, placeholder, label }) {
     btn.setAttribute('aria-expanded', 'true');
     openPickers.add(api);
     for (const fn of listeners.open) fn();
-    // Liste in den sichtbaren Bereich holen
-    requestAnimationFrame(() => panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
+    // Feld nach oben holen (unter die Titelleiste), damit möglichst viel der Liste zu sehen ist
+    requestAnimationFrame(() => el.scrollIntoView({ block: 'start', behavior: 'smooth' }));
   }
 
   function close() {

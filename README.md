@@ -38,24 +38,27 @@ Eine kleine App für den eigenen Haushalt mit zwei Aufgaben:
 | **+ (runder Knopf neben der Menüleiste)** | Neue Buchung: Ausgabe oder Einnahme, Betrag, Kategorie, Beschreibung, Datum – darunter der Schalter für einen Dauerauftrag (diese Reihenfolge gilt auch beim Bearbeiten). Oben rechts ✓ speichert, ✕ bricht ab. |
 | **Übersicht** | Einnahmen, Ausgaben und Saldo für den aktuellen Monat und das gewählte Jahr, dazu dein Überstunden-Stand und die zuletzt erfassten Buchungen. Jeder Kasten hat oben rechts ein ›: Monat und Jahr öffnen die Auswertung, Überstunden den Reiter Stunden, „Zuletzt erfasst“ alle Buchungen (die einzelnen Buchungen darin lassen sich weiterhin direkt antippen). Welche dieser Kästen erscheinen, stellst du unter *Einstellungen → Übersicht* ein (Schalter je Kasten; der Hinweis auf fehlende Überstunden-Monate gehört zum Kasten Überstunden). Überall gilt – auch in den Einstellungen und bei den Daueraufträgen: Jeder Kasten trägt seine Überschrift oben im Kasten, groß und fett (z. B. „Dezember 2026“, „Wohin ging das Geld?“, „Datensicherung“). Ein Symbol davor gibt es nur auf der Übersicht, wo die Kästen in verschiedene Bereiche führen |
 | **Menüleiste unten** | Drei Reiter: Übersicht, Finanzen, Stunden – daneben der **+**-Knopf |
-| **Finanzen** | Oben der Umschalter **Buchungen \| Monat \| Jahr**. *Buchungen:* alle Buchungen nach Monaten (mit Saldo je Monat), jede mit kurzem Datum samt Wochentag (z. B. „Di., 15.12.“ – das Jahr steht in der Überschrift); ab sieben Buchungen zeigt ein Monat zuerst die neuesten fünf, der Rest steht hinter **„Alle … anzeigen“** (mit Suche oder Filter erscheinen immer alle Treffer). Oben die **Suche** und daneben der **Filter-Knopf** (Art, Zeitraum, Kategorie); aktive Filter stehen als kleine Schilder unter der Suche und lassen sich dort mit ✕ entfernen, der Knopf zeigt ihre Anzahl. Mit Suche oder Filter stehen alle Treffer in **einem Kasten**: oben die Anzahl und ihre Summe, darunter die Monate als Zwischenzeilen (mit Monatssumme, wenn es dort mehrere Treffer gibt). Antippen zum Bearbeiten oder Löschen. Oben rechts (⟲) die **Daueraufträge**. *Monat:* mit ‹ › blättern, Ergebnis, Ring **„Wohin ging das Geld?“** mit den Ausgaben-Kategorien und Ring **„Woher kam das Geld?“** mit den Einnahmen-Kategorien (jede Kategorie mit fester Farbe, das Symbol in der Liste zeigt sie). *Jahr:* Ergebnis mit **Exportieren** (PDF, CSV), Diagramm „Einnahmen & Ausgaben“ je Monat (eine Säule antippen öffnet den Monat), Liste der Monate mit ihrem Saldo (grün = Plus, rot = Minus; antippen öffnet den Monat), Ring und Kategorien. **Ø pro Monat:** im Jahreskasten für den Saldo und bei jeder Kategorie unter dem Betrag (z. B. „Ø 230 € mtl.“, ganze Euro). Die Kategorien zeigen im Reiter Jahr auch die Jahressumme in ganzen Euro – so bleiben Name und Betrag auch bei Summen ab 10.000 € in einer Zeile. Gemittelt wird über die Monate des Jahres ab der ersten Buchung überhaupt – im laufenden Jahr bis zum aktuellen Monat; wer z. B. im September angefangen hat, sieht für dieses Jahr den Schnitt über 4 Monate. Lange Kategorienlisten (ab 7) zeigen erst die fünf größten, der Rest steht hinter **„Alle … anzeigen“** |
-| **Einstellungen** (Zahnrad oben rechts) | Kategorien, Überstunden (Übertrag), Backup, **Übersicht** (welche Kästen dort erscheinen – wird mit dem Backup gesichert), Darstellung: hell/dunkel und **Akzentfarbe** (Blau-Lila, Ozean, Petrol, Beere, Bernstein, Graphit – gilt für dieses Gerät, das App-Symbol auf dem Home-Bildschirm bleibt Blau-Lila) |
+| **Finanzen** | Oben der Umschalter **Buchungen \| Monat \| Jahr**. *Buchungen:* alle Buchungen nach Monaten (mit Saldo je Monat), jede mit kurzem Datum samt Wochentag (z. B. „Di., 15.12.“ – das Jahr steht in der Überschrift); ab sieben Buchungen zeigt ein Monat zuerst die neuesten fünf, der Rest steht hinter **„Alle … anzeigen“** (mit Suche oder Filter erscheinen immer alle Treffer). Oben die **Suche** und daneben der **Filter-Knopf** (Art, Zeitraum, Kategorie); aktive Filter stehen als kleine Schilder unter der Suche und lassen sich dort mit ✕ entfernen, der Knopf zeigt ihre Anzahl. Mit Suche oder Filter stehen alle Treffer in **einem Kasten**: oben die Anzahl und ihre Summe, darunter die Monate als Zwischenzeilen (mit Monatssumme, wenn es dort mehrere Treffer gibt). Antippen zum Bearbeiten oder Löschen. Oben rechts (⟲) die **Daueraufträge**. *Monat:* mit ‹ › blättern, Ergebnis, Ring **„Wohin ging das Geld?“** mit den Ausgaben-Kategorien und Ring **„Woher kam das Geld?“** mit den Einnahmen-Kategorien (jede Kategorie mit fester Farbe, das Symbol in der Liste zeigt sie). *Jahr:* Ergebnis mit **Exportieren** (PDF, CSV), Diagramm „Einnahmen & Ausgaben“ je Monat (eine Säule antippen öffnet den Monat – die genauen Werte stehen dann dort), Liste der Monate mit ihrem Saldo (grün = Plus, rot = Minus; antippen öffnet den Monat), Ring und Kategorien. **Ø pro Monat:** im Jahreskasten für den Saldo und bei jeder Kategorie unter dem Betrag (z. B. „Ø 230 € mtl.“, ganze Euro). Die Kategorien zeigen im Reiter Jahr auch die Jahressumme in ganzen Euro – so bleiben Name und Betrag auch bei Summen ab 10.000 € in einer Zeile. Gemittelt wird über die Monate des Jahres ab der ersten Buchung überhaupt – im laufenden Jahr bis zum aktuellen Monat; wer z. B. im September angefangen hat, sieht für dieses Jahr den Schnitt über 4 Monate. Lange Kategorienlisten (ab 7) zeigen erst die fünf größten, der Rest steht hinter **„Alle … anzeigen“** |
+| **Einstellungen** (Zahnrad oben rechts) | Kategorien (Einnahmen, Ausgaben), **Daueraufträge** (wie ⟲ in Finanzen), Überstunden (Übertrag), Backup, **Übersicht** (welche Kästen dort erscheinen – wird mit dem Backup gesichert), Darstellung: hell/dunkel und **Akzentfarbe** (Blau-Lila, Ozean, Petrol, Beere, Bernstein, Graphit – gilt für dieses Gerät, das App-Symbol auf dem Home-Bildschirm bleibt Blau-Lila) |
 
 - **Saldo** = Einnahmen minus Ausgaben. Überall gleich: ein Plus grün, ein Minus rot (Übersicht, Monat, Jahr, Monatsköpfe der Buchungen, Ø pro Monat).
 - Neue Buchungen starten als **Ausgabe** (das Häufigste im Alltag); die zuletzt gewählte Art merkt sich die App.
 - **Kategorien** sind vorbelegt (z. B. Gehalt, Lebensmittel, Miete & Wohnen) und unter *Einstellungen → Kategorien*
-  frei änderbar: umbenennen, Symbol wählen, sortieren, neue anlegen, löschen (die Buchungen wandern dann in eine
-  andere Kategorie).
+  frei änderbar: umbenennen, Symbol wählen, neue anlegen, löschen (die Buchungen wandern dann in eine
+  andere Kategorie). Die Liste zeigt die Namen in voller Länge; zum Umsortieren oben rechts **Sortieren** tippen –
+  dann erscheinen Pfeile, **Fertig** beendet das Sortieren.
 - **Symbole:** Jede Kategorie hat ein kleines Symbol im Stil des App-Symbols (weiß auf dem Verlauf Blau → Lila). Es
   steht in der Kategorie-Auswahl beim Eintragen, vor jeder Buchung, bei den Daueraufträgen und in der Auswertung.
   Beim Anlegen einer Kategorie schlägt die App ein passendes Symbol zum Namen vor (z. B. „Haustier“ → Pfote,
   „Tanken“ → Zapfsäule); antippen kannst du jedes der rund 65 Symbole aus der Auswahl darunter. Im Ring
   „Wohin ging das Geld?“ haben die Symbole die Farbe ihres Ringteils und dienen so zugleich als Legende.
-  Im Formular stehen die zuletzt benutzten Kategorien in der Liste ganz oben; nach der Auswahl schließt sich die
+  Im Formular klappt die Kategorie-Auswahl in voller Länge auf (ohne eigene kleine Scroll-Fläche); die zuletzt
+  benutzten Kategorien stehen ganz oben, eine Linie trennt sie vom Rest. Nach der Auswahl schließt sich die
   Tastatur, damit du gleich speichern kannst (die Beschreibung ist freiwillig).
 - Ein Tipp auf eine Kategorie (Finanzen → Monat oder Jahr) zeigt alle Buchungen dieser Kategorie im gewählten Monat bzw. Jahr.
 - **Ring „Wohin ging das Geld?“:** Die sechs Kategorien, für die du insgesamt am meisten ausgibst, haben eine feste Farbe
-  (gleich in jedem Monat und Jahr); alle übrigen sind grau als „Weitere“ zusammengefasst. Ein Tipp auf den Ring zeigt in
+  (gleich in jedem Monat und Jahr: Blau, Orange, Grün, Gelb, Rosa, Braun – geprüft auf Farbsehschwächen); alle übrigen
+  sind grau als „Weitere“ zusammengefasst. Ein Tipp auf den Ring zeigt in
   der Mitte Name, Betrag und Anteil; die Liste darunter nennt alle Kategorien mit genauen Beträgen (Symbol in der Farbe
   des Ringteils).
 
@@ -97,8 +100,9 @@ Unten in der Menüleiste auf **Stunden** tippen. Auf diesem Bildschirm erfasst d
    - die Stunden, die **vom Arbeitszeitkonto (AZK) ausbezahlt** wurden, ebenfalls als Kommazahl – steht auf der
      Lohnabrechnung als eigener Posten „AZK“; leer lassen, wenn nichts ausbezahlt wurde,
    - optional eine Notiz (z. B. „3 Tage Urlaub“).
-   Die App schlägt den richtigen Monat vor (meist den Vormonat) und übernimmt die ausbezahlten Stunden vom
-   letzten erfassten Monat – bitte mit der Lohnabrechnung vergleichen.
+   Die App schlägt den Monat nach dem zuletzt erfassten vor und übernimmt die ausbezahlten Stunden vom
+   letzten erfassten Monat – bitte mit der Lohnabrechnung vergleichen. Eine Lücke schlägt sie nicht vor (sie kann
+   gewollt sein); nachtragen geht über den Hinweis „… noch nicht erfasst“.
 2. Schon beim Tippen zeigt das Formular die **Überstunden des Monats**, die **AZK-Auszahlung** und den **Stand danach**.
 
 So rechnet die App:
@@ -112,29 +116,33 @@ So rechnet die App:
 - **Übertrag:** Hattest du schon Überstunden, bevor du hier Monate erfasst? Trag den Stand unter
   *Einstellungen → Überstunden* als Kommazahl ein (Minusstunden mit Minus davor, z. B. `-4,25`).
 
-**Angezeigt** wird alles als Kommazahl (wie auf der Abrechnung), gerundet auf zwei Nachkommastellen: 8:56 erscheint
-als 8,93 Std., 5:25 als 5,42 Std. **Gerechnet** wird intern exakt in Sekunden (1 Minute = 60 s, 0,01 Std. = 36 s) –
+**Angezeigt** wird alles als Kommazahl (wie auf der Abrechnung), immer mit zwei Nachkommastellen (160,00 · 13,30 · 3,68):
+8:56 erscheint als 8,93 Std., 5:25 als 5,42 Std. **Gerechnet** wird intern exakt in Sekunden (1 Minute = 60 s, 0,01 Std. = 36 s) –
 so passen Stunden:Minuten und Kommazahlen genau zusammen, und gerundet wird erst bei der Anzeige.
-Beispiel: 8:56 gearbeitet und 8,93 ausbezahlt ergeben 12 Sekunden Unterschied (angezeigt 0 Std.); über 20 solche
+Beispiel: 8:56 gearbeitet und 8,93 ausbezahlt ergeben 12 Sekunden Unterschied (angezeigt 0,00 Std.); über 20 solche
 Tage summieren sich diese korrekt auf 4 Minuten (+0,07 Std.).
 
-Der Bildschirm zeigt den aktuellen Stand, je Jahr die Summen (gearbeitet, ausbezahlt, Überstunden, vom AZK
-ausbezahlt, Stand am Jahresende), ein Diagramm und alle Monate mit Überstunden, AZK-Auszahlung und laufendem Stand.
+Der Bildschirm (Titel „Stunden“ wie der Reiter) zeigt den aktuellen Stand, je Jahr die Summen (gearbeitet,
+ausbezahlt, Überstunden, vom AZK ausbezahlt, Stand am Jahresende), ein Diagramm und alle Monate – je Monat kurz
+„gearbeitet − ausbezahlt“ (z. B. „163,68 − 160,00“), rechts die Überstunden, eine AZK-Auszahlung und der Stand danach.
+Ganz unten steht **„So rechnet die App“** – eingeklappt, ein Tipp auf die Überschrift klappt die Erklärung auf.
 Das Jahr wechselst du mit ‹ › wie unter Finanzen. Angezeigt wird zuerst das Jahr des zuletzt erfassten Monats – im
 Januar also noch das Vorjahr, bis du den ersten Monat des neuen Jahres erfasst hast. **Fehlt ein Monat zwischen
 zwei erfassten Monaten** (Lücke), erscheint ein Hinweis – auch auf der Übersicht; ein Tipp darauf öffnet genau diesen Monat.
 Monate nach dem zuletzt erfassten meldet die App nicht – die trägst du ja oft erst später nach. Einen Monat korrigierst oder löschst
 du, indem du ihn in der Liste antippst.
 
-**Export:** Alle Monate mit Überstunden, AZK-Auszahlung und Stand als **PDF** (z. B. für ein Gespräch mit dem
-Arbeitgeber) oder **CSV**.
+**Export:** Im Kasten „Aktueller Stand“ unten rechts **Exportieren** (wie unter Finanzen → Jahr): alle Monate mit
+Überstunden, AZK-Auszahlung und Stand als **PDF** (z. B. für ein Gespräch mit dem Arbeitgeber) oder **CSV**.
 
 ## 4. Backup (bitte regelmäßig!)
 
 Deine Daten liegen nur auf dem Handy. Die App erinnert dich regelmäßig an ein Backup
 (einstellbar unter *Einstellungen → An Backup erinnern*). Unter *Einstellungen → Datensicherung* steht, was sich seit dem
 letzten Backup geändert hat („Seitdem: 3 neu, 1 geändert, 2 gelöscht“ – Buchungen, Überstunden, Daueraufträge,
-Kategorien und Einstellungen). Bucht ein Dauerauftrag von selbst, zählt nur die neue Buchung.
+Kategorien und Einstellungen). Bucht ein Dauerauftrag von selbst, zählt nur die neue Buchung. Unter *Einstellungen → App*
+steht, ob das System den Speicher **dauerhaft** zusagt; steht dort „nicht garantiert“, darf das iPhone die Daten bei
+knappem Speicher löschen – umso wichtiger sind Backups.
 
 **Backup erstellen:** *Einstellungen → Backup erstellen → Sichern …* und im Teilen-Menü
 **In Dateien sichern → iCloud Drive** wählen. Die Datei heißt z. B. `haushaltsbuch-backup-2026-11-22.json` und

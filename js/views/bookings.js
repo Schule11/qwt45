@@ -67,7 +67,9 @@ function activeFilters() {
 }
 
 export function renderList(root) {
-  const results = h('div', { 'aria-live': 'polite' });
+  const results = h('div');
+  // Für VoiceOver: nur die Trefferzahl ansagen (nicht die ganze Liste bei jedem Tastendruck)
+  const status = h('p', { class: 'sr-only', role: 'status', 'aria-live': 'polite' });
   const pills = h('div', { class: 'chips filter-chips' });
 
   // Unbekanntes Jahr oder gelöschte Kategorie? Dann diesen Filter zurücksetzen
@@ -110,6 +112,7 @@ export function renderList(root) {
   function renderResults() {
     const list = sortBookings(filtered());
     const isFiltered = Boolean(filters.q) || activeFilters().length > 0;
+    status.textContent = isFiltered ? `${list.length} ${list.length === 1 ? 'Buchung' : 'Buchungen'} gefunden` : '';
 
     if (!state.bookings.length) {
       results.replaceChildren(h('div', { class: 'empty' },
@@ -176,6 +179,7 @@ export function renderList(root) {
     h('div', { class: 'filters' },
       h('div', { class: 'search-row' }, search, filterBtn),
       pills),
+    status,
     results,
   );
   update();

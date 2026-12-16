@@ -65,7 +65,8 @@ export function parseHM(hours, minutes) {
 
 // ---------- Anzeigen ----------
 
-const dec = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 2 });
+// Immer zwei Nachkommastellen wie auf der Lohnabrechnung: 160,00 · 13,30 · 3,68
+const dec = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 /** Auf zwei Nachkommastellen gerundete Stunden (für Anzeige und CSV) */
 export function roundedHours(seconds) {
@@ -73,8 +74,8 @@ export function roundedHours(seconds) {
 }
 
 /**
- * Sekunden als Kommazahl: 45000 → "12,5 Std.".
- * signed: mit Vorzeichen ("+12,5 Std.", "−3 Std."; gerundet 0 ohne Vorzeichen), unit: false ohne "Std."
+ * Sekunden als Kommazahl mit zwei Nachkommastellen: 45000 → "12,50 Std.".
+ * signed: mit Vorzeichen ("+12,50 Std.", "−3,00 Std."; gerundet 0 ohne Vorzeichen), unit: false ohne "Std."
  */
 export function formatHours(seconds, { signed = false, unit = true } = {}) {
   const value = roundedHours(seconds);
@@ -82,7 +83,7 @@ export function formatHours(seconds, { signed = false, unit = true } = {}) {
   return `${sign}${dec.format(Math.abs(value))}${unit ? ' Std.' : ''}`;
 }
 
-/** Für Eingabefelder (Kommazahl, ohne Einheit): 45000 → "12,5", −9000 → "-2,5" */
+/** Für Eingabefelder (Kommazahl, ohne Einheit): 45000 → "12,50", −9000 → "-2,50" */
 export function hoursToInput(seconds) {
   if (seconds == null) return '';
   return formatHours(seconds, { signed: seconds < 0, unit: false }).replace('−', '-');
@@ -204,12 +205,11 @@ export function missingMonths() {
 }
 
 /**
- * Welcher Monat soll ein neues Formular vorschlagen? Erst Lücken, dann der Monat nach dem
- * zuletzt erfassten (falls der vor dem laufenden liegt), sonst der laufende bzw. nächste freie.
+ * Welcher Monat soll ein neues Formular vorschlagen? Der Monat nach dem zuletzt erfassten (falls der
+ * vor dem laufenden liegt), sonst der laufende bzw. nächste freie. Lücken schlägt die App nicht vor –
+ * eine Lücke kann gewollt sein (z. B. Monat ohne Abrechnung); nachtragen geht über den Hinweis.
  */
 export function suggestedMonth(currentYm) {
-  const missing = missingMonths();
-  if (missing.length) return missing[0];
   const list = hoursSorted();
   if (!list.length) return shiftMonth(currentYm, -1);
   const last = list[list.length - 1].month;

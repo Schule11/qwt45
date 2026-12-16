@@ -1,6 +1,6 @@
 // Kategorien verwalten: anlegen, umbenennen, Symbol wählen, sortieren, löschen.
 
-import { h, mount, toast, openSheet, choiceDialog, confirmDialog, alertDialog } from '../ui.js';
+import { h, mount, icon, toast, openSheet, choiceDialog, confirmDialog, alertDialog } from '../ui.js';
 import {
   onChange, categoriesFor, bookingCount, recurringCount, saveCategory, moveCategory, deleteCategory,
 } from '../data.js';
@@ -8,17 +8,31 @@ import { ICONS, ICON_GROUPS, FALLBACK_ICON, catTile, categoryIconKey, iconSvg, s
 
 const TYPE_LABEL = { income: 'Einnahmen', expense: 'Ausgaben' };
 
-/** Liste der Kategorien eines Typs */
+/**
+ * Liste der Kategorien eines Typs. Normal stehen die Namen in voller Länge (antippen = bearbeiten);
+ * die Pfeile zum Umsortieren erscheinen erst nach „Sortieren“ oben rechts (wie „Bearbeiten“ am iPhone).
+ */
 export function openCategoryList(type, onClose = null) {
   const list = h('div', { class: 'rows' });
+  const intro = h('p', { class: 'hint', id: 'cat-intro', style: 'margin: 0 2px 14px' });
   let unsubscribe = null;
+  let sorting = false;
+  const sortBtn = h('button', { type: 'button', class: 'sheet-action', id: 'cat-sort', onclick: () => { sorting = !sorting; render(); } });
   const { body } = openSheet({
     title: `Kategorien ${TYPE_LABEL[type]}`,
+    action: sortBtn,
     onClose: () => { unsubscribe?.(); onClose?.(); },
   });
 
   function render() {
     const cats = categoriesFor(type);
+    sortBtn.textContent = sorting ? 'Fertig' : 'Sortieren';
+    sortBtn.setAttribute('aria-pressed', String(sorting));
+    intro.textContent = sorting
+      ? 'Mit den Pfeilen änderst du die Reihenfolge im Buchungsformular (die zuletzt benutzten stehen dort ganz oben). '
+        + 'Zum Schluss oben rechts auf „Fertig“ tippen.'
+      : 'Tippe auf eine Kategorie, um Namen oder Symbol zu ändern oder sie zu löschen. Die Reihenfolge änderst du oben rechts mit „Sortieren“.';
+    list.classList.toggle('sorting', sorting);
     list.replaceChildren(...cats.map((c, i) => {
       const count = bookingCount(c.id);
       return h('div', { class: 'cat-row' },
@@ -26,17 +40,18 @@ export function openCategoryList(type, onClose = null) {
           catTile(c),
           h('div', { class: 'row-main' },
             h('div', { class: 'row-title' }, c.name),
-            h('div', { class: 'row-sub' }, `${count} ${count === 1 ? 'Buchung' : 'Buchungen'}`))),
-        h('div', { class: 'cat-move' },
-          h('button', { type: 'button', class: 'icon-btn', 'aria-label': `${c.name} nach oben`, disabled: i === 0, onclick: () => moveCategory(c.id, -1) }, '↑'),
-          h('button', { type: 'button', class: 'icon-btn', 'aria-label': `${c.name} nach unten`, disabled: i === cats.length - 1, onclick: () => moveCategory(c.id, 1) }, '↓')));
+            h('div', { class: 'row-sub' }, `${count} ${count === 1 ? 'Buchung' : 'Buchungen'}`)),
+          sorting ? null : h('span', { class: 'chevron', 'aria-hidden': 'true' }, '›')),
+        sorting
+          ? h('div', { class: 'cat-move' },
+            h('button', { type: 'button', class: 'icon-btn', 'aria-label': `${c.name} nach oben`, disabled: i === 0, onclick: () => moveCategory(c.id, -1) }, icon('arrowUp', 20)),
+            h('button', { type: 'button', class: 'icon-btn', 'aria-label': `${c.name} nach unten`, disabled: i === cats.length - 1, onclick: () => moveCategory(c.id, 1) }, icon('arrowDown', 20)))
+          : null);
     }));
   }
 
   mount(body,
-    h('p', { class: 'hint', style: 'margin: 0 2px 14px' },
-      'Tippe auf eine Kategorie, um Namen oder Symbol zu ändern oder sie zu löschen. Mit den Pfeilen änderst du die Reihenfolge im '
-      + 'Buchungsformular (die zuletzt benutzten stehen dort ganz oben).'),
+    intro,
     list,
     h('div', { style: 'margin-top: 16px' },
       h('button', { type: 'button', class: 'btn block', onclick: () => openCategoryEditor({ type }) }, '+ Neue Kategorie')),

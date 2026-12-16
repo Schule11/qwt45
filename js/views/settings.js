@@ -15,6 +15,8 @@ import { changesSinceBackup, describeChanges } from '../notices.js';
 import { saveFile, prefersShare } from '../files.js';
 import { formatHours, hoursToInput, parseHours } from '../hours.js';
 import { openCategoryList } from './categories.js';
+import { openRecurringList } from './recurringList.js';
+import { nextDate } from '../recurring.js';
 import { pageHeader, settingField, invalid, navRow, cardHead } from './components.js';
 
 // ---------- Unterseite Überstunden ----------
@@ -22,9 +24,9 @@ import { pageHeader, settingField, invalid, navRow, cardHead } from './component
 /** Übertrag der Überstunden (Stand vor dem ersten erfassten Monat) */
 export function openHoursSettings(onClose) {
   const { body } = openSheet({ title: 'Überstunden', onClose });
-  mount(body, h('section', { class: 'card' }, settingField({
+  mount(body, h('section', { class: 'card', id: 'hours-start-card' }, cardHead(null, 'Übertrag'), settingField({
     id: 'set-hours-start',
-    label: 'Übertrag (Stand vor dem ersten erfassten Monat)',
+    label: 'Stand vor dem ersten erfassten Monat',
     unit: 'Std.',
     inputmode: 'text', // mit Minuszeichen für Minusstunden
     value: hoursToInput(state.settings.hoursStartSec || 0),
@@ -131,9 +133,14 @@ export function render(root) {
   h('span', { class: 'accent-name' }, name)));
 
   const storageInfo = h('span', null, '…');
+  // Nicht dauerhaft (oder unbekannt)? Dann kurz sagen, was das heißt – und warum Backups wichtig sind
+  const storageHint = h('p', { class: 'hint', id: 'storage-hint', hidden: true },
+    'Wird der Speicher auf dem Gerät knapp, darf das System die Daten der App löschen. Regelmäßige Backups schützen davor.');
   storageIsPersistent().then((p) => {
     storageInfo.textContent = p === true ? 'dauerhaft' : p === false ? 'nicht garantiert' : 'unbekannt';
+    storageHint.hidden = p === true;
   });
+  const activeRec = state.recurring.filter((r) => nextDate(r)).length;
 
   mount(root,
     pageHeader('Einstellungen', { active: true }),
@@ -142,8 +149,14 @@ export function render(root) {
     h('section', { class: 'card list-card' },
       cardHead(null, 'Kategorien'),
       h('div', { class: 'rows' },
-        navRow('Kategorien Einnahmen', String(categoriesFor('income').length), () => openCategoryList('income', refresh), { id: 'nav-cat-income' }),
-        navRow('Kategorien Ausgaben', String(categoriesFor('expense').length), () => openCategoryList('expense', refresh), { id: 'nav-cat-expense' }))),
+        navRow('Einnahmen', String(categoriesFor('income').length), () => openCategoryList('income', refresh), { id: 'nav-cat-income' }),
+        navRow('Ausgaben', String(categoriesFor('expense').length), () => openCategoryList('expense', refresh), { id: 'nav-cat-expense' }))),
+
+    // Daueraufträge auch hier (sonst nur über ⟲ oben in Finanzen)
+    h('section', { class: 'card list-card' },
+      cardHead(null, 'Daueraufträge'),
+      h('div', { class: 'rows' },
+        navRow('Alle Aufträge', activeRec ? `${activeRec} aktiv` : 'keine', () => openRecurringList(refresh), { id: 'nav-recurring' }))),
 
     h('section', { class: 'card list-card' },
       cardHead(null, 'Überstunden'),
@@ -180,7 +193,8 @@ export function render(root) {
       h('div', { class: 'kv' }, h('span', null, 'Version'), h('span', null, APP_STAGE ? `${APP_VERSION} (${APP_STAGE})` : APP_VERSION)),
       h('div', { class: 'kv' }, h('span', null, 'Gespeicherte Buchungen'), h('span', null, String(state.bookings.length))),
       h('div', { class: 'kv' }, h('span', null, 'Erfasste Monate (Überstunden)'), h('span', null, String(state.hours.length))),
-      h('div', { class: 'kv' }, h('span', null, 'Speicher'), storageInfo)),
+      h('div', { class: 'kv' }, h('span', null, 'Speicher'), storageInfo),
+      storageHint),
     h('p', { class: 'credit' }, 'Pichouuu❤️'),
   );
 
@@ -199,8 +213,8 @@ export async function doExport(btn) {
     const { file, counts } = await createBackupFile();
     const share = prefersShare(file);
     const text = h('div', null,
-      h('p', null, `${counts.bookings} Buchungen und ${counts.hours} Monate Überstunden`
-        + `${counts.receipts ? ` (dazu ${counts.receipts} Belegfotos aus früheren Versionen)` : ''} · ${formatSize(file.size)}`),
+      h('p', null, `${contents(counts)} – dazu deine Einstellungen`
+        + `${counts.receipts ? ` (und ${counts.receipts} Belegfotos aus früheren Versionen)` : ''} · ${formatSize(file.size)}`),
       h('p', null, share
         ? 'Tippe auf „Sichern“ und wähle dann „In Dateien sichern“ → iCloud Drive. So liegt das Backup nicht nur auf dem Handy.'
         : 'Die Datei wird in deinen Download-Ordner geladen. Bewahre sie an einem sicheren Ort auf.'));
@@ -230,6 +244,15 @@ export async function doExport(btn) {
   }
 }
 
+/** "287 Buchungen, 22 Monate Überstunden, 5 Daueraufträge und 22 Kategorien" (Einzahl, wo nötig) */
+function contents({ bookings, hours, recurring = null, categories = null }) {
+  const n = (count, one, many) => `${count} ${count === 1 ? one : many}`;
+  const parts = [n(bookings, 'Buchung', 'Buchungen'), `${n(hours, 'Monat', 'Monate')} Überstunden`];
+  if (recurring != null) parts.push(n(recurring, 'Dauerauftrag', 'Daueraufträge'));
+  if (categories != null) parts.push(n(categories, 'Kategorie', 'Kategorien'));
+  return `${parts.slice(0, -1).join(', ')} und ${parts[parts.length - 1]}`;
+}
+
 // ---------- Backup einspielen ----------
 
 async function doImport(file) {
@@ -245,8 +268,12 @@ async function doImport(file) {
   const mode = await choiceDialog({
     title: 'Backup einspielen',
     text: h('div', null,
-      h('p', null, `Backup vom ${date}: ${backup.bookings.length} Buchungen, ${backup.hours.length} Monate Überstunden`
-        + `${backup.receipts.length ? `, ${backup.receipts.length} Belegfotos aus früheren Versionen` : ''}.`),
+      h('p', null, `Backup vom ${date}: ${contents({
+        bookings: backup.bookings.length,
+        hours: backup.hours.length,
+        recurring: backup.hasRecurring ? backup.recurring.length : null, // ältere Backups ohne Daueraufträge
+        categories: backup.categories.length,
+      })}${backup.receipts.length ? `, dazu ${backup.receipts.length} Belegfotos aus früheren Versionen` : ''}.`),
       h('p', null, h('strong', null, 'Zusammenführen: '), 'Buchungen und Monate aus dem Backup kommen dazu, nichts wird doppelt. Das jeweils Neuere gilt.'),
       h('p', null, h('strong', null, 'Ersetzen: '), 'Alle Daten auf diesem Gerät werden gelöscht und durch das Backup ersetzt.')),
     buttons: [
@@ -260,7 +287,12 @@ async function doImport(file) {
   if (mode === 'replace' && (state.bookings.length || state.hours.length)) {
     const ok = await confirmDialog({
       title: 'Wirklich ersetzen?',
-      text: `Die ${state.bookings.length} Buchungen und ${state.hours.length} Monate Überstunden auf diesem Gerät werden gelöscht und durch das Backup ersetzt.`,
+      text: `Alle Daten auf diesem Gerät (${contents({
+        bookings: state.bookings.length,
+        hours: state.hours.length,
+        recurring: state.recurring.length,
+        categories: state.categories.length,
+      })}) werden gelöscht und durch das Backup ersetzt.`,
       confirmLabel: 'Ja, ersetzen',
       danger: true,
     });

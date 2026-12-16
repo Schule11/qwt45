@@ -32,10 +32,10 @@ function barPath(x, y, w, hgt) {
   return `M${x},${y + hgt} V${y + r} Q${x},${y} ${x + r},${y} H${x + w - r} Q${x + w},${y} ${x + w},${y + r} V${y + hgt} Z`;
 }
 
-/** Chart-Hülle mit Anzeige der Werte darunter; zeichnet bei Größenänderung neu */
-function chartShell(label, draw) {
+/** Chart-Hülle mit Anzeige der Werte darunter (tip: false = ohne); zeichnet bei Größenänderung neu */
+function chartShell(label, draw, { tip = true } = {}) {
   // Werte-Anzeige unter dem Diagramm (statt schwebendem Tooltip – verdeckt auf dem Handy nichts)
-  const tooltip = h('div', { class: 'chart-tip', role: 'status', 'aria-live': 'polite' });
+  const tooltip = tip ? h('div', { class: 'chart-tip', role: 'status', 'aria-live': 'polite' }) : null;
   const box = h('div', { class: 'chart-box', role: 'img', 'aria-label': label });
   const wrap = h('div', { class: 'chart' }, box, tooltip);
   let lastW = 0;
@@ -70,9 +70,11 @@ function legend(items) {
 
 /**
  * months: 12 × { income, expense, balance } in Cent.
- * onOpen(i): Tipp auf einen Monat mit Buchungen öffnet ihn (Monat 0–11); ohne onOpen zeigt der Tipp die Werte.
+ * onOpen(i): Tipp auf einen Monat mit Buchungen öffnet ihn (Monat 0–11) – dann ohne Wertekasten darunter
+ * (er würde nur kurz aufblitzen; die Werte stehen in der Monatsliste). Ohne onOpen zeigt der Tipp die Werte.
  */
 export function monthlyChart(months, { year, onOpen = null }) {
+  const withTip = !onOpen;
   const draw = (W, tip) => {
     const H = 190;
     const pad = { l: 44, r: 6, t: 10, b: 24 };
@@ -118,6 +120,8 @@ export function monthlyChart(months, { year, onOpen = null }) {
       });
       const show = () => {
         hl.setAttribute('x', gx);
+        hl.setAttribute('visibility', 'visible');
+        if (!withTip) return;
         showTip(tip, [
           { key: 'k-income', value: formatMoney(m.income), label: 'Einnahmen' },
           { key: 'k-expense', value: formatMoney(m.expense), label: 'Ausgaben' },
@@ -135,18 +139,24 @@ export function monthlyChart(months, { year, onOpen = null }) {
         if (canOpen && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onOpen(i); }
       });
       hit.addEventListener('focus', show);
+      hit.addEventListener('blur', () => { if (!withTip) hl.setAttribute('visibility', 'hidden'); });
       svg.append(hit);
     });
-    // Maus verlässt das Diagramm: wieder den gewählten Monat zeigen
-    svg.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') shows[selected](); });
-    shows[selected]();
+    // Maus verlässt das Diagramm: wieder den gewählten Monat zeigen (ohne Wertekasten: keine Markierung)
+    svg.addEventListener('pointerleave', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      if (withTip) shows[selected]();
+      else hl.setAttribute('visibility', 'hidden');
+    });
+    if (withTip) shows[selected]();
+    else hl.setAttribute('visibility', 'hidden');
     return svg;
   };
   // Anfangs: letzter Monat mit Buchungen
   let selected = Math.max(0, months.reduce((last, m, i) => (m.income || m.expense ? i : last), 0));
   return h('div', null,
     legend([{ key: 'k-income', label: 'Einnahmen' }, { key: 'k-expense', label: 'Ausgaben' }]),
-    chartShell(`Einnahmen und Ausgaben pro Monat ${year}`, draw));
+    chartShell(`Einnahmen und Ausgaben pro Monat ${year}`, draw, { tip: withTip }));
 }
 
 // ---------- Überstunden pro Monat ----------

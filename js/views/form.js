@@ -263,12 +263,14 @@ export function openBookingForm(existing = null, { recurring = null, repeat = fa
     // Eine Liste mit allen Kategorien: die zuletzt benutzten stehen oben, der Rest in der gewohnten Reihenfolge
     const recent = recentCategoryIds(st.type, 3).map((id) => cats.find((c) => c.id === id)).filter(Boolean);
     const ordered = [...recent, ...cats.filter((c) => !recent.includes(c))];
-    catList.replaceChildren(...ordered.map((c) => pickerOption({
+    catList.replaceChildren(...ordered.map((c, i) => pickerOption({
       label: c.name,
       lead: catTile(c, { size: 'sm' }),
       selected: c.id === st.categoryId,
       onClick: () => chooseCategory(c),
       data: { id: c.id },
+      // Linie über die ganze Breite nach den zuletzt benutzten – danach die gewohnte Reihenfolge
+      className: recent.length && i === recent.length ? 'after-recent' : '',
     })));
   }
 
@@ -469,7 +471,7 @@ export function openBookingForm(existing = null, { recurring = null, repeat = fa
   }
 
   function onKey(e) {
-    if (e.key === 'Escape' && !document.querySelector('dialog[open], .viewer')) cancel();
+    if (e.key === 'Escape' && !document.querySelector('dialog[open]')) cancel();
   }
 
   function close() {

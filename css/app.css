@@ -8,7 +8,7 @@
   --bg: #f6f5f2;
   --surface: #ffffff;
   --surface-2: #ecebe6;
-  --line: #e2e0da;
+  --line: #e2e0da; --line-strong: #c9c5bc;
   --text: #1c1b19;
   --muted: #6b6862;
 
@@ -44,8 +44,9 @@
   /* Diagramme (Farben geprüft auf Farbsehschwächen) */
   --chart-income: #0f6b3c;
   --chart-expense: #f2949e;
-  /* Kategorien im Ring "Wohin ging das Geld?" – Reihenfolge ist Teil der Prüfung (Farbsehschwächen) */
-  --cat-1: #2a78d6; --cat-2: #eb6834; --cat-3: #1baf7a; --cat-4: #eda100; --cat-5: #e87ba4; --cat-6: #008300;
+  /* Kategorien in den Ringen – Reihenfolge ist Teil der Prüfung (Farbsehschwächen). Platz 6 Braun statt Grün:
+     klar anders als Platz 3 (Grün) und alle übrigen, auch bei Rot-Grün-Schwäche; Grün steht sonst für Einnahmen */
+  --cat-1: #2a78d6; --cat-2: #eb6834; --cat-3: #1baf7a; --cat-4: #eda100; --cat-5: #e87ba4; --cat-6: #96572d;
   --cat-other: #9b978f;
   --chart-grid: #ebe9e4;
   --chart-plus: #5b45e6;   /* Überstunden: mehr gearbeitet */
@@ -70,7 +71,7 @@
     --bg: #121212;
     --surface: #1d1d1f;
     --surface-2: #2a2a2d;
-    --line: #313134;
+    --line: #313134; --line-strong: #4b4b50;
     --text: #f2f2f2;
     --muted: #a3a3a8;
     --fill-standard: linear-gradient(135deg, #5b8cff, #a78bfa);
@@ -96,7 +97,7 @@
     --warn-ink: #f0c25a;
     --chart-income: #1f8a55;
     --chart-expense: #e0607a;
-    --cat-1: #3987e5; --cat-2: #d95926; --cat-3: #199e70; --cat-4: #c98500; --cat-5: #d55181; --cat-6: #0ca30c;
+    --cat-1: #3987e5; --cat-2: #d95926; --cat-3: #199e70; --cat-4: #c98500; --cat-5: #d55181; --cat-6: #8b4a24;
     --cat-other: #8a8a90;
     --chart-grid: #2a2a2d;
     --chart-plus: #8f87ff;
@@ -115,7 +116,7 @@
   --bg: #121212;
   --surface: #1d1d1f;
   --surface-2: #2a2a2d;
-  --line: #313134;
+  --line: #313134; --line-strong: #4b4b50;
   --text: #f2f2f2;
   --muted: #a3a3a8;
   --fill-standard: linear-gradient(135deg, #5b8cff, #a78bfa);
@@ -141,6 +142,8 @@
   --warn-ink: #f0c25a;
   --chart-income: #1f8a55;
   --chart-expense: #e0607a;
+  --cat-1: #3987e5; --cat-2: #d95926; --cat-3: #199e70; --cat-4: #c98500; --cat-5: #d55181; --cat-6: #8b4a24;
+  --cat-other: #8a8a90;
   --chart-grid: #2a2a2d;
   --chart-plus: #8f87ff;
   --chart-minus: #e0607a;
@@ -237,6 +240,18 @@ a { color: var(--accent-ink); }
 .settings-btn[aria-current="page"] { background: var(--accent-fill); color: var(--on-accent); border-color: transparent; }
 
 .muted { color: var(--muted); }
+/* Nur für Bildschirmleser (VoiceOver), unsichtbar */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
 .small { font-size: 15px; }
 .num { font-variant-numeric: tabular-nums; }
 
@@ -638,6 +653,24 @@ select.field {
 .round-btn:active:not(:disabled) { transform: scale(0.94); }
 
 .sheet-title { font-size: 18px; font-weight: 700; margin: 0; text-align: center; }
+/* Fenster mit Text-Knopf oben rechts (z. B. „Sortieren“ / „Fertig“) – Titel bleibt mittig */
+.sheet-bar.with-action { grid-template-columns: 84px minmax(0, 1fr) 84px; }
+/* Schmale Handys (z. B. iPhone SE 1): links nur der Zurück-Knopf, rechts so breit wie der Text – nichts ragt über den Rand */
+@media (max-width: 360px) {
+  .sheet-bar.with-action { grid-template-columns: 48px minmax(0, 1fr) auto; }
+}
+.sheet-action {
+  justify-self: end;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-ink);
+  font: inherit;
+  font-size: 17px;
+  font-weight: 650;
+  white-space: nowrap;
+}
 
 .sheet-body {
   max-width: 640px;
@@ -738,7 +771,13 @@ select.field {
 
 @keyframes picker-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 
-.picker-list { max-height: 330px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+/* Ganz aufgeklappt (das Formular scrollt); beim Öffnen rückt das Feld unter die Titelleiste */
+.picker { scroll-margin-top: calc(env(safe-area-inset-top) + 80px); }
+/* Nach den zuletzt benutzten Kategorien: Linie über die ganze Breite (statt eingerückt) */
+.picker-list > .picker-option.after-recent {
+  background-image: linear-gradient(var(--line-strong), var(--line-strong));
+  background-size: 100% 1px;
+}
 
 .picker-option {
   display: flex;
@@ -1075,6 +1114,7 @@ select.field {
 .unit { color: var(--muted); font-weight: 600; white-space: nowrap; }
 
 .card > .lbl:first-child { margin-top: 0; }
+.card > .ov-head + .lbl { margin-top: 14px; } /* Überschrift → Feldbeschriftung wie überall ca. 14–16 px */
 
 .chevron { font-size: 28px; color: var(--muted); line-height: 1; padding-left: 4px; }
 
@@ -1095,6 +1135,8 @@ select.field {
 
 
 .cat-row { display: flex; align-items: center; gap: 4px; padding-right: 8px; }
+.cat-main .chevron { flex: none; margin-left: auto; }
+.icon-btn .icon { display: block; margin: 0 auto; }
 
 .cat-main {
   flex: 1;
@@ -1186,9 +1228,8 @@ select.field {
 .card .segmented-3 button { font-size: 16px; white-space: nowrap; } /* „Wie Handy“ in einer Zeile */
 
 .kv { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; }
-.kv span:first-child { color: var(--muted); flex: none; }
+.kv span:first-child { color: var(--muted); } /* darf umbrechen (schmale Handys); ein einzelnes Wort wie „Seitdem“ bleibt ganz */
 .kv span:last-child { text-align: right; } /* längere Werte brechen rechtsbündig um (z. B. „Seitdem“) */
-.kv span:last-child { text-align: right; }
 
 /* ---------- Dialoge & Meldungen ---------- */
 
@@ -1319,6 +1360,14 @@ dialog.dlg::backdrop { background: rgba(0, 0, 0, 0.45); }
 .hours-amts .amt { font-size: 17px; }
 .hours-balance { font-size: 13.5px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .hours-azk { font-size: 13.5px; font-weight: 650; color: var(--expense); white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* Stunden: Erklärung „So rechnet die App“ – eingeklappt, die Überschrift ist der Knopf */
+.explain-toggle { width: 100%; border: 0; background: none; padding: 0; margin: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.explain-card > .explain-toggle { margin-bottom: 0; }
+.explain-chev { flex: none; display: grid; place-items: center; color: var(--muted); transition: transform 0.2s; }
+.explain-toggle[aria-expanded="true"] .explain-chev { transform: rotate(180deg); }
+.explain { margin-top: 14px; }
+.explain p { margin: 0 0 10px; font-size: 16px; line-height: 1.45; }
+.explain p:last-child { margin-bottom: 0; }
 .hours-row.missing .row-title { color: var(--muted); }
 .hours-row.missing .amt { font-size: 24px; color: var(--accent-ink); }
 

@@ -46,6 +46,8 @@ const ICONS = {
   sliders: '<path d="M3 6h11M18 6h3M3 12h3M10 12h11M3 18h12M19 18h2"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
   repeat: '<path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
   chevronDown: '<path d="M6 9l6 6 6-6"/>',
+  arrowUp: '<path d="M12 19V5M6 11l6-6 6 6"/>',
+  arrowDown: '<path d="M12 5v14M6 13l6 6 6-6"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7"/>',
   clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
   calendar: '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
@@ -251,10 +253,10 @@ export function applyAccent() {
  * cancel: links ✕ statt ‹ ; onConfirm: rechts ein ✓-Knopf zum Speichern.
  * Gibt { sheet, body, close } zurück.
  */
-export function openSheet({ title, cancel = false, onConfirm = null, onClose = null }) {
+export function openSheet({ title, cancel = false, onConfirm = null, onClose = null, action = null }) {
   const body = h('div', { class: 'sheet-body' });
   const onKey = (e) => {
-    if (e.key !== 'Escape' || document.querySelector('dialog[open], .viewer')) return;
+    if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return;
     const sheets = document.querySelectorAll('.sheet');
     if (sheets[sheets.length - 1] === sheet) close();
   };
@@ -267,13 +269,13 @@ export function openSheet({ title, cancel = false, onConfirm = null, onClose = n
     if (onClose) onClose();
   };
   const sheet = h('div', { class: 'sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': title },
-    h('header', { class: 'sheet-bar' },
+    h('header', { class: `sheet-bar${action ? ' with-action' : ''}` },
       h('button', { type: 'button', class: 'round-btn', 'aria-label': cancel ? 'Abbrechen' : 'Zurück', onclick: close },
         icon(cancel ? 'close' : 'back', 22)),
       h('h1', { class: 'sheet-title' }, title),
-      onConfirm
+      action || (onConfirm
         ? h('button', { type: 'button', class: 'round-btn confirm', 'aria-label': 'Speichern', onclick: () => onConfirm() }, icon('check', 24))
-        : h('span')),
+        : h('span'))),
     body);
   document.body.append(sheet);
   document.body.classList.add('sheet-open');

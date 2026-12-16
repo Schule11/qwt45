@@ -66,7 +66,16 @@ export async function createBackupFile() {
 
   const name = `${APP_ID}-backup-${todayISO()}.json`;
   const file = new File(parts, name, { type: 'application/json' });
-  return { file, counts: { bookings: state.bookings.length, hours: state.hours.length, receipts: receipts.length } };
+  return {
+    file,
+    counts: {
+      bookings: state.bookings.length,
+      hours: state.hours.length,
+      recurring: state.recurring.length,
+      categories: state.categories.length,
+      receipts: receipts.length,
+    },
+  };
 }
 
 export async function markBackupDone() {
