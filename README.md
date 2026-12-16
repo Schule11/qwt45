@@ -202,6 +202,7 @@ Reines HTML, CSS und JavaScript, ohne Build-Werkzeuge und ohne fremde Bibliothek
 | `js/views/catIcons.js` | Kategorie-Symbole (Linien, Raster 24 × 24), Gruppen der Auswahl, Vorschlag nach Name. Eine Kategorie speichert ihr Symbol in `icon`; fehlt es, gilt das Standard-Symbol aus `js/defaults.js` bzw. ein passendes zum Namen |
 | `sw.js` | Offline-Modus (Liste aller Dateien) |
 | `icons/` | App-Symbol: Geldbörse auf Verlauf Blau → Lila. Vorlage ist `icon.svg`, daraus werden die PNG-Dateien in den Größen 512, 192, 180 und 32 erzeugt |
+| `tests/` | Automatische Tests (Rechnen, alle Abläufe im Browser, Messungen der Gestaltung). Alle auf einmal: `node tests/run.js` – Anleitung und Übersicht in `tests/README.md` |
 
 Überstunden werden je Monat mit fester ID `h-JJJJ-MM` gespeichert. So entsteht beim Zusammenführen zweier Geräte
 nie ein Monat doppelt – es gilt der zuletzt geänderte. Ebenso bekommt jede Zahlung aus einem Dauerauftrag eine feste
