@@ -25,7 +25,7 @@ const check = (name, ok, info = '') => { results.push([name, !!ok]); console.log
     await d.updateLocal({ installHintDismissed: true }, { silent: true });
     const cat = d.categoriesFor('expense')[0];
     for (const [i, c] of [[1, 1299], [2, 4550], [3, 899]]) {
-      await d.saveBooking({ type: 'expense', amountCents: c, date: `2026-12-0${i}`, categoryId: cat.id, description: `Test ${i}` });
+      await d.saveBooking({ type: 'expense', amountCents: c, date: `2026-12-0${i}`, categoryId: cat.id, description: `Test ${i}`, ...(i === 3 ? { recurringId: 'rec-test' } : {}) }); // 3: aus einem Dauerauftrag
     }
   });
   await page.waitForSelector('#ov-recent .rows .row');
@@ -51,11 +51,28 @@ const check = (name, ok, info = '') => { results.push([name, !!ok]); console.log
     && (await page.$$('#ov-recent .rows .row')).length === 3);
   await page.screenshot({ path: path.join(SHOTS, 'recent-head.png'), fullPage: true });
 
+  // Seit 1.17.3: Symbol nur neben der Überschrift, die Buchungen darunter nur als Text
+  const recentIcons = await page.evaluate(() => ({
+    head: document.querySelectorAll('#ov-recent .ov-head .ov-icon svg').length,
+    rows: document.querySelectorAll('#ov-recent .rows .row :is(svg, .cat-tile, .rec-mark)').length,
+    textLeft: Math.round(document.querySelector('#ov-recent .row-title').getBoundingClientRect().left),
+    statLeft: Math.round(document.querySelector('#ov-month .stat-label').getBoundingClientRect().left),
+  }));
+  check('Symbol neben „Zuletzt erfasst“ bleibt', recentIcons.head === 1, JSON.stringify(recentIcons));
+  check('Buchungen darunter nur als Text', recentIcons.rows === 0, String(recentIcons.rows));
+  check('Text bündig mit den anderen Kästen', Math.abs(recentIcons.textLeft - recentIcons.statLeft) <= 1, `${recentIcons.textLeft} / ${recentIcons.statLeft}`);
+
   // Tipp auf den Kopf → Finanzen › Buchungen
   await page.click('#ov-recent > a.ov-head');
   await page.waitForFunction(() => location.hash === '#/finanzen/buchungen');
   await page.waitForSelector('[data-month]');
   check('Tipp auf Kopf öffnet Buchungen', (await page.evaluate(() => location.hash)) === '#/finanzen/buchungen');
+  const listIcons = await page.evaluate(() => ({
+    rows: document.querySelectorAll('[data-month] .row').length,
+    tiles: document.querySelectorAll('[data-month] .row .cat-tile svg').length,
+    rec: document.querySelectorAll('[data-month] .row .rec-mark svg').length,
+  }));
+  check('Finanzen → Buchungen: Symbole bleiben', listIcons.rows === 3 && listIcons.tiles === 3 && listIcons.rec === 1, JSON.stringify(listIcons));
 
   // Tipp auf eine Zeile öffnet weiterhin die Buchung
   await page.click('#tabs a[data-route="uebersicht"]');

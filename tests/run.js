@@ -3,7 +3,7 @@
 // /qwt45/, unter / eine leere Seite derselben Adresse – und führt die Tests nacheinander aus.
 //
 // Aufruf (im Ordner der App):
-//   node tests/run.js                 alle Tests (dauert etwa 10 Minuten)
+//   node tests/run.js                 alle Tests (dauert etwa 2 Minuten)
 //   node tests/run.js stunden ring    nur Dateien, deren Name eines der Wörter enthält
 //
 // Voraussetzung: Node.js und Playwright mit Chromium (in Claude-Code-Cloud-Sitzungen vorinstalliert).

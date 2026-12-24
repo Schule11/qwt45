@@ -1,7 +1,7 @@
 # Tests
 
 Automatische Prüfungen der App: Rechnen, alle Abläufe im Browser (Playwright mit Chromium,
-iPhone-Größe) und Messungen der Gestaltung. Zuletzt alle bestanden mit Version 1.17.2.
+iPhone-Größe) und Messungen der Gestaltung. Zuletzt alle bestanden mit Version 1.17.3.
 
 ## Ausführen
 
@@ -11,7 +11,7 @@ Im Ordner der App:
 node tests/run.js
 ```
 
-Das dauert etwa 10 Minuten. Einzelne Tests: Wörter aus dem Dateinamen angeben, z. B.
+Das dauert etwa 2 Minuten. Einzelne Tests: Wörter aus dem Dateinamen angeben, z. B.
 
 ```bash
 node tests/run.js stunden ring
@@ -68,7 +68,7 @@ Tag gleich sind.
 | `test_avg.js` | Ø pro Monat im Reiter Jahr |
 | `test_gaps.js` | Hinweis auf fehlende Überstunden-Monate nur bei Lücken |
 | `test_ovcards.js` | Kästen der Übersicht ein- und ausblenden |
-| `test_recenthead.js` | „Zuletzt erfasst“ mit › wie die anderen Kästen |
+| `test_recenthead.js` | „Zuletzt erfasst“ mit › wie die anderen Kästen; Buchungen dort nur als Text, überall sonst mit Symbol |
 | `test_durchsicht_1.js` | Verbesserungen 1.16 (Stunden im Januar, Änderungen seit dem Backup, Saldo-Farben, Suche in einem Kasten …) |
 | `test_durchsicht_2.js` | Verbesserungen 1.17 (Export Stunden, zwei Nachkommastellen, Sortieren, Kategorie-Auswahl, Ringfarbe …) |
 | `test_ring.js` | Ring in der Reihenfolge der Liste; Summe in der Mitte in ganzen Euro, rot/grün |

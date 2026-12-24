@@ -48,7 +48,8 @@ Eine kleine App für den eigenen Haushalt mit zwei Aufgaben:
   andere Kategorie). Die Liste zeigt die Namen in voller Länge; zum Umsortieren oben rechts **Sortieren** tippen –
   dann erscheinen Pfeile, **Fertig** beendet das Sortieren.
 - **Symbole:** Jede Kategorie hat ein kleines Symbol im Stil des App-Symbols (weiß auf dem Verlauf Blau → Lila). Es
-  steht in der Kategorie-Auswahl beim Eintragen, vor jeder Buchung, bei den Daueraufträgen und in der Auswertung.
+  steht in der Kategorie-Auswahl beim Eintragen, vor jeder Buchung (Finanzen → Buchungen), bei den Daueraufträgen und in
+  der Auswertung. Auf der Übersicht zeigt „Zuletzt erfasst“ nur Text – dort steht ein Symbol nur neben der Überschrift.
   Beim Anlegen einer Kategorie schlägt die App ein passendes Symbol zum Namen vor (z. B. „Haustier“ → Pfote,
   „Tanken“ → Zapfsäule); antippen kannst du jedes der rund 65 Symbole aus der Auswahl darunter. Im Ring
   „Wohin ging das Geld?“ haben die Symbole die Farbe ihres Ringteils und dienen so zugleich als Legende.
