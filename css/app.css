@@ -372,10 +372,24 @@ a { color: var(--accent-ink); }
   border-top: 1px solid var(--line);
   margin-top: 6px;
   padding-top: 12px;
+  gap: 8px;
 }
 
 .stat.total .stat-label { color: var(--text); font-weight: 650; }
 .stat.total .stat-value { font-size: 26px; font-weight: 750; }
+
+/* Übersicht: Differenz neben „Saldo“ kurz nach einer Buchung (js/views/saldoMotion.js) */
+.saldo-diff {
+  margin-right: auto;
+  font-size: 14.5px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  animation: diff-in 0.25s ease-out;
+  transition: opacity 0.3s;
+}
+.saldo-diff.out { opacity: 0; }
+@keyframes diff-in { from { opacity: 0; } to { opacity: 1; } }
 
 /* Kästen auf der Übersicht: Kopf mit Symbol, Titel und › ; als Ganzes antippbar */
 .tap-card {

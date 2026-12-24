@@ -12,6 +12,7 @@ import { catTile } from './catIcons.js';
 import { parseAmount, centsToInput, todayISO, formatMoney, formatDate } from '../format.js';
 import { storageKey } from '../config.js';
 import { registerForm } from './formState.js';
+import { rememberSaldo } from './saldoMotion.js';
 import {
   INTERVALS, dueDate, dueCount, nextDate, remaining, describeRhythm, saveRecurring, endRecurring, deleteRecurring,
   recurringById, shiftDay,
@@ -311,6 +312,7 @@ export function openBookingForm(existing = null, { recurring = null, repeat = fa
     saveBtn.disabled = true;
     saveBtnTop.disabled = true;
     try {
+      rememberSaldo(); // die Übersicht zählt danach vom alten zum neuen Saldo
       await saveBooking({
         id: existing?.id,
         type: st.type,
@@ -368,6 +370,7 @@ export function openBookingForm(existing = null, { recurring = null, repeat = fa
     saveBtn.disabled = true;
     saveBtnTop.disabled = true;
     try {
+      rememberSaldo();
       const { rec, created } = await saveRecurring({
         id: recurring?.id,
         type: st.type,
@@ -448,6 +451,7 @@ export function openBookingForm(existing = null, { recurring = null, repeat = fa
     });
     if (!ok) return;
     try {
+      rememberSaldo();
       await deleteBooking(existing.id);
       close();
       toast('Buchung gelöscht');
