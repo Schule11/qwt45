@@ -5,8 +5,8 @@ const path = require('path');
 const { APP, OUT } = require('./lib');
 
 // Passend zu COUNT_MS und DIFF_MS in js/views/saldoMotion.js
-const COUNTED = 2000;  // danach ist fertig gezählt
-const GONE = 5600;     // danach ist auch die Differenz wieder weg
+const COUNTED = 3700;  // danach ist fertig gezählt
+const GONE = 10700;    // danach ist auch die Differenz wieder weg
 const results = [];
 const check = (name, ok, info = '') => { results.push([name, !!ok]); console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${info ? ' – ' + info : ''}`); };
 const cents = (s) => Number(s.replace('−', '-').replace(/[^\d-]/g, ''));
@@ -57,10 +57,11 @@ const cents = (s) => Number(s.replace('−', '-').replace(/[^\d-]/g, ''));
   const values = (l, k) => [...new Set(l.map((r) => cents(r[k])))];
   const diffs = (l, k) => [...new Set(l.map((r) => r[`${k}-diff`]).filter(Boolean))];
   const moved = (l) => ['month', 'year'].some((k) => diffs(l, k).length || values(l, `${k}-balance`).length > 1);
-  /** Buchung über das Formular eintragen */
+  /** Buchung über das Formular eintragen; aufgezeichnet wird ab dem offenen Formular */
   async function book(page, { amount, cat, income = false, date = null }) {
     await page.click('#fab');
     await page.waitForSelector('#amount');
+    await record(page);
     await page.click(`.segmented button.${income ? 'income' : 'expense'}`);
     await page.fill('#amount', amount);
     await page.click('#cat-picker-btn');
@@ -80,7 +81,6 @@ const cents = (s) => Number(s.replace('−', '-').replace(/[^\d-]/g, ''));
     await page.waitForTimeout(400);
     check('App öffnen: nichts bewegt sich', !moved(await log(page)));
 
-    await record(page);
     await book(page, { amount: '34,50', cat: 'lebensmittel' });
     await page.waitForTimeout(800);
     await page.screenshot({ path: path.join(OUT, 'saldo-ausgabe.png') });
@@ -96,17 +96,19 @@ const cents = (s) => Number(s.replace('−', '-').replace(/[^\d-]/g, ''));
     const span = (rows) => rows.at(-1).t - rows[0].t;
     const counting = l.filter((r) => ![60000, 56550].includes(cents(r['month-balance'])));
     const shown = l.filter((r) => r['month-diff']);
-    check('Dauer: Zählen etwa 1,6 s, Differenz etwa 5 s', span(counting) > 1200 && span(counting) < 1900 && span(shown) > 4600 && span(shown) < 5500, `${Math.round(span(counting))} ms / ${Math.round(span(shown))} ms`);
+    check('Dauer: Zählen etwa 3,2 s, Differenz etwa 10 s', span(counting) > 2600 && span(counting) < 3600 && span(shown) > 9500 && span(shown) < 10600, `${Math.round(span(counting))} ms / ${Math.round(span(shown))} ms`);
+    // Weiches Ende: im letzten Viertel der Zeit ist fast alles gezählt, die Zahl läuft nur noch langsam aus
+    const at = (share) => counting.find((r) => r.t - counting[0].t >= span(counting) * share);
+    const rest = (r) => (cents(r['month-balance']) - 56550) / 3450;
+    check('Weicher Auslauf: letztes Viertel bewegt weniger als 10 %', rest(at(0.75)) > 0 && rest(at(0.75)) < 0.1 && rest(at(0.5)) > rest(at(0.75)), `Rest nach 50 %: ${Math.round(rest(at(0.5)) * 100)} %, nach 75 %: ${Math.round(rest(at(0.75)) * 100)} %`);
     check('Differenz ist danach wieder weg', l.at(-1)['month-diff'] === null && !(await page.$('.saldo-diff')));
 
-    await record(page);
     await book(page, { amount: '45', cat: 'gehalt', income: true });
     await page.waitForTimeout(COUNTED);
     l = await log(page);
     check('Einnahme: „▲ +45,00 €“ in Grün, Saldo steigt', diffs(l, 'month').join() === '▲ +45,00 €' && l.some((r) => /\bpos\b/.test(r['month-cls'] || '')) && values(l, 'month-balance').at(-1) === 61050, diffs(l, 'month').join());
 
     // Reiter wechseln und nur den Text ändern: keine Bewegung
-    await page.waitForTimeout(GONE - COUNTED);
     await tab(page, 'finanzen'); await page.waitForSelector('.view-switch');
     await record(page);
     await tab(page, 'uebersicht'); await page.waitForSelector('#ov-month'); await page.waitForTimeout(500);
@@ -134,14 +136,11 @@ const cents = (s) => Number(s.replace('−', '-').replace(/[^\d-]/g, ''));
     await page.waitForTimeout(COUNTED);
     let l = await log(page);
     check('Zwei Buchungen unter Finanzen: beim Wechsel zusammen „▼ −15,50 €“', diffs(l, 'month').join() === '▼ −15,50 €' && values(l, 'month-balance').at(-1) === 58450, diffs(l, 'month').join());
-    await page.waitForTimeout(GONE - COUNTED);
 
-    await record(page);
     await book(page, { amount: '20', cat: 'lebensmittel', date: '2026-11-05' });
     await page.waitForTimeout(COUNTED);
     l = await log(page);
     check('Früherer Monat: nur das Jahr bewegt sich', diffs(l, 'month').length === 0 && values(l, 'month-balance').length === 1 && diffs(l, 'year').join() === '▼ −20,00 €', diffs(l, 'year').join());
-    await page.waitForTimeout(GONE - COUNTED);
 
     await tab(page, 'finanzen');
     await page.click('[data-month="2026-12"] .row:has-text("Miete")');
@@ -178,7 +177,6 @@ const cents = (s) => Number(s.replace('−', '-').replace(/[^\d-]/g, ''));
   // 4. „Bewegung reduzieren“ und automatisch gebuchte Daueraufträge
   async function calm() {
     const page = await open({ reducedMotion: 'reduce' });
-    await record(page);
     await book(page, { amount: '34,50', cat: 'lebensmittel' });
     await page.waitForTimeout(600);
     const l = await log(page);
@@ -215,8 +213,7 @@ const cents = (s) => Number(s.replace('−', '-').replace(/[^\d-]/g, ''));
     }));
   }
 
-  await Promise.all([main(), others(), scrolled(), calm()]);
-  await wide();
+  await Promise.all([main(), others(), scrolled(), calm(), wide()]);
   check('Keine Fehler in der Konsole', errors.length === 0, errors.join(' | '));
   await browser.close();
   const failed = results.filter(([, ok]) => !ok);
