@@ -43,7 +43,7 @@ Eine kleine App für den eigenen Haushalt mit zwei Aufgaben:
 
 - **Saldo** = Einnahmen minus Ausgaben. Überall gleich: ein Plus grün, ein Minus rot (Übersicht, Monat, Jahr, Monatsköpfe der Buchungen, Ø pro Monat).
 - **Mehr oder weniger?** Nach dem Eintragen, Ändern oder Löschen einer Buchung zählen die Beträge auf der Übersicht (Monat
-  und Jahr) kurz vom alten zum neuen Wert, und neben „Saldo“ steht für gut zwei Sekunden die Differenz, z. B. „▼ −34,50 €“
+  und Jahr) kurz vom alten zum neuen Wert, und neben „Saldo“ steht etwa fünf Sekunden lang die Differenz, z. B. „▼ −34,50 €“
   oder „▲ +45,00 €“. Buchungen, die du unter Finanzen einträgst, zählen beim nächsten Wechsel auf die Übersicht zusammen.
   Beim Öffnen der App, beim Wechseln der Reiter und bei von selbst gebuchten Daueraufträgen bewegt sich nichts. Ist am
   iPhone „Bewegung reduzieren“ eingeschaltet, erscheint nur die Differenz.

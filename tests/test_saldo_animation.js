@@ -4,6 +4,9 @@ const { chromium, devices } = require('playwright');
 const path = require('path');
 const { APP, OUT } = require('./lib');
 
+// Passend zu COUNT_MS und DIFF_MS in js/views/saldoMotion.js
+const COUNTED = 2000;  // danach ist fertig gezählt
+const GONE = 5600;     // danach ist auch die Differenz wieder weg
 const results = [];
 const check = (name, ok, info = '') => { results.push([name, !!ok]); console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${info ? ' – ' + info : ''}`); };
 const cents = (s) => Number(s.replace('−', '-').replace(/[^\d-]/g, ''));
@@ -79,9 +82,9 @@ const cents = (s) => Number(s.replace('−', '-').replace(/[^\d-]/g, ''));
 
     await record(page);
     await book(page, { amount: '34,50', cat: 'lebensmittel' });
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(800);
     await page.screenshot({ path: path.join(OUT, 'saldo-ausgabe.png') });
-    await page.waitForTimeout(2700);
+    await page.waitForTimeout(GONE - 800);
     let l = await log(page);
     const bal = values(l, 'month-balance');
     check('Ausgabe: Saldo zählt vom alten zum neuen Wert', bal[0] === 60000 && bal.at(-1) === 56550 && bal.length > 8, `${bal.length} Zwischenstände, ${bal[0]} → ${bal.at(-1)}`);
@@ -93,17 +96,17 @@ const cents = (s) => Number(s.replace('−', '-').replace(/[^\d-]/g, ''));
     const span = (rows) => rows.at(-1).t - rows[0].t;
     const counting = l.filter((r) => ![60000, 56550].includes(cents(r['month-balance'])));
     const shown = l.filter((r) => r['month-diff']);
-    check('Dauer: Zählen unter 0,9 s, Differenz etwa 2,6 s', span(counting) > 350 && span(counting) < 900 && span(shown) > 2200 && span(shown) < 3000, `${Math.round(span(counting))} ms / ${Math.round(span(shown))} ms`);
+    check('Dauer: Zählen etwa 1,6 s, Differenz etwa 5 s', span(counting) > 1200 && span(counting) < 1900 && span(shown) > 4600 && span(shown) < 5500, `${Math.round(span(counting))} ms / ${Math.round(span(shown))} ms`);
     check('Differenz ist danach wieder weg', l.at(-1)['month-diff'] === null && !(await page.$('.saldo-diff')));
 
     await record(page);
     await book(page, { amount: '45', cat: 'gehalt', income: true });
-    await page.waitForTimeout(1100);
+    await page.waitForTimeout(COUNTED);
     l = await log(page);
     check('Einnahme: „▲ +45,00 €“ in Grün, Saldo steigt', diffs(l, 'month').join() === '▲ +45,00 €' && l.some((r) => /\bpos\b/.test(r['month-cls'] || '')) && values(l, 'month-balance').at(-1) === 61050, diffs(l, 'month').join());
 
     // Reiter wechseln und nur den Text ändern: keine Bewegung
-    await page.waitForTimeout(1800);
+    await page.waitForTimeout(GONE - COUNTED);
     await tab(page, 'finanzen'); await page.waitForSelector('.view-switch');
     await record(page);
     await tab(page, 'uebersicht'); await page.waitForSelector('#ov-month'); await page.waitForTimeout(500);
@@ -128,17 +131,17 @@ const cents = (s) => Number(s.replace('−', '-').replace(/[^\d-]/g, ''));
     await record(page);
     await tab(page, 'uebersicht');
     await page.waitForSelector('#ov-month');
-    await page.waitForTimeout(1100);
+    await page.waitForTimeout(COUNTED);
     let l = await log(page);
     check('Zwei Buchungen unter Finanzen: beim Wechsel zusammen „▼ −15,50 €“', diffs(l, 'month').join() === '▼ −15,50 €' && values(l, 'month-balance').at(-1) === 58450, diffs(l, 'month').join());
-    await page.waitForTimeout(1900);
+    await page.waitForTimeout(GONE - COUNTED);
 
     await record(page);
     await book(page, { amount: '20', cat: 'lebensmittel', date: '2026-11-05' });
-    await page.waitForTimeout(1100);
+    await page.waitForTimeout(COUNTED);
     l = await log(page);
     check('Früherer Monat: nur das Jahr bewegt sich', diffs(l, 'month').length === 0 && values(l, 'month-balance').length === 1 && diffs(l, 'year').join() === '▼ −20,00 €', diffs(l, 'year').join());
-    await page.waitForTimeout(1900);
+    await page.waitForTimeout(GONE - COUNTED);
 
     await tab(page, 'finanzen');
     await page.click('[data-month="2026-12"] .row:has-text("Miete")');
@@ -149,7 +152,7 @@ const cents = (s) => Number(s.replace('−', '-').replace(/[^\d-]/g, ''));
     await record(page);
     await tab(page, 'uebersicht');
     await page.waitForSelector('#ov-month');
-    await page.waitForTimeout(1100);
+    await page.waitForTimeout(COUNTED);
     l = await log(page);
     check('Ausgabe gelöscht: „▲ +400,00 €“', diffs(l, 'month').join() === '▲ +400,00 €' && values(l, 'month-balance').at(-1) === 98450, diffs(l, 'month').join());
   }
@@ -163,11 +166,11 @@ const cents = (s) => Number(s.replace('−', '-').replace(/[^\d-]/g, ''));
     await page.fill('#amount', '390');
     await page.click('.sheet .round-btn.confirm');
     await page.waitForSelector('.sheet', { state: 'detached' });
-    await page.waitForTimeout(1200);
+    await page.waitForTimeout(COUNTED);
     const hiddenDiff = await page.$$eval('#ov-month .saldo-diff', (e) => e.length);
     await record(page);
     await page.evaluate(() => window.scrollTo(0, 0));
-    await page.waitForTimeout(1200);
+    await page.waitForTimeout(COUNTED);
     const l = await log(page);
     check('Kasten nicht im Bild: zählt erst nach dem Hochscrollen', hiddenDiff === 0 && diffs(l, 'month').join() === '▲ +10,00 €' && values(l, 'month-balance')[0] === 60000 && values(l, 'month-balance').at(-1) === 61000, `${hiddenDiff} / ${diffs(l, 'month')}`);
   }
@@ -196,7 +199,7 @@ const cents = (s) => Number(s.replace('−', '-').replace(/[^\d-]/g, ''));
 
   // 5. Große Beträge: nichts ragt über den Rand, auch auf dem kleinsten iPhone
   async function wide() {
-    for (const width of [390, 320]) {
+    await Promise.all([390, 320].map(async (width) => {
       const page = await open({ viewport: { width, height: 844 } }, { income: 3436990 });
       await book(page, { amount: '2850,75', cat: 'gehalt', income: true });
       await page.waitForTimeout(400);
@@ -205,11 +208,11 @@ const cents = (s) => Number(s.replace('−', '-').replace(/[^\d-]/g, ''));
         return { text: row.querySelector('.saldo-diff').textContent.replace(/\u00a0/g, ' '), over: row.scrollWidth - row.clientWidth, h: Math.round(row.getBoundingClientRect().height), label: !row.querySelector('.stat-label').hidden };
       }));
       await page.screenshot({ path: path.join(OUT, `saldo-gross-${width}.png`) });
-      await page.waitForTimeout(2600);
+      await page.waitForTimeout(GONE);
       const after = await page.$eval('#ov-month .stat.total', (e) => Math.round(e.getBoundingClientRect().height));
       check(`${width} px, große Beträge: „Saldo“ steht danach wieder da`, await page.$eval('#ov-month .stat.total .stat-label', (e) => !e.hidden && e.getBoundingClientRect().width > 20));
       check(`${width} px, große Beträge: Differenz passt, Zeile bleibt gleich hoch`, r.every((x) => x.over <= 0 && (width >= 390 ? x.text === '▲ +2.850,75 €' : x.text.startsWith('▲')) && Math.abs(x.h - after) <= 1), JSON.stringify([...r, after]));
-    }
+    }));
   }
 
   await Promise.all([main(), others(), scrolled(), calm()]);
