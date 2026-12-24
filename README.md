@@ -42,6 +42,11 @@ Eine kleine App für den eigenen Haushalt mit zwei Aufgaben:
 | **Einstellungen** (Zahnrad oben rechts) | Kategorien (Einnahmen, Ausgaben), **Daueraufträge** (wie ⟲ in Finanzen), Überstunden (Übertrag), Backup, **Übersicht** (welche Kästen dort erscheinen – wird mit dem Backup gesichert), Darstellung: hell/dunkel und **Akzentfarbe** (Blau-Lila, Ozean, Petrol, Beere, Bernstein, Graphit – gilt für dieses Gerät, das App-Symbol auf dem Home-Bildschirm bleibt Blau-Lila) |
 
 - **Saldo** = Einnahmen minus Ausgaben. Überall gleich: ein Plus grün, ein Minus rot (Übersicht, Monat, Jahr, Monatsköpfe der Buchungen, Ø pro Monat).
+- **Mehr oder weniger?** Nach dem Eintragen, Ändern oder Löschen einer Buchung zählen die Beträge auf der Übersicht (Monat
+  und Jahr) kurz vom alten zum neuen Wert, und neben „Saldo“ steht für gut zwei Sekunden die Differenz, z. B. „▼ −34,50 €“
+  oder „▲ +45,00 €“. Buchungen, die du unter Finanzen einträgst, zählen beim nächsten Wechsel auf die Übersicht zusammen.
+  Beim Öffnen der App, beim Wechseln der Reiter und bei von selbst gebuchten Daueraufträgen bewegt sich nichts. Ist am
+  iPhone „Bewegung reduzieren“ eingeschaltet, erscheint nur die Differenz.
 - Neue Buchungen starten als **Ausgabe** (das Häufigste im Alltag); die zuletzt gewählte Art merkt sich die App.
 - **Kategorien** sind vorbelegt (z. B. Gehalt, Lebensmittel, Miete & Wohnen) und unter *Einstellungen → Kategorien*
   frei änderbar: umbenennen, Symbol wählen, neue anlegen, löschen (die Buchungen wandern dann in eine
@@ -199,6 +204,7 @@ Reines HTML, CSS und JavaScript, ohne Build-Werkzeuge und ohne fremde Bibliothek
 | `js/backup.js` | Backup erstellen, prüfen, zusammenführen |
 | `js/notices.js` | Backup-Erinnerung und „seit dem Backup geändert“ (neu, geändert, gelöscht) |
 | `js/views/*.js` | Die Bildschirme (`finances.js`: Reiter „Finanzen“ mit Buchungsliste `bookings.js` und Auswertung `report.js`; `recurringList.js`: Daueraufträge; `hours.js`: Überstunden und Formular „Monat erfassen“; `form.js`: Buchung und Dauerauftrag) |
+| `js/views/saldoMotion.js` | Übersicht: Beträge zählen nach einer Buchung zum neuen Stand, Differenz neben „Saldo“ |
 | `js/views/charts.js` | Diagramme (SVG, ohne Bibliothek; Farben in `css/app.css` als `--chart-…`) |
 | `js/views/catIcons.js` | Kategorie-Symbole (Linien, Raster 24 × 24), Gruppen der Auswahl, Vorschlag nach Name. Eine Kategorie speichert ihr Symbol in `icon`; fehlt es, gilt das Standard-Symbol aus `js/defaults.js` bzw. ein passendes zum Namen |
 | `sw.js` | Offline-Modus (Liste aller Dateien) |

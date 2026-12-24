@@ -13,6 +13,7 @@ import { doExport, showOverviewSettings } from './settings.js';
 import { bookingRow, pageHeader, statBlock, cardHead, tapCard } from './components.js';
 import { balanceCard, missingHint } from './hours.js';
 import { showMonth, showYear } from './report.js';
+import { animateSaldo } from './saldoMotion.js';
 
 export function render(root) {
   const ym = todayISO().slice(0, 7);
@@ -46,6 +47,9 @@ export function render(root) {
     // Alles ausgeblendet: Weg zurück zeigen
     OVERVIEW_CARDS.every((c) => hidden.has(c.key)) ? allHiddenCard() : null,
   );
+
+  // Seit dem letzten Blick eine Buchung eingetragen, geändert oder gelöscht? Dann zählen die Beträge kurz mit
+  animateSaldo(root);
 }
 
 /** Die drei zuletzt erfassten Buchungen */
