@@ -385,8 +385,8 @@ a { color: var(--accent-ink); }
   font-weight: 650;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  animation: diff-in 0.25s ease-out;
-  transition: opacity 0.3s;
+  animation: diff-in 0.4s ease-out;
+  transition: opacity 0.5s;
 }
 .saldo-diff.out { opacity: 0; }
 @keyframes diff-in { from { opacity: 0; } to { opacity: 1; } }

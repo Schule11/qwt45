@@ -1,7 +1,7 @@
 # Tests
 
 Automatische Prüfungen der App: Rechnen, alle Abläufe im Browser (Playwright mit Chromium,
-iPhone-Größe) und Messungen der Gestaltung. Zuletzt alle bestanden mit Version 1.18.0.
+iPhone-Größe) und Messungen der Gestaltung. Zuletzt alle bestanden mit Version 1.18.1.
 
 ## Ausführen
 

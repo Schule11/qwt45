@@ -12,9 +12,9 @@ import { state, sumBookings } from '../data.js';
 import { todayISO, formatSigned, formatSignedWhole, formatBalance, saldoClass } from '../format.js';
 import { isFormOpen, onFormClosed } from './formState.js';
 
-const COUNT_MS = 700;  // so lange zählen die Beträge
-const DIFF_MS = 2600;  // so lange steht die Differenz da (ab Beginn des Zählens)
-const FADE_MS = 300;   // Ausblenden, wie in css/app.css (.saldo-diff)
+const COUNT_MS = 1600; // so lange zählen die Beträge
+const DIFF_MS = 5000;  // so lange steht die Differenz da (ab Beginn des Zählens)
+const FADE_MS = 500;   // Ausblenden, wie in css/app.css (.saldo-diff)
 
 /** Zeitraum der beiden Kästen: aktueller Monat und aktuelles Jahr */
 const PERIODS = { month: () => todayISO().slice(0, 7), year: () => todayISO().slice(0, 4) };
@@ -78,7 +78,7 @@ function play(c) {
   const step = (t) => {
     t0 ??= t;
     const p = Math.min(1, (t - t0) / COUNT_MS);
-    showAt(c, 1 - (1 - p) ** 3); // erst schnell, zum Ende hin langsamer
+    showAt(c, p * p * (3 - 2 * p)); // sanft anlaufen und sanft auslaufen
     if (p < 1 && c.card.isConnected) requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
