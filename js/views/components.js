@@ -24,8 +24,9 @@ export function pageHeader(title, { active = false, actions = [] } = {}) {
 /**
  * Eine Zeile in der Buchungsliste – Tippen öffnet die Buchung zum Bearbeiten.
  * Datum kurz mit Wochentag ("Di., 15.12."); withYear hängt das Jahr an (z. B. „Zuletzt erfasst“ mit Vorjahr).
+ * icons: false = nur Text, ohne Kategorie- und ⟲-Symbol (Übersicht: dort steht ein Symbol nur neben der Überschrift).
  */
-export function bookingRow(b, { withYear = false } = {}) {
+export function bookingRow(b, { withYear = false, icons = true } = {}) {
   const category = categoryById(b.categoryId);
   const cat = category?.name || 'Ohne Kategorie';
   const title = b.description || cat;
@@ -38,11 +39,11 @@ export function bookingRow(b, { withYear = false } = {}) {
     'aria-label': `${kind} ${formatMoney(b.amountCents)}, ${title}, ${formatDate(b.date)}. Bearbeiten`,
     onclick: () => openBookingForm(b),
   },
-  catTile(category),
+  icons ? catTile(category) : null,
   h('div', { class: 'row-main' },
     h('div', { class: 'row-title' }, title),
     h('div', { class: 'row-sub' }, h('span', { class: 'ell' }, sub.join(' · ')),
-      b.recurringId ? h('span', { class: 'rec-mark', title: 'Aus Dauerauftrag' }, icon('repeat', 15)) : null)),
+      icons && b.recurringId ? h('span', { class: 'rec-mark', title: 'Aus Dauerauftrag' }, icon('repeat', 15)) : null)),
   h('div', { class: `amt ${b.type}` }, formatSigned(b.amountCents, b.type)));
 }
 
