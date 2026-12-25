@@ -71,7 +71,7 @@ function allTests() {
     ...files.filter((f) => f.endsWith('.mjs')).map((f) => ({ file: f, args: [] })),
     { file: 'check_imports.js', args: [] },
     ...files.filter((f) => /^test_.*\.js$/.test(f)).map((f) => ({ file: f, args: [] })),
-    ...files.filter((f) => /^measure_.*\.js$/.test(f)).map((f) => ({ file: f, args: ['check'] })),
+    ...files.filter((f) => /^measure_.*\.js$/.test(f)).flatMap((f) => ['tief', 'flach'].map((d) => ({ file: f, args: ['check', d] }))),
   ];
 }
 
@@ -88,7 +88,7 @@ function runOne({ file, args }, appUrl) {
     const timer = setTimeout(() => { out += '\n(abgebrochen: Zeitlimit überschritten)'; child.kill('SIGKILL'); }, TIMEOUT_MS);
     child.on('close', (code) => {
       clearTimeout(timer);
-      resolve({ file, ok: code === 0, out, secs: Math.round((Date.now() - started) / 1000) });
+      resolve({ file: [file, ...args.slice(1)].join(' '), ok: code === 0, out, secs: Math.round((Date.now() - started) / 1000) });
     });
   });
 }

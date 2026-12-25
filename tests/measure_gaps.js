@@ -1,7 +1,7 @@
 // Misst die senkrechten Abstände zwischen allen Kästen/Blöcken jeder Seite (Lücke = Oberkante − Unterkante davor).
 const { chromium, devices } = require('playwright');
 
-const { APP, BASE, ROOT, OUT } = require('./lib');
+const { APP, DESIGN, useDesign } = require('./lib');
 const strict = process.argv[2] === 'check';
 
 (async () => {
@@ -10,6 +10,7 @@ const strict = process.argv[2] === 'check';
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e.stack || e)));
   await page.clock.setFixedTime(new Date('2026-12-15T10:00:00+01:00'));
+  await useDesign(page);
   await page.goto(APP);
   await page.waitForSelector('.page-title');
   await page.evaluate(async () => {
@@ -87,10 +88,11 @@ const strict = process.argv[2] === 'check';
   if (errors.length) console.log('Fehler:', errors.join(' | '));
   await browser.close();
   if (strict) {
-    // Zwischen Kästen überall 16 px; Ausnahmen: Seitentitel (eigener Abstand) und Gruß/Text unter dem letzten Kasten
+    const want = DESIGN === 'flach' ? 16 : 18; // --gap in css/tiefe.css
+    // Zwischen Kästen überall gleich viel; Ausnahmen: Seitentitel (eigener Abstand) und Gruß/Text unter dem letzten Kasten
     // Ausnahmen mit Absicht: Seitentitel (20 px), Filter-Schilder gehören eng zur Suche, Gruß unter „App“
     const grouped = (g) => g.to.startsWith('chips.filter-chips') || g.to.startsWith('list-summary') || g.to.startsWith('credit');
-    const bad = all.filter((g) => !g.from.startsWith('page-head') && !grouped(g) && g.gap !== 16);
+    const bad = all.filter((g) => !g.from.startsWith('page-head') && !grouped(g) && g.gap !== want);
     for (const b of bad) console.log('ABWEICHUNG', b.page, b.gap, b.from, '→', b.to);
     console.log(bad.length ? `${bad.length} Abweichungen` : 'alle Prüfungen bestanden');
     process.exit(bad.length ? 1 : 0);

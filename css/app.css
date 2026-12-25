@@ -2,6 +2,8 @@
    Haushaltsbuch – Gestaltung
    Farben stehen als Variablen oben, damit hell/dunkel
    an einer Stelle umgeschaltet wird.
+   Allein ergibt diese Datei das flache Design; das Design
+   „Tief“ legt sich mit css/tiefe.css darüber.
    ========================================================= */
 
 :root {
@@ -60,6 +62,7 @@
   --glass-shadow: 0 8px 28px rgba(0, 0, 0, 0.12), 0 1px 3px rgba(0, 0, 0, 0.06);
 
   --radius: 22px;
+  --gap: 16px;    /* Abstand zwischen allen Kästen */
   --nav-h: 62px;  /* Höhe der schwebenden Menüleiste */
   --dock-bottom: max(10px, calc(env(safe-area-inset-bottom) - 6px));
   --shadow-fab: 0 6px 20px color-mix(in srgb, var(--accent) 40%, transparent), 0 2px 6px rgba(0, 0, 0, 0.12);
@@ -352,7 +355,7 @@ a { color: var(--accent-ink); }
   border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: 18px 18px;
-  margin-bottom: 16px;
+  margin-bottom: var(--gap);
 }
 
 .card-title { font-size: 20px; font-weight: 700; margin: 0; }
@@ -446,7 +449,7 @@ a { color: var(--accent-ink); }
   border: 1px solid var(--warn-line);
   border-radius: var(--radius);
   padding: 16px 18px;
-  margin-bottom: 16px;
+  margin-bottom: var(--gap);
   font-size: 16px;
 }
 
@@ -734,7 +737,7 @@ select.field {
   align-items: center;
   gap: 10px;
   width: 100%;
-  margin: -4px 0 16px;
+  margin: -4px 0 var(--gap);
   padding: 10px 14px;
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -851,8 +854,7 @@ select.field {
 
 /* ---------- Buchungsliste ---------- */
 
-/* Abstand zwischen allen Kästen: 16 px (wie .card) */
-.filters { display: grid; gap: 10px; margin-bottom: 16px; }
+.filters { display: grid; gap: 10px; margin-bottom: var(--gap); }
 
 /* Suche und Filter-Knopf in einer Zeile */
 .search-row { display: flex; gap: 8px; }
@@ -901,6 +903,7 @@ select.field {
   color: var(--accent-ink);
   border-color: color-mix(in srgb, var(--accent) 45%, transparent);
 }
+.segmented-2 button[aria-pressed="true"],
 .segmented-3 button[aria-pressed="true"] {
   background: var(--surface);
   color: var(--text);
@@ -993,7 +996,7 @@ select.field {
   grid-template-columns: repeat(3, 1fr);
   gap: 4px;
   padding: 4px;
-  margin-bottom: 16px;
+  margin-bottom: var(--gap);
   background: var(--surface-2);
   border-radius: 999px;
 }
@@ -1246,7 +1249,7 @@ select.field {
 .list-card > .setting-text { padding: 0 18px; margin-bottom: 2px; }
 
 .setting-text { margin: 4px 0 14px; color: var(--muted); font-size: 15.5px; }
-.card .segmented-3 button { font-size: 16px; white-space: nowrap; } /* „Wie Handy“ in einer Zeile */
+.card :is(.segmented-2, .segmented-3) button { font-size: 16px; white-space: nowrap; } /* „Wie Handy“ in einer Zeile */
 
 .kv { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; }
 .kv span:first-child { color: var(--muted); } /* darf umbrechen (schmale Handys); ein einzelnes Wort wie „Seitdem“ bleibt ganz */
@@ -1376,7 +1379,7 @@ dialog.dlg::backdrop { background: rgba(0, 0, 0, 0.45); }
 
 .hours-row .row-main { min-width: 0; }
 .hours-row .row-sub { white-space: normal; display: block; }
-#hours-add + .card { margin-top: 16px; }
+#hours-add + .card { margin-top: var(--gap); }
 .hours-amts { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; }
 .hours-amts .amt { font-size: 17px; }
 .hours-balance { font-size: 13.5px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }

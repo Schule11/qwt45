@@ -12,4 +12,8 @@ const ROOT = path.resolve(__dirname, '..');
 const OUT = path.join(__dirname, 'out');
 fs.mkdirSync(OUT, { recursive: true });
 
-module.exports = { APP, BASE, ROOT, OUT };
+/** Messungen der Gestaltung laufen je Design einmal: „… check flach“ stellt vor dem Laden das flache ein (Standard: tief) */
+const DESIGN = process.argv[3] === 'flach' ? 'flach' : 'tief';
+const useDesign = (page) => page.addInitScript((d) => { if (d === 'flach') localStorage.setItem('haushaltsbuch.design', d); }, DESIGN);
+
+module.exports = { APP, BASE, ROOT, OUT, DESIGN, useDesign };

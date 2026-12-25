@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="de">
+<html lang="de" data-tief>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Haushaltsbuch</title>
   <meta name="description" content="Tägliche Einnahmen und Ausgaben erfassen, Monat und Jahr im Blick – und die Überstunden dazu.">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#f6f5f2" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f8f6f1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#27272c" media="(prefers-color-scheme: dark)">
   <!-- iPhone: als App vom Home-Bildschirm starten -->
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -17,12 +17,14 @@
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/tiefe.css" media="screen">
   <script>
-    // Gewählte Darstellung (hell/dunkel) und Akzentfarbe sofort anwenden, ohne Aufflackern.
+    // Gewählte Darstellung (hell/dunkel, tief/flach) und Akzentfarbe sofort anwenden, ohne Aufflackern.
     // Schlüssel mit App-Kennung (siehe js/config.js), weil sich alle Apps unter
     // schule11.github.io denselben localStorage teilen.
     try {
       var t = localStorage.getItem('haushaltsbuch.theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+      if (localStorage.getItem('haushaltsbuch.design') === 'flach') document.documentElement.removeAttribute('data-tief');
       var a = localStorage.getItem('haushaltsbuch.accent'); if (a && /^[a-z]+$/.test(a)) document.documentElement.dataset.accent = a;
     } catch (e) {}
   </script>
@@ -53,6 +55,16 @@
       <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
     </button>
   </div>
+
+  <!-- Verläufe der Säulen im Design „Tief“ (css/tiefe.css) -->
+  <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="z-income" style="--z: var(--chart-income)"><stop class="z-light" offset="0"/><stop class="z-shine" offset=".3"/><stop class="z-base" offset=".62"/><stop class="z-shade" offset="1"/></linearGradient>
+      <linearGradient id="z-expense" style="--z: var(--chart-expense)"><stop class="z-light" offset="0"/><stop class="z-shine" offset=".3"/><stop class="z-base" offset=".62"/><stop class="z-shade" offset="1"/></linearGradient>
+      <linearGradient id="z-plus" style="--z: var(--chart-plus)"><stop class="z-light" offset="0"/><stop class="z-shine" offset=".3"/><stop class="z-base" offset=".62"/><stop class="z-shade" offset="1"/></linearGradient>
+      <linearGradient id="z-minus" style="--z: var(--chart-minus)"><stop class="z-light" offset="0"/><stop class="z-shine" offset=".3"/><stop class="z-base" offset=".62"/><stop class="z-shade" offset="1"/></linearGradient>
+    </defs>
+  </svg>
 
   <noscript>
     <p style="padding:24px">Diese App braucht JavaScript. Bitte im Browser aktivieren.</p>

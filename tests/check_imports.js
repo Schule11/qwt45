@@ -60,6 +60,7 @@ for (const file of files) {
 const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 const listed = [...sw.matchAll(/^\s*'([^']+)',$/gm)].map((m) => m[1]);
 for (const f of listed) if (!fs.existsSync(path.join(root, f))) { console.log(`sw.js: Datei fehlt: ${f}`); problems++; }
-for (const f of files.map((f) => path.relative(root, f))) if (!listed.includes(f)) { console.log(`sw.js: nicht in der Liste: ${f}`); problems++; }
+const css = fs.readdirSync(path.join(root, 'css')).map((f) => `css/${f}`);
+for (const f of [...files.map((f) => path.relative(root, f)), ...css]) if (!listed.includes(f)) { console.log(`sw.js: nicht in der Liste: ${f}`); problems++; }
 console.log(problems ? `${problems} Problem(e)` : 'Importe und sw.js-Liste OK');
 process.exit(problems ? 1 : 0);

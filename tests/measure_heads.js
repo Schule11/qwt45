@@ -1,7 +1,7 @@
 // Misst je Kasten: Strich unter dem Kopf? Abstand Kopf (Symbol-Unterkante) → erste sichtbare Schrift darunter.
 const { chromium, devices } = require('playwright');
 
-const { APP, BASE, ROOT, OUT } = require('./lib');
+const { APP, useDesign } = require('./lib');
 const strict = process.argv[2] === 'check';
 
 (async () => {
@@ -10,6 +10,7 @@ const strict = process.argv[2] === 'check';
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e.stack || e)));
   await page.clock.setFixedTime(new Date('2026-12-15T10:00:00+01:00'));
+  await useDesign(page);
   await page.goto(APP);
   await page.waitForSelector('.page-title');
   await page.evaluate(async () => {
