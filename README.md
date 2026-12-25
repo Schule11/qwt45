@@ -45,8 +45,11 @@ Eine kleine App für den eigenen Haushalt mit zwei Aufgaben:
 - **Mehr oder weniger?** Nach dem Eintragen, Ändern oder Löschen einer Buchung rollen auf der Übersicht (Monat und Jahr)
   die Ziffern des **Saldos** zum neuen Wert: nach oben bei mehr Geld, nach unten bei weniger; die linken kommen zuerst zur
   Ruhe. Je größer die Änderung, desto länger: bis 1 € eine Sekunde, 10 € zwei, 100 € drei, ab 1.000 € vier Sekunden.
-  Buchungen, die du unter Finanzen einträgst, rollen beim nächsten Wechsel auf die Übersicht zusammen. Beim Öffnen der App, beim Wechseln der Reiter und bei von selbst gebuchten Daueraufträgen bewegt
-  sich nichts, ebenso wenn am iPhone „Bewegung reduzieren“ eingeschaltet ist.
+  Buchungen, die du unter Finanzen einträgst, rollen beim nächsten Wechsel auf die Übersicht zusammen. Beim Öffnen der App, beim Wechseln der Reiter und bei von selbst gebuchten Daueraufträgen rollt
+  nichts, ebenso wenn am iPhone „Bewegung reduzieren“ eingeschaltet ist.
+- **Bewegung:** Seiten gleiten kurz in die Richtung, in die man geht – Reiter, Buchungen/Monat/Jahr und ‹ › seitlich, die
+  Einstellungen von rechts, Formulare von unten. Listen klappen weich auf und zu, Ring und Säulen zeichnen sich auf. Man kann sofort
+  weitertippen. Am iPhone abschalten: Einstellungen → Bedienungshilfen → Bewegung → „Bewegung reduzieren“.
 - Neue Buchungen starten als **Ausgabe** (das Häufigste im Alltag); die zuletzt gewählte Art merkt sich die App.
 - **Kategorien** sind vorbelegt (z. B. Gehalt, Lebensmittel, Miete & Wohnen) und unter *Einstellungen → Kategorien*
   frei änderbar: umbenennen, Symbol wählen, neue anlegen, löschen (die Buchungen wandern dann in eine
@@ -204,6 +207,7 @@ Reines HTML, CSS und JavaScript, ohne Build-Werkzeuge und ohne fremde Bibliothek
 | `js/yearReport.js`, `js/exports.js`, `js/pdf.js` | Auswertung je Monat/Jahr, CSV, PDF (auch für Überstunden) |
 | `js/backup.js` | Backup erstellen, prüfen, zusammenführen |
 | `js/notices.js` | Backup-Erinnerung und „seit dem Backup geändert“ (neu, geändert, gelöscht) |
+| `js/motion.js`, `css/bewegung.css` | Bewegung: Seitenwechsel (`swap`), Fenster (`showSheet`, `hideSheet`), Listen (`resize`), Diagramme. Die alte Seite gleitet als Bild hinaus (`.ghost`), die neue ist sofort bedienbar; ändern sich nur Daten, bewegt sich nichts. Der Schieber der Umschalter steht in `css/app.css` |
 | `js/views/*.js` | Die Bildschirme (`finances.js`: Reiter „Finanzen“ mit Buchungsliste `bookings.js` und Auswertung `report.js`; `recurringList.js`: Daueraufträge; `hours.js`: Überstunden und Formular „Monat erfassen“; `form.js`: Buchung und Dauerauftrag) |
 | `js/views/saldoMotion.js` | Übersicht: Ziffern des Saldos rollen nach einer Buchung zum neuen Stand, Dauer je nach Betrag |
 | `js/views/charts.js` | Diagramme (SVG, ohne Bibliothek; Farben in `css/app.css` als `--chart-…`) |

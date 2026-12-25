@@ -5,7 +5,7 @@ const { chromium, devices } = require('playwright');
 const path = require('path');
 const fs = require('fs');
 
-const { APP, BASE, ROOT, OUT } = require('./lib');
+const { APP, BASE, ROOT, OUT, CALM } = require('./lib');
 const SHOTS = OUT;
 fs.mkdirSync(SHOTS, { recursive: true });
 const results = [];
@@ -14,7 +14,7 @@ const nb = (s) => (s || '').replace(/[  ]/g, ' ').trim();
 
 (async () => {
   const browser = await chromium.launch();
-  const ctx = await browser.newContext({ ...devices['iPhone 13'], locale: 'de-DE', timezoneId: 'Europe/Berlin', colorScheme: 'dark' });
+  const ctx = await browser.newContext({ ...devices['iPhone 13'], ...CALM, locale: 'de-DE', timezoneId: 'Europe/Berlin', colorScheme: 'dark' });
   const page = await ctx.newPage();
   const errors = [];
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });

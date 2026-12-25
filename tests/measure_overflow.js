@@ -1,10 +1,10 @@
 // Ragt bei 320 px Breite (kleinstes iPhone) irgendwo etwas über den Rand? (Seiten und Fenster)
 const { chromium, devices } = require('playwright');
 const { SEED } = require('./seed.js');
-const { APP, useDesign } = require('./lib');
+const { APP, useDesign, CALM } = require('./lib');
 (async () => {
   const browser = await chromium.launch();
-  const ctx = await browser.newContext({ ...devices['iPhone 13'], viewport: { width: 320, height: 568 }, deviceScaleFactor: 1, locale: 'de-DE', timezoneId: 'Europe/Berlin' });
+  const ctx = await browser.newContext({ ...devices['iPhone 13'], ...CALM, viewport: { width: 320, height: 568 }, deviceScaleFactor: 1, locale: 'de-DE', timezoneId: 'Europe/Berlin' });
   const page = await ctx.newPage();
   await page.clock.setFixedTime(new Date('2026-12-15T10:00:00+01:00'));
   await useDesign(page);

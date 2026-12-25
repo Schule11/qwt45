@@ -13,6 +13,7 @@ import { saveFile, prefersShare } from '../files.js';
 import { pageHeader, periodNav, cardHead, tapCard } from './components.js';
 import { hoursChart } from './charts.js';
 import { registerForm } from './formState.js';
+import { swap, resize, showSheet, hideSheet } from '../motion.js';
 
 const MAX_SEC = 744 * 3600; // mehr als 31 × 24 Stunden hat kein Monat
 
@@ -72,7 +73,15 @@ export function render(root) {
   for (let yy = years[years.length - 1]; yy <= years[0]; yy += 1) yearOptions.push([yy, String(yy)]);
   if (pickedYear != null && !yearOptions.some(([yy]) => yy === pickedYear)) pickedYear = null;
   const selectedYear = pickedYear ?? defaultYear();
-  const rerender = () => { root.replaceChildren(); render(root); };
+  // dir: beim Blättern -1 (‹) oder 1 (›) – die Werte gleiten dann in diese Richtung
+  const rerender = (dir = 0) => {
+    const y = window.scrollY;
+    swap(root, dir ? { kind: 'page', dir } : null, () => {
+      root.replaceChildren();
+      render(root);
+      window.scrollTo(0, y);
+    });
+  };
   const y = hoursYear(selectedYear);
   const fmt = (m, signed = false) => formatHours(m, { signed });
 
@@ -97,7 +106,7 @@ export function render(root) {
 
   // Jahr: Summen und Monate – blättern mit ‹ › wie unter Finanzen → Jahr
   const head = h('section', { class: 'card', id: 'hours-year-card' },
-    periodNav({ options: yearOptions, value: selectedYear, label: 'Jahr', onChange: (v) => { pickedYear = Number(v); rerender(); } }),
+    periodNav({ options: yearOptions, value: selectedYear, label: 'Jahr', onChange: (v) => { pickedYear = Number(v); rerender(Math.sign(pickedYear - selectedYear)); } }),
     statRow('Gearbeitet', fmt(y.worked)),
     statRow('Ausbezahlt', fmt(y.paid)),
     statRow('Überstunden im Jahr', fmt(y.diff, true), y.diff < 0 ? 'neg' : ''),
@@ -131,8 +140,10 @@ function explainCard() {
     'aria-expanded': String(explainOpen),
     'aria-controls': 'hours-explain',
     onclick: () => {
+      const was = body.hidden ? 0 : body.offsetHeight;
       explainOpen = !explainOpen;
-      body.hidden = !explainOpen;
+      body.hidden = false;
+      resize(body, was, { close: !explainOpen, then: () => { body.hidden = !explainOpen; } });
       toggle.setAttribute('aria-expanded', String(explainOpen));
     },
   }, h('span', { class: 'ov-title' }, 'So rechnet die App'), h('span', { class: 'explain-chev', 'aria-hidden': 'true' }, icon('chevronDown', 22)));
@@ -489,7 +500,7 @@ export function openHoursForm({ month = null } = {}) {
 
   function close() {
     document.removeEventListener('keydown', onKey);
-    sheet.remove();
+    hideSheet(sheet);
     document.body.classList.remove('sheet-open');
     done();
   }
@@ -502,7 +513,7 @@ export function openHoursForm({ month = null } = {}) {
   // ---------- Start ----------
 
   loadMonth();
-  document.body.append(sheet);
+  showSheet(sheet, 'below');
   document.body.classList.add('sheet-open');
   document.addEventListener('keydown', onKey);
   // Neuer Monat: gleich die gearbeiteten Stunden eintippen

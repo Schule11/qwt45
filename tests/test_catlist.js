@@ -1,11 +1,11 @@
 // Kategorie-Liste im Formular: eine Liste, zuletzt benutzte oben; nach Auswahl kein Sprung zur Beschreibung.
 const { chromium, devices } = require('playwright');
-const { APP, BASE, ROOT, OUT } = require('./lib');
+const { APP, BASE, ROOT, OUT, CALM } = require('./lib');
 const results = [];
 const check = (n, ok, info = '') => { results.push(ok); console.log(`${ok ? 'OK  ' : 'FAIL'} ${n}${info ? ' – ' + info : ''}`); };
 (async () => {
   const browser = await chromium.launch();
-  const page = await (await browser.newContext({ ...devices['iPhone 13'], locale: 'de-DE' })).newPage();
+  const page = await (await browser.newContext({ ...devices['iPhone 13'], ...CALM, locale: 'de-DE' })).newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   await page.goto(APP);

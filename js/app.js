@@ -11,6 +11,7 @@ import * as settings from './views/settings.js';
 import * as hours from './views/hours.js';
 import { runRecurring } from './recurring.js';
 import { formatSigned } from './format.js';
+import { swap, between, placeTab } from './motion.js';
 
 const routes = {
   uebersicht: overview,
@@ -31,18 +32,28 @@ function currentRoute() {
   return routes[name] ? { name, sub } : { name: 'uebersicht', sub: null };
 }
 
+let shown = null;     // zuletzt gezeigte Seite – für die Richtung der Bewegung
+let swiped = false;   // Zurück-Wischen am iPhone: Safari bewegt die Seite selbst
+
 function render({ keepScroll = false } = {}) {
   const { name, sub } = currentRoute();
   const y = window.scrollY;
-  view.replaceChildren();
-  routes[name].render(view, sub);
+  const page = { name, mode: name === 'finanzen' ? finances.modeFor(sub) : null };
+  const how = keepScroll || swiped ? null : between(shown, page);
+  shown = page;
+  swiped = false;
+  swap(view, how, () => {
+    view.replaceChildren();
+    routes[name].render(view, sub);
+    window.scrollTo(0, keepScroll ? y : 0);
+  });
   for (const a of document.querySelectorAll('#tabs a')) {
     if (a.dataset.route === name) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   }
+  placeTab(name);
   // Der +-Knopf erfasst auf "Stunden" einen Monat, sonst eine Buchung
   document.getElementById('fab').setAttribute('aria-label', name === 'stunden' ? 'Monat erfassen' : 'Neue Buchung');
-  window.scrollTo(0, keepScroll ? y : 0);
 }
 
 async function boot() {
@@ -61,6 +72,7 @@ async function boot() {
   }
 
   render();
+  window.addEventListener('popstate', (e) => { swiped = !!e.hasUAVisualTransition; }); // kommt vor hashchange
   window.addEventListener('hashchange', () => render());
   onChange(() => render({ keepScroll: true }));
 

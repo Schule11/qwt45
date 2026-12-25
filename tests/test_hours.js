@@ -3,7 +3,7 @@ const { chromium, devices } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 
-const { APP, BASE, ROOT, OUT } = require('./lib');
+const { APP, BASE, ROOT, OUT, CALM } = require('./lib');
 const SHOTS = OUT;
 fs.mkdirSync(SHOTS, { recursive: true });
 const results = [];
@@ -12,7 +12,7 @@ const clean = (s) => (s || '').replace(/ /g, ' ').trim();
 
 (async () => {
   const browser = await chromium.launch();
-  const ctx = await browser.newContext({ ...devices['iPhone 13'], acceptDownloads: true, locale: 'de-DE', timezoneId: 'Europe/Berlin' });
+  const ctx = await browser.newContext({ ...devices['iPhone 13'], ...CALM, acceptDownloads: true, locale: 'de-DE', timezoneId: 'Europe/Berlin' });
   const page = await ctx.newPage();
   const errors = [];
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
@@ -184,7 +184,7 @@ const clean = (s) => (s || '').replace(/ /g, ' ').trim();
   check('Backup enthält Monate und Übertrag (Sekunden)', backup.hours.length === 4 && backup.settings.hoursStartSec === -9000 && !('hoursFormat' in backup.settings)
     && backup.hours.every((x) => Number.isInteger(x.workedSec) && !('workedMinutes' in x)));
 
-  const ctx2 = await browser.newContext({ ...devices['iPhone 13'], acceptDownloads: true, locale: 'de-DE' });
+  const ctx2 = await browser.newContext({ ...devices['iPhone 13'], ...CALM, acceptDownloads: true, locale: 'de-DE' });
   const page2 = await ctx2.newPage();
   page2.on('pageerror', (e) => errors.push(String(e)));
   await page2.goto(APP + '#/einstellungen');

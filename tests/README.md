@@ -1,7 +1,7 @@
 # Tests
 
 Automatische Prüfungen der App: Rechnen, alle Abläufe im Browser (Playwright mit Chromium,
-iPhone-Größe) und Messungen der Gestaltung. Zuletzt alle bestanden mit Version 1.20.0.
+iPhone-Größe) und Messungen der Gestaltung. Zuletzt alle bestanden mit Version 1.21.0.
 
 ## Ausführen
 
@@ -34,7 +34,8 @@ npx playwright install chromium
 
 Ein Test endet mit Fehlercode, sobald eine Prüfung fehlschlägt; `run.js` zeigt dann die betroffenen Zeilen
 (`FAIL …`). Die Zeit ist in den meisten Tests fest eingestellt (meist 15.12.2026), damit die Ergebnisse jeden
-Tag gleich sind.
+Tag gleich sind. Tests für Inhalte und Abläufe laufen mit „Bewegung reduzieren“ (`CALM`), damit sie nie die alte Seite lesen, die
+gerade hinausgleitet; die Bewegung selbst prüfen `test_motion.js` und `test_saldo_animation.js`.
 
 ## Was geprüft wird
 
@@ -73,6 +74,7 @@ Tag gleich sind.
 | `test_durchsicht_1.js` | Verbesserungen 1.16 (Stunden im Januar, Änderungen seit dem Backup, Saldo-Farben, Suche in einem Kasten …) |
 | `test_durchsicht_2.js` | Verbesserungen 1.17 (Export Stunden, zwei Nachkommastellen, Sortieren, Kategorie-Auswahl, Ringfarbe …) |
 | `test_saldo_animation.js` | Übersicht nach einer Buchung: nur die Ziffern des Saldos rollen, Dauer je nach Betrag – und wann sich nichts bewegen darf |
+| `test_motion.js` | Bewegung: Richtung beim Seitenwechsel und Blättern, Fenster, Listen, Diagramme, schnelles Weitertippen, Schieber genau hinter dem Knopf – und dass sich beim Start, beim Speichern und mit „Bewegung reduzieren“ nichts bewegt |
 | `test_ring.js` | Ring in der Reihenfolge der Liste; Summe in der Mitte in ganzen Euro, rot/grün |
 
 **Gestaltung messen** (jeweils in beiden Designs: `… check tief` und `… check flach`)
@@ -84,7 +86,7 @@ Tag gleich sind.
 | `measure_lines.js` | Trennlinien eingerückt (nicht bis zum Rand des Kastens) |
 | `measure_overflow.js` | Auf dem kleinsten iPhone (320 px) ragt nichts über den Rand |
 
-**Hilfsdateien:** `run.js` (Startskript mit Testserver), `lib.js` (Adresse der App, Ordner für Bilder),
+**Hilfsdateien:** `run.js` (Startskript mit Testserver), `lib.js` (Adresse der App, Ordner für Bilder, `CALM`: ohne Bewegung),
 `seed.js` (realistische Beispieldaten über knapp zwei Jahre).
 
 ## Neue Version

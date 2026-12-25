@@ -1,0 +1,44 @@
+/* =========================================================
+   Bewegung – gehört zu js/motion.js (gilt nicht beim Drucken).
+   Die Schieber der Umschalter und der Menüleiste stehen bei
+   ihrer Gestaltung in app.css und tiefe.css.
+   ========================================================= */
+
+/* Während eines Seitenwechsels: Was zur Seite hinausragt, macht den Bildschirm nicht breiter.
+   Beide Elemente, weil sich der Browser sonst nur das äußere holt; position hält auch die
+   unsichtbaren Zeilen für VoiceOver im Rahmen. */
+.moving, .moving body { overflow-x: clip; }
+.moving #view { position: relative; }
+
+/* Die alte Seite, solange sie hinausgleitet */
+.ghost { position: fixed; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.ghost-page { position: absolute; }
+/* Beim Blättern gleiten nur die Werte – Kasten und Beschriftungen stehen in der neuen Seite */
+.values-only, .values-only .stat.total { background: none !important; box-shadow: none !important; border-color: transparent !important; }
+.values-only .stat { border-color: transparent !important; }
+.values-only :is(.stat-label, .nav-arrow, .card-foot, .hint) { visibility: hidden; }
+
+.sheet.gone { pointer-events: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.dlg[open] { animation: dlg-in 0.26s cubic-bezier(.2, .7, .2, 1); }
+  dialog.dlg[open]::backdrop { animation: dim-in 0.24s ease-out; }
+
+  /* Diagramme: wait = noch nicht im Bild, grow = zeichnet sich auf */
+  .ring-wrap:is(.wait, .grow) .ring-svg, .ring-wrap:is(.wait, .grow)::after {
+    -webkit-mask: conic-gradient(#000 var(--drawn), transparent calc(var(--drawn) + 0.3%));
+    mask: conic-gradient(#000 var(--drawn), transparent calc(var(--drawn) + 0.3%));
+  }
+  .ring-wrap.wait { --drawn: 0%; }
+  .ring-wrap.grow { animation: ring-draw 0.7s cubic-bezier(.3, .6, .2, 1) backwards; }
+  .chart-box :is(.bar-income, .bar-expense, .bar-plus, .bar-minus) { transform-box: fill-box; transform-origin: 50% 100%; }
+  .chart-box .bar-minus { transform-origin: 50% 0; } /* wächst von der Nulllinie nach unten */
+  .chart-box.wait :is(.bar-income, .bar-expense, .bar-plus, .bar-minus) { transform: scaleY(0); }
+  .chart-box.grow :is(.bar-income, .bar-expense, .bar-plus, .bar-minus) { animation: bar-rise 0.5s cubic-bezier(.2, .7, .2, 1) calc(var(--m) * 22ms) backwards; } /* --m: Monat 0–11 */
+}
+
+@property --drawn { syntax: '<percentage>'; inherits: true; initial-value: 100%; }
+@keyframes ring-draw { from { --drawn: 0%; } to { --drawn: 100%; } }
+@keyframes bar-rise { from { transform: scaleY(0); } }
+@keyframes dlg-in { from { transform: scale(0.92); opacity: 0; } 45% { opacity: 1; } to { transform: none; } }
+@keyframes dim-in { from { opacity: 0; } }

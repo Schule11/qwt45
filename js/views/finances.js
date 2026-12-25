@@ -9,6 +9,7 @@ import { pageHeader } from './components.js';
 import { renderList } from './bookings.js';
 import { renderMonth, renderYear } from './report.js';
 import { openRecurringList } from './recurringList.js';
+import { swap } from '../motion.js';
 
 const MODES = [
   ['buchungen', 'Buchungen'],
@@ -19,10 +20,21 @@ const MODES = [
 // Zuletzt gewählte Ansicht (gilt, wenn nur "#/finanzen" aufgerufen wird, z. B. über den Reiter)
 let last = 'buchungen';
 
+/** Ansicht zu einer Adresse („monat“ …); ohne Angabe die zuletzt gewählte */
+export const modeFor = (sub) => (MODES.some(([key]) => key === sub) ? sub : last);
+
 export function render(root, sub = null) {
-  const mode = MODES.some(([key]) => key === sub) ? sub : last;
+  const mode = modeFor(sub);
   last = mode;
-  const rerender = () => { root.replaceChildren(); render(root, mode); };
+  // dir: beim Blättern -1 (‹) oder 1 (›) – die Werte gleiten dann in diese Richtung
+  const rerender = (dir = 0) => {
+    const y = window.scrollY;
+    swap(root, dir ? { kind: 'page', dir } : null, () => {
+      root.replaceChildren();
+      render(root, mode);
+      window.scrollTo(0, y);
+    });
+  };
 
   const switcher = h('div', { class: 'view-switch period-switch', role: 'group', 'aria-label': 'Ansicht' },
     MODES.map(([key, label]) => h('button', {
