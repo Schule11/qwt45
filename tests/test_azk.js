@@ -3,7 +3,7 @@ const { chromium, devices } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 
-const { APP, BASE, ROOT, OUT } = require('./lib');
+const { APP, BASE, ROOT, OUT, CALM } = require('./lib');
 const SHOTS = OUT;
 fs.mkdirSync(SHOTS, { recursive: true });
 const results = [];
@@ -13,7 +13,7 @@ const flat = (s) => clean(s).replace(/ /g, ''); // Texte ohne Leerzeichen vergle
 
 (async () => {
   const browser = await chromium.launch();
-  const ctx = await browser.newContext({ ...devices['iPhone 13'], acceptDownloads: true, locale: 'de-DE', timezoneId: 'Europe/Berlin' });
+  const ctx = await browser.newContext({ ...devices['iPhone 13'], ...CALM, acceptDownloads: true, locale: 'de-DE', timezoneId: 'Europe/Berlin' });
   const page = await ctx.newPage();
   const errors = [];
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
@@ -140,7 +140,7 @@ const flat = (s) => clean(s).replace(/ /g, ''); // Texte ohne Leerzeichen vergle
   fs.writeFileSync(oldPath, JSON.stringify(oldBackup));
 
   for (const [file, expect, label] of [[bPath, '+13,00 Std.', 'neues Backup'], [oldPath, '+25,50 Std.', 'altes Backup ohne AZK']]) {
-    const c = await browser.newContext({ ...devices['iPhone 13'], locale: 'de-DE' });
+    const c = await browser.newContext({ ...devices['iPhone 13'], ...CALM, locale: 'de-DE' });
     const p = await c.newPage();
     p.on('pageerror', (e) => errors.push(String(e)));
     await p.goto(APP + '#/einstellungen');

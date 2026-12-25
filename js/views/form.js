@@ -13,6 +13,7 @@ import { parseAmount, centsToInput, todayISO, formatMoney, formatDate } from '..
 import { storageKey } from '../config.js';
 import { registerForm } from './formState.js';
 import { rememberSaldo } from './saldoMotion.js';
+import { showSheet, hideSheet } from '../motion.js';
 import {
   INTERVALS, dueDate, dueCount, nextDate, remaining, describeRhythm, saveRecurring, endRecurring, deleteRecurring,
   recurringById, shiftDay,
@@ -481,7 +482,7 @@ export function openBookingForm(existing = null, { recurring = null, repeat = fa
   function close() {
     catPicker.close();
     document.removeEventListener('keydown', onKey);
-    sheet.remove();
+    hideSheet(sheet);
     document.body.classList.remove('sheet-open');
     done();
   }
@@ -491,7 +492,7 @@ export function openBookingForm(existing = null, { recurring = null, repeat = fa
   updateRepeat();
   renderCategories();
 
-  document.body.append(sheet);
+  showSheet(sheet, 'below');
   document.body.classList.add('sheet-open');
   document.addEventListener('keydown', onKey);
 

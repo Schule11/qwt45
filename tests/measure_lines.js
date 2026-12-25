@@ -1,12 +1,12 @@
 // Trennlinien zwischen Einträgen: Abstand der Linie zum linken/rechten Rand des Kastens auf allen Seiten.
 const { chromium, devices } = require('playwright');
 
-const { APP, useDesign } = require('./lib');
+const { APP, useDesign, CALM } = require('./lib');
 const strict = process.argv[2] === 'check';
 
 (async () => {
   const browser = await chromium.launch();
-  const page = await (await browser.newContext({ ...devices['iPhone 13'], locale: 'de-DE', timezoneId: 'Europe/Berlin' })).newPage();
+  const page = await (await browser.newContext({ ...devices['iPhone 13'], ...CALM, locale: 'de-DE', timezoneId: 'Europe/Berlin' })).newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e.stack || e)));
   await page.clock.setFixedTime(new Date('2026-12-15T10:00:00+01:00'));

@@ -106,8 +106,8 @@ export function monthlyChart(months, { year, onOpen = null }) {
       const hi = (m.income / 100 / top) * ih;
       const he = (m.expense / 100 / top) * ih;
       // 2px Lücke zwischen den beiden Säulen
-      svg.append(svgEl('path', { d: barPath(cx - bw - 1, pad.t + ih - hi, bw, hi), class: 'bar-income' }));
-      svg.append(svgEl('path', { d: barPath(cx + 1, pad.t + ih - he, bw, he), class: 'bar-expense' }));
+      svg.append(svgEl('path', { d: barPath(cx - bw - 1, pad.t + ih - hi, bw, hi), class: 'bar-income', style: `--m: ${i}` }));
+      svg.append(svgEl('path', { d: barPath(cx + 1, pad.t + ih - he, bw, he), class: 'bar-expense', style: `--m: ${i}` }));
       const lbl = svgEl('text', { x: cx, y: H - 7, 'text-anchor': 'middle', class: 'chart-tick' });
       lbl.textContent = short ? MONTHS[i][0] : MONTHS[i].slice(0, 3);
       svg.append(lbl);
@@ -202,7 +202,7 @@ export function hoursChart(rows, { year, fmt }) {
         const top = y(Math.max(0, v));
         const hgt = Math.abs(y(v) - y(0));
         const d = v > 0 ? barPath(cx - bw / 2, top, bw, hgt) : `M${cx - bw / 2},${y(0)} H${cx + bw / 2} V${y(0) + hgt} H${cx - bw / 2} Z`;
-        svg.append(svgEl('path', { d, class: v > 0 ? 'bar-plus' : 'bar-minus' }));
+        svg.append(svgEl('path', { d, class: v > 0 ? 'bar-plus' : 'bar-minus', style: `--m: ${i}` }));
       }
       const lbl = svgEl('text', { x: cx, y: H - 7, 'text-anchor': 'middle', class: 'chart-tick' });
       lbl.textContent = W < 460 ? MONTHS[i][0] : MONTHS[i].slice(0, 3);

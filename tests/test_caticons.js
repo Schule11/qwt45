@@ -1,13 +1,13 @@
 // Kategorie-Symbole: Standard je Kategorie, Vorschlag nach Name, eigene Auswahl, Anzeige überall, Backup.
 const { chromium, devices } = require('playwright');
 
-const { APP, BASE, ROOT, OUT } = require('./lib');
+const { APP, BASE, ROOT, OUT, CALM } = require('./lib');
 const results = [];
 const check = (name, ok, info = '') => { results.push(!!ok); console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${info ? ' – ' + info : ''}`); };
 
 (async () => {
   const browser = await chromium.launch();
-  const page = await (await browser.newContext({ ...devices['iPhone 13'], locale: 'de-DE', timezoneId: 'Europe/Berlin' })).newPage();
+  const page = await (await browser.newContext({ ...devices['iPhone 13'], ...CALM, locale: 'de-DE', timezoneId: 'Europe/Berlin' })).newPage();
   const errors = [];
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   page.on('pageerror', (e) => errors.push(String(e)));

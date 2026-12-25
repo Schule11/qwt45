@@ -1,13 +1,13 @@
 // Teilen auf dem iPhone: nur die Datei übergeben (kein title/text → keine zusätzliche Textdatei in „Dateien“).
 const { chromium, devices } = require('playwright');
 
-const { APP, BASE, ROOT, OUT } = require('./lib');
+const { APP, BASE, ROOT, OUT, CALM } = require('./lib');
 const results = [];
 const check = (name, ok, info = '') => { results.push(!!ok); console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${info ? ' – ' + info : ''}`); };
 
 (async () => {
   const browser = await chromium.launch();
-  const ctx = await browser.newContext({ ...devices['iPhone 13'], locale: 'de-DE', timezoneId: 'Europe/Berlin' });
+  const ctx = await browser.newContext({ ...devices['iPhone 13'], ...CALM, locale: 'de-DE', timezoneId: 'Europe/Berlin' });
   // Teilen-Menü des iPhones nachbilden und mitschreiben, was übergeben wird
   await ctx.addInitScript(() => {
     // im sessionStorage, damit es Neuladen übersteht

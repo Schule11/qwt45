@@ -11,6 +11,7 @@ import { h } from '../ui.js';
 import { state, sumBookings } from '../data.js';
 import { todayISO, formatBalance, saldoClass } from '../format.js';
 import { isFormOpen, onFormClosed } from './formState.js';
+import { sheetsGone } from '../motion.js';
 
 /**
  * Wie lange die Ziffern rollen (ms), je nach Änderung in Cent: jede Zehnerstufe eine Sekunde länger –
@@ -65,7 +66,7 @@ function start() {
     const io = new IntersectionObserver((entries) => {
       if (!entries.some((e) => e.isIntersecting)) return;
       io.disconnect();
-      play(c);
+      sheetsGone().then(() => play(c)); // sonst liefe der Anfang noch hinter dem Formular
     }, { threshold: 0.6, rootMargin: '0px 0px -90px 0px' });
     io.observe(c.el);
   }
@@ -73,7 +74,7 @@ function start() {
 }
 
 function play(c) {
-  if (!c.el.isConnected) return; // inzwischen neu aufgebaut – der neue Kasten rollt
+  if (!c.el.closest('#view')) return; // inzwischen neu aufgebaut – der neue Kasten rollt
   waiting[c.key] = null;
   // „Bewegung reduzieren“ am iPhone: gleich den neuen Saldo zeigen
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) show(c.el, c.to);

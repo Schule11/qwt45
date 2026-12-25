@@ -3,7 +3,7 @@ const { chromium, devices } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 
-const { APP, BASE, ROOT, OUT } = require('./lib');
+const { APP, BASE, ROOT, OUT, CALM } = require('./lib');
 const SHOTS = OUT;
 fs.mkdirSync(SHOTS, { recursive: true });
 
@@ -12,7 +12,7 @@ const check = (name, ok, info = '') => { results.push([name, !!ok]); console.log
 
 (async () => {
   const browser = await chromium.launch();
-  const ctx = await browser.newContext({ ...devices['iPhone 13'], acceptDownloads: true, locale: 'de-DE', timezoneId: 'Europe/Berlin' });
+  const ctx = await browser.newContext({ ...devices['iPhone 13'], ...CALM, acceptDownloads: true, locale: 'de-DE', timezoneId: 'Europe/Berlin' });
   const page = await ctx.newPage();
   const errors = [];
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
@@ -203,7 +203,7 @@ const check = (name, ok, info = '') => { results.push([name, !!ok]); console.log
   await page.click('dialog button');
 
   // In neuem, leeren Gerät einspielen (Ersetzen) → gleiche Daten
-  const ctx2 = await browser.newContext({ ...devices['iPhone 13'], locale: 'de-DE' });
+  const ctx2 = await browser.newContext({ ...devices['iPhone 13'], ...CALM, locale: 'de-DE' });
   const page2 = await ctx2.newPage();
   page2.on('pageerror', (e) => errors.push(String(e)));
   await page2.goto(APP + '#/einstellungen');

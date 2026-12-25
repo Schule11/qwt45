@@ -3,7 +3,7 @@ const { chromium, devices } = require('playwright');
 const path = require('path');
 const fs = require('fs');
 
-const { APP, BASE, ROOT, OUT } = require('./lib');
+const { APP, BASE, ROOT, OUT, CALM } = require('./lib');
 const SHOTS = OUT;
 fs.mkdirSync(SHOTS, { recursive: true });
 const results = [];
@@ -11,7 +11,7 @@ const check = (name, ok, info = '') => { results.push([name, !!ok]); console.log
 
 (async () => {
   const browser = await chromium.launch();
-  const ctx = await browser.newContext({ ...devices['iPhone 13'], locale: 'de-DE', timezoneId: 'Europe/Berlin' });
+  const ctx = await browser.newContext({ ...devices['iPhone 13'], ...CALM, locale: 'de-DE', timezoneId: 'Europe/Berlin' });
   const page = await ctx.newPage();
   await page.clock.setFixedTime(new Date('2026-12-15T10:00:00+01:00'));
   const errors = [];

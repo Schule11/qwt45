@@ -16,6 +16,7 @@ import { statBlock, cardHead, periodNav } from './components.js';
 import { showBookings } from './bookings.js';
 import { monthlyChart, ringChart } from './charts.js';
 import { catTile } from './catIcons.js';
+import { resize } from '../motion.js';
 
 // Auswahl bleibt erhalten, solange die App offen ist
 const view = {
@@ -42,7 +43,9 @@ function catList(rows, kind) {
         onclick: () => { view.allCats[kind] = short; render(); },
       }, short ? `Alle ${rows.length} Kategorien anzeigen` : 'Weniger anzeigen')
       : null;
+    const was = box.isConnected ? box.offsetHeight : 0;
     box.replaceChildren(...(short ? rows.slice(0, CAT_SHOW) : rows), ...(more ? [more] : []));
+    if (was) resize(box, was);
   };
   render();
   return box;
@@ -120,12 +123,12 @@ function monthRange() {
   return list;
 }
 
-/** Auswertung eines Monats; rerender baut den ganzen Bildschirm neu auf */
+/** Auswertung eines Monats; rerender(dir) baut den ganzen Bildschirm neu auf (dir: Richtung beim Blättern) */
 export function renderMonth(root, rerender) {
   const months = monthRange();
   if (!months.includes(view.month)) view.month = todayISO().slice(0, 7);
   const r = monthReport(view.month);
-  const go = (ym) => { view.month = ym; rerender(); };
+  const go = (ym) => { const dir = ym > view.month ? 1 : -1; view.month = ym; rerender(dir); };
 
   const head = h('section', { class: 'card' },
     periodNav({ options: months.map((m) => [m, monthLabel(m)]), value: view.month, label: 'Monat', onChange: go }),
@@ -186,7 +189,7 @@ export function renderYear(root, rerender) {
   for (let y = years[years.length - 1]; y <= years[0]; y += 1) allYears.push([y, String(y)]);
 
   const head = h('section', { class: 'card' },
-    periodNav({ options: allYears, value: view.year, label: 'Jahr', onChange: (v) => { view.year = Number(v); rerender(); } }),
+    periodNav({ options: allYears, value: view.year, label: 'Jahr', onChange: (v) => { const dir = Math.sign(v - view.year); view.year = Number(v); rerender(dir); } }),
     statBlock(r.totals, { key: 'report' }),
     // Durchschnitt: Saldo je Monat und über wie viele Monate gemittelt wird
     r.bookings.length

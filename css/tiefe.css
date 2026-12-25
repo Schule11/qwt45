@@ -136,7 +136,7 @@
 :root[data-tief] .field { background-color: var(--well); box-shadow: var(--sink); border-color: transparent; }
 :root[data-tief] .amount-wrap { border: 0; border-radius: 22px; padding: 12px 18px; }
 :root[data-tief] .amount-wrap:focus-within { box-shadow: var(--sink), 0 0 0 2px var(--type); }
-:root[data-tief] :is(.segmented, .view-switch) { padding: 5px; } /* ringsum gleicher Abstand zum Schieber */
+:root[data-tief] :is(.segmented, .view-switch) { --pad: 5px; } /* ringsum gleicher Abstand zum Schieber */
 
 /* Schalter: Der Knopf gleitet in einer Rinne */
 :root[data-tief] :is(.switch-row, .toggle-row) input[type="checkbox"] { background: var(--well); border-color: transparent; box-shadow: var(--sink); }
@@ -159,19 +159,19 @@
 :root[data-tief] .round-btn { -webkit-backdrop-filter: none; backdrop-filter: none; }
 
 /* In einer Akzent- oder Typfarbe: Glanz oben, unten etwas dunkler; Schatten wie alle anderen Knöpfe */
-:root[data-tief] :is(.btn.primary, .round-btn.confirm, .settings-btn[aria-current="page"], .view-switch button[aria-pressed="true"], .icon-choice[aria-pressed="true"], .filter-btn.active),
+:root[data-tief] :is(.btn.primary, .round-btn.confirm, .settings-btn[aria-current="page"], .icon-choice[aria-pressed="true"], .filter-btn.active),
 :root[data-tief] :is(.repeat-wrap .chips, .type-filter) .chip[aria-pressed="true"],
 :root[data-tief] #fab {
   background: var(--gloss) border-box, var(--accent-fill) border-box;
   color: var(--on-accent);
 }
-:root[data-tief] .btn.danger,
-:root[data-tief] .segmented button[aria-pressed="true"].expense { background: var(--gloss), var(--expense-fill); }
-:root[data-tief] .segmented button[aria-pressed="true"].income { background: var(--gloss), var(--income-fill); }
+:root[data-tief] .view-switch::before { background: var(--gloss), var(--accent-fill); }
+:root[data-tief] .segmented::before { background-image: var(--gloss); }
+:root[data-tief] .btn.danger { background: var(--gloss), var(--expense-fill); }
 :root[data-tief] .chip[aria-pressed="true"] { background: var(--gloss) border-box, var(--sel-fill, var(--accent)) border-box; }
 /* Schieber der neutralen Umschalter (z. B. Hell/Dunkel) */
-:root[data-tief] :is(.segmented-2, .segmented-3) button[aria-pressed="true"] { background: var(--plate); }
-:root[data-tief] :is(.segmented, .view-switch) button[aria-pressed="true"],
+:root[data-tief] :is(.segmented-2, .segmented-3)::before { background: var(--plate); }
+:root[data-tief] :is(.segmented, .view-switch)::before,
 :root[data-tief] #fab { box-shadow: var(--key); }
 :root[data-tief] #fab { border-color: transparent; transition: transform 0.1s, box-shadow 0.1s; }
 
@@ -228,6 +228,6 @@
 /* ---------- Schwebend: Menüleiste, Dialoge, Meldungen ---------- */
 
 :root[data-tief] #tabs { border-color: transparent; background: color-mix(in srgb, var(--hi) 82%, transparent); box-shadow: var(--float); }
-:root[data-tief] #tabs a[aria-current="page"] { background: var(--well); box-shadow: var(--sink); }
+:root[data-tief] #tabs::before { background: var(--well); box-shadow: var(--sink); }
 :root[data-tief] dialog.dlg { background: var(--plate); box-shadow: var(--float), 0 40px 80px rgba(0, 0, 0, 0.4); }
 :root[data-tief] .toast { box-shadow: var(--float); }

@@ -16,4 +16,11 @@ fs.mkdirSync(OUT, { recursive: true });
 const DESIGN = process.argv[3] === 'flach' ? 'flach' : 'tief';
 const useDesign = (page) => page.addInitScript((d) => { if (d === 'flach') localStorage.setItem('haushaltsbuch.design', d); }, DESIGN);
 
-module.exports = { APP, BASE, ROOT, OUT, DESIGN, useDesign };
+/**
+ * Für newContext: „Bewegung reduzieren“ einschalten. Damit laufen alle Tests, die Inhalte und Abläufe prüfen – sonst
+ * lesen sie womöglich noch die alte Seite, die gerade hinausgleitet. Die Bewegung prüfen test_motion.js und
+ * test_saldo_animation.js.
+ */
+const CALM = { reducedMotion: 'reduce' };
+
+module.exports = { APP, BASE, ROOT, OUT, DESIGN, useDesign, CALM };

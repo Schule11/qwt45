@@ -1,6 +1,7 @@
 // Bausteine für die Oberfläche: Elemente erzeugen, Symbole, Meldungen, Dialoge.
 
 import { storageKey } from './config.js';
+import { showSheet, hideSheet } from './motion.js';
 
 const PROPS = new Set(['value', 'checked', 'disabled', 'hidden', 'multiple', 'selected']);
 
@@ -269,22 +270,22 @@ export function applyAccent() {
 
 /**
  * Öffnet eine Vollbild-Ebene mit Titelleiste (runde Knöpfe wie in iOS).
- * cancel: links ✕ statt ‹ ; onConfirm: rechts ein ✓-Knopf zum Speichern.
+ * cancel: links ✕ statt ‹ (kommt von unten statt von rechts); onConfirm: rechts ein ✓-Knopf zum Speichern.
  * Gibt { sheet, body, close } zurück.
  */
 export function openSheet({ title, cancel = false, onConfirm = null, onClose = null, action = null }) {
   const body = h('div', { class: 'sheet-body' });
   const onKey = (e) => {
     if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return;
-    const sheets = document.querySelectorAll('.sheet');
+    const sheets = document.querySelectorAll('.sheet:not(.gone)');
     if (sheets[sheets.length - 1] === sheet) close();
   };
   const close = () => {
     // Offenes Eingabefeld zuerst verlassen, damit es noch gespeichert wird
     if (sheet.contains(document.activeElement)) document.activeElement.blur();
     document.removeEventListener('keydown', onKey);
-    sheet.remove();
-    if (!document.querySelector('.sheet')) document.body.classList.remove('sheet-open');
+    hideSheet(sheet);
+    if (!document.querySelector('.sheet:not(.gone)')) document.body.classList.remove('sheet-open');
     if (onClose) onClose();
   };
   const sheet = h('div', { class: 'sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': title },
@@ -296,7 +297,7 @@ export function openSheet({ title, cancel = false, onConfirm = null, onClose = n
         ? h('button', { type: 'button', class: 'round-btn confirm', 'aria-label': 'Speichern', onclick: () => onConfirm() }, icon('check', 24))
         : h('span'))),
     body);
-  document.body.append(sheet);
+  showSheet(sheet, cancel ? 'below' : 'right');
   document.body.classList.add('sheet-open');
   document.addEventListener('keydown', onKey);
   return { sheet, body, close };

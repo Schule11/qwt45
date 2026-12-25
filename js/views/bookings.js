@@ -10,6 +10,7 @@ import { h, mount, icon, openSheet } from '../ui.js';
 import { state, categoriesFor, categoryName, categoryById, sortBookings, sumBookings, bookingYears } from '../data.js';
 import { formatBalance, formatDate, centsToInput, monthLabel, normalizeText, saldoClass } from '../format.js';
 import { bookingRow, selectField, cardHead } from './components.js';
+import { resize } from '../motion.js';
 
 const TYPE_LABEL = { income: 'Einnahmen', expense: 'Ausgaben' };
 
@@ -169,7 +170,9 @@ export function renderList(root) {
           },
         }, short ? `Alle ${items.length} Buchungen anzeigen` : 'Weniger anzeigen')
         : null;
+      const was = rows.isConnected ? rows.offsetHeight : 0;
       rows.replaceChildren(...(short ? items.slice(0, SHOW_PER_MONTH) : items).map((b) => bookingRow(b)), ...(more ? [more] : []));
+      if (was) resize(rows, was);
     };
     fill();
     return section;
