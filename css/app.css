@@ -375,7 +375,26 @@ a { color: var(--accent-ink); }
 }
 
 .stat.total .stat-label { color: var(--text); font-weight: 650; }
-.stat.total .stat-value { font-size: 26px; font-weight: 750; }
+.stat.total .stat-value { font-size: 26px; font-weight: 750; font-kerning: none; }
+
+/* Saldo auf der Übersicht, während seine Ziffern rollen (js/views/saldoMotion.js). Ohne Unterschneidung (oben)
+   ist die Zahl genauso breit wie als Text und verrutscht am Ende nicht. Oben und unten weich ausgeblendet. */
+.stat-value.roll {
+  display: flex;
+  height: 1.5em;
+  line-height: 1.5em;
+  margin-block: -0.025em;
+  transition: color 0.3s;
+  -webkit-mask-image: linear-gradient(transparent, #000 24%, #000 80%, transparent);
+  mask-image: linear-gradient(transparent, #000 24%, #000 80%, transparent);
+}
+.roll span { flex: none; }
+.roll .col { position: relative; }
+/* Unsichtbare Null: gibt der Rolle genau die Breite einer Ziffer (1ch wäre die schmalere Null ohne tabular-nums) */
+.roll .col::before { content: "0"; visibility: hidden; }
+.roll .col i { position: absolute; inset: 0; font-style: normal; text-align: center; will-change: transform; }
+.roll .col, .roll .dot { max-width: 0.8em; transition: max-width 0.35s ease, opacity 0.35s ease; }
+.roll .off { max-width: 0; opacity: 0; }
 
 /* Kästen auf der Übersicht: Kopf mit Symbol, Titel und › ; als Ganzes antippbar */
 .tap-card {
