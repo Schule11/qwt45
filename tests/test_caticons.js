@@ -113,17 +113,12 @@ const check = (name, ok, info = '') => { results.push(!!ok); console.log(`${ok ?
   check('Bearbeiten: Symbol und Name gespeichert, key bleibt', food.icon === 'bag' && food.name === 'Lebensmittel & Drogerie' && food.key === 'lebensmittel', JSON.stringify(food));
   check('Kategorienliste zeigt neues Symbol', (await page.$eval('.cat-row:has-text("Lebensmittel") .cat-tile', (e) => e.dataset.icon)) === 'bag');
 
-  // --- Auswertung: Kacheln in Ringfarbe, Einnahmen im Verlauf ---
+  // --- Auswertung: Symbole in der Liste unter dem Ring (Farben: test_catcolors.js) ---
   await page.goto(APP + '#/finanzen/monat');
   await page.reload(); // offene Blätter schließen
   await page.waitForSelector('.ring-card');
-  const ring = await page.$$eval('.expense-card .report-row', (rs) => rs.map((r) => [r.querySelector('.cat-tile')?.dataset.icon, r.querySelector('.cat-tile')?.dataset.slot]));
-  check('Ring-Liste: Symbol + Farbe des Ringteils', ring.some(([i, s]) => i === 'bag' && s != null) && ring.some(([i]) => i === 'paw') && ring.every(([i, s]) => i && s != null), JSON.stringify(ring));
-  const ringColors = await page.$$eval('.expense-card .cat-tile', (ts) => ts.map((t) => getComputedStyle(t).backgroundColor));
-  check('Ring-Liste: Kacheln farbig (nicht Verlauf)', ringColors.every((c) => c && c !== 'rgba(0, 0, 0, 0)'), ringColors.join(' '));
-  const inc = await page.$$eval('.income-card .report-row .cat-tile', (ts) => ts.map((t) => [t.dataset.icon, t.dataset.slot ?? null, getComputedStyle(t).backgroundColor,
-    getComputedStyle(document.querySelector(`.income-card .ring-seg[data-slot="${t.dataset.slot}"]`)).stroke]));
-  check('Einnahmen-Ring: Symbol in der Farbe seines Ringteils', inc.length === 1 && inc[0][0] === 'briefcase' && inc[0][1] === '1' && inc[0][2] === inc[0][3], JSON.stringify(inc));
+  const ring = await page.$$eval('.report-row .cat-tile', (ts) => ts.map((t) => t.dataset.icon));
+  check('Ring-Listen: Symbole der Kategorien', ['bag', 'paw', 'briefcase'].every((i) => ring.includes(i)), ring.join(' '));
 
   // --- Daueraufträge ---
   await page.evaluate(async () => {

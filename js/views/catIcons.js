@@ -1,12 +1,12 @@
 // Symbole für Kategorien: schlichte Linien-Symbole (Raster 24 × 24), dargestellt wie das
-// App-Symbol – weißes Motiv auf dem Verlauf Blau → Lila.
+// App-Symbol: Motiv auf einem Verlauf – hier in der Farbe der Kategorie (js/catColors.js).
 //
 // Eine Kategorie speichert ihr Symbol in `icon` (Schlüssel aus ICONS). Fehlt es (vorbelegte
 // Kategorien, Kategorien aus älteren Versionen), wählt categoryIconKey() eins aus:
 // vorbelegte Kategorie → festes Symbol, sonst passend zum Namen, sonst „Sonstiges“.
 
-import { h } from '../ui.js';
 import { DEFAULT_CATEGORIES } from '../defaults.js';
+import { categoryColorKey } from '../catColors.js';
 
 // Punkte als gefüllte Kreise (wirken bei kleiner Größe ruhiger als Strich-Punkte)
 const dot = (x, y, r = 1.15) => `<circle cx="${x}" cy="${y}" r="${r}" fill="currentColor" stroke="none"/>`;
@@ -227,16 +227,17 @@ export function iconSvg(key, size = 22) {
 }
 
 /**
- * Kachel mit Symbol wie das App-Symbol. Entweder für eine Kategorie (cat) oder ein Symbol (iconKey).
- * slot: Farbe aus dem Ring "Wohin ging das Geld?" statt Verlauf (dann zugleich Legende).
+ * Kachel mit Symbol in der Farbe der Kategorie (dieselbe wie ihr Teil im Ring). iconKey/colorKey überschreiben
+ * Symbol und Farbe – für die Vorschau beim Bearbeiten.
  */
-export function catTile(cat, { iconKey = null, size = 'md', slot = null, className = '' } = {}) {
+export function catTile(cat, { iconKey = null, colorKey = null, size = 'md', className = '' } = {}) {
   const key = iconKey || categoryIconKey(cat);
   const px = { sm: 18, md: 21, lg: 26 }[size] || 21;
-  return h('span', {
-    class: `cat-tile ${size} ${className}`.trim(),
-    'data-icon': key,
-    'data-slot': slot != null ? String(slot) : null,
-    'aria-hidden': 'true',
-  }, iconSvg(key, px));
+  const tile = document.createElement('span');
+  tile.className = `cat-tile ${size} ${className}`.trim();
+  tile.dataset.icon = key;
+  tile.dataset.color = colorKey || categoryColorKey(cat);
+  tile.setAttribute('aria-hidden', 'true');
+  tile.append(iconSvg(key, px));
+  return tile;
 }

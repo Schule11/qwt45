@@ -46,10 +46,6 @@
   /* Diagramme (Farben geprüft auf Farbsehschwächen) */
   --chart-income: #0f6b3c;
   --chart-expense: #f2949e;
-  /* Kategorien in den Ringen – Reihenfolge ist Teil der Prüfung (Farbsehschwächen). Platz 6 Braun statt Grün:
-     klar anders als Platz 3 (Grün) und alle übrigen, auch bei Rot-Grün-Schwäche; Grün steht sonst für Einnahmen */
-  --cat-1: #2a78d6; --cat-2: #eb6834; --cat-3: #1baf7a; --cat-4: #eda100; --cat-5: #e87ba4; --cat-6: #96572d;
-  --cat-other: #9b978f;
   --chart-grid: #ebe9e4;
   --chart-plus: #5b45e6;   /* Überstunden: mehr gearbeitet */
   --chart-minus: #f2949e;  /* weniger gearbeitet */
@@ -100,8 +96,6 @@
     --warn-ink: #f0c25a;
     --chart-income: #1f8a55;
     --chart-expense: #e0607a;
-    --cat-1: #3987e5; --cat-2: #d95926; --cat-3: #199e70; --cat-4: #c98500; --cat-5: #d55181; --cat-6: #8b4a24;
-    --cat-other: #8a8a90;
     --chart-grid: #2a2a2d;
     --chart-plus: #8f87ff;
     --chart-minus: #e0607a;
@@ -145,8 +139,6 @@
   --warn-ink: #f0c25a;
   --chart-income: #1f8a55;
   --chart-expense: #e0607a;
-  --cat-1: #3987e5; --cat-2: #d95926; --cat-3: #199e70; --cat-4: #c98500; --cat-5: #d55181; --cat-6: #8b4a24;
-  --cat-other: #8a8a90;
   --chart-grid: #2a2a2d;
   --chart-plus: #8f87ff;
   --chart-minus: #e0607a;
@@ -1093,14 +1085,7 @@ select.field {
 /* Ring "Wohin ging das Geld?" */
 .ring-wrap { position: relative; width: 200px; height: 200px; margin: 0 auto 10px; }
 .ring-svg { display: block; overflow: visible; }
-.ring-seg { transition: opacity 0.15s; }
-.ring-seg[data-slot="1"] { stroke: var(--cat-1); }
-.ring-seg[data-slot="2"] { stroke: var(--cat-2); }
-.ring-seg[data-slot="3"] { stroke: var(--cat-3); }
-.ring-seg[data-slot="4"] { stroke: var(--cat-4); }
-.ring-seg[data-slot="5"] { stroke: var(--cat-5); }
-.ring-seg[data-slot="6"] { stroke: var(--cat-6); }
-.ring-seg[data-slot="0"] { stroke: var(--cat-other); }
+.ring-seg { stroke: var(--c); transition: opacity 0.15s; } /* --c: Farbe der Kategorie (css/kategorien.css) */
 .ring-hit { stroke: transparent; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
 .ring-wrap.has-sel .ring-seg:not(.sel) { opacity: 0.28; }
 .ring-center {
@@ -1471,7 +1456,7 @@ dialog.dlg::backdrop { background: rgba(0, 0, 0, 0.45); }
 .rec-link { border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
 .rec-link .icon { color: var(--accent-ink); }
 
-/* ---------- Kategorie-Symbole (wie das App-Symbol: Motiv auf Verlauf Blau → Lila) ---------- */
+/* ---------- Kategorie-Symbole (Motiv auf Verlauf in der Farbe der Kategorie, css/kategorien.css) ---------- */
 
 .cat-tile {
   flex: none;
@@ -1480,22 +1465,12 @@ dialog.dlg::backdrop { background: rgba(0, 0, 0, 0.45); }
   border-radius: 11px;
   display: grid;
   place-items: center;
-  background: var(--accent-fill);
-  color: var(--on-accent);
+  background: linear-gradient(135deg, var(--c-a), var(--c-b));
+  color: var(--on-cat);
 }
 .cat-tile .icon { display: block; line-height: 0; }
 .cat-tile.sm { width: 30px; height: 30px; border-radius: 9px; }
 .cat-tile.lg { width: 48px; height: 48px; border-radius: 14px; }
-/* Im Kasten "Wohin ging das Geld?": Kachel in der Farbe des Ringteils (zugleich Legende) */
-.cat-tile[data-slot] { color: #ffffff; }
-.cat-tile[data-slot="1"] { background: var(--cat-1); }
-.cat-tile[data-slot="2"] { background: var(--cat-2); }
-.cat-tile[data-slot="3"] { background: var(--cat-3); }
-.cat-tile[data-slot="4"] { background: var(--cat-4); }
-.cat-tile[data-slot="5"] { background: var(--cat-5); }
-.cat-tile[data-slot="6"] { background: var(--cat-6); }
-.cat-tile[data-slot="0"] { background: var(--cat-other); }
-
 /* Auswahlfeld Kategorie: Symbol vor Wert und Optionen */
 .picker-lead { display: flex; flex: none; }
 .picker-lead[hidden] { display: none; }
@@ -1513,6 +1488,22 @@ dialog.dlg::backdrop { background: rgba(0, 0, 0, 0.45); }
   border-radius: var(--radius);
   padding: 4px 14px 16px;
 }
+/* Kategorie bearbeiten: Farbe – Kreise wie bei der Akzentfarbe, darunter Name der Farbe und wer sie schon hat */
+.color-picker { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 14px 12px; }
+.color-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.color-opt { display: grid; place-items: center; min-height: 48px; padding: 0; border: 0; background: none; }
+.color-dot {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, var(--c-a), var(--c-b));
+  color: transparent;
+}
+.color-opt[aria-pressed="true"] .color-dot { color: var(--on-cat); box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--text); }
+.color-note { margin: 10px 2px 0; text-align: center; font-size: 14px; color: var(--muted); text-wrap: balance; }
+.color-note strong { color: var(--text); font-weight: 650; }
 .icon-group { font-size: 13.5px; font-weight: 650; color: var(--muted); margin: 14px 2px 8px; }
 .icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 8px; }
 .icon-choice {

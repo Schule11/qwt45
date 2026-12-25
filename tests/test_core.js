@@ -120,7 +120,7 @@ const check = (name, ok, info = '') => { results.push([name, !!ok]); console.log
   check('Ring-Mitte: Summe Ausgaben', (await page.textContent('.ring-value')).replace(/\u00a0/g, ' ') === '−900 €', await page.textContent('.ring-value'));
   await page.click('.ring-wrap', { position: { x: 112, y: 14 } }); // oben auf dem Ring (erster Teil)
   check('Ring antippen zeigt Kategorie', (await page.textContent('.ring-label')).includes('%'), await page.textContent('.ring-label'));
-  check('Farbige Symbol-Kacheln in der Liste', (await page.$$('.expense-card .cat-tile[data-slot]')).length === 2);
+  check('Farbige Symbol-Kacheln in der Liste', (await page.$$('.expense-card .cat-tile[data-color]')).length === 2);
   // Blättern: zurück in den Vormonat und wieder vor
   const monthBefore = await page.$eval('.period-label', (e) => e.dataset.value);
   await page.click('.nav-arrow >> nth=0');

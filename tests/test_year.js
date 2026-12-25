@@ -91,9 +91,9 @@ const check = (name, ok, info = '') => { results.push(!!ok); console.log(`${ok ?
   check('Kein Achsen-Hinweis mehr unter „Einnahmen & Ausgaben“', !(await page.$('#view .chart-note')) && !(await page.textContent('#view')).includes('Achse in Euro'));
   const rings = await page.$$eval('.ring-card', (cs) => cs.map((c) => [c.querySelector('.ov-title').textContent, c.querySelector('.ring-label').textContent, !!c.querySelector('.ring-svg')]));
   check('Zwei Ringe: Ausgaben und Einnahmen', JSON.stringify(rings) === JSON.stringify([['Wohin ging das Geld?', 'Ausgaben', true], ['Woher kam das Geld?', 'Einnahmen', true]]), JSON.stringify(rings));
-  const incSegs = await page.$$eval('.income-card .ring-seg', (ss) => ss.map((x) => x.dataset.slot));
-  const incTiles = await page.$$eval('.income-card .cat-tile', (ts) => ts.map((t) => t.dataset.slot));
-  check('Einnahmen-Ring: Teile und Kacheln mit gleichen Farbplätzen', incSegs.length === 2 && JSON.stringify([...incSegs].sort()) === JSON.stringify([...incTiles].sort()), `${incSegs} / ${incTiles}`);
+  const incSegs = await page.$$eval('.income-card .ring-seg', (ss) => ss.map((x) => x.dataset.color));
+  const incTiles = await page.$$eval('.income-card .cat-tile', (ts) => ts.map((t) => t.dataset.color));
+  check('Einnahmen-Ring: Teile und Kacheln in gleichen Farben', incSegs.length === 2 && JSON.stringify([...incSegs].sort()) === JSON.stringify([...incTiles].sort()), `${incSegs} / ${incTiles}`);
   check('Keine Anteilsbalken mehr', !(await page.$('.share')));
 
   check('keine Fehler in der Konsole', errors.length === 0, errors.join(' | '));
