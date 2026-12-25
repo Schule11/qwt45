@@ -121,8 +121,9 @@ const check = (name, ok, info = '') => { results.push(!!ok); console.log(`${ok ?
   check('Ring-Liste: Symbol + Farbe des Ringteils', ring.some(([i, s]) => i === 'bag' && s != null) && ring.some(([i]) => i === 'paw') && ring.every(([i, s]) => i && s != null), JSON.stringify(ring));
   const ringColors = await page.$$eval('.expense-card .cat-tile', (ts) => ts.map((t) => getComputedStyle(t).backgroundColor));
   check('Ring-Liste: Kacheln farbig (nicht Verlauf)', ringColors.every((c) => c && c !== 'rgba(0, 0, 0, 0)'), ringColors.join(' '));
-  const inc = await page.$$eval('.income-card .report-row .cat-tile', (ts) => ts.map((t) => [t.dataset.icon, t.dataset.slot ?? null, getComputedStyle(t).backgroundImage]));
-  check('Einnahmen-Ring: Symbol in der Farbe seines Ringteils', inc.length === 1 && inc[0][0] === 'briefcase' && inc[0][1] === '1' && inc[0][2] === 'none', JSON.stringify(inc));
+  const inc = await page.$$eval('.income-card .report-row .cat-tile', (ts) => ts.map((t) => [t.dataset.icon, t.dataset.slot ?? null, getComputedStyle(t).backgroundColor,
+    getComputedStyle(document.querySelector(`.income-card .ring-seg[data-slot="${t.dataset.slot}"]`)).stroke]));
+  check('Einnahmen-Ring: Symbol in der Farbe seines Ringteils', inc.length === 1 && inc[0][0] === 'briefcase' && inc[0][1] === '1' && inc[0][2] === inc[0][3], JSON.stringify(inc));
 
   // --- Daueraufträge ---
   await page.evaluate(async () => {

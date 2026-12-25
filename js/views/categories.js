@@ -53,7 +53,7 @@ export function openCategoryList(type, onClose = null) {
   mount(body,
     intro,
     list,
-    h('div', { style: 'margin-top: 16px' },
+    h('div', { style: 'margin-top: var(--gap)' },
       h('button', { type: 'button', class: 'btn block', onclick: () => openCategoryEditor({ type }) }, '+ Neue Kategorie')),
   );
   render();

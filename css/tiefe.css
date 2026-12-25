@@ -1,0 +1,233 @@
+/* =========================================================
+   Design „Tief“ – zweite Schicht über app.css.
+   Gilt nur mit <html data-tief> (Einstellungen → Darstellung → Design); ohne das Attribut bleibt das
+   flache Design aus app.css unverändert.
+
+   Ein Licht von oben, drei Höhen:
+     eingelassen (--sink)   Felder, Anzeigen (Saldo), Schienen der Umschalter
+     erhaben (--raise/--key) Kästen, Knöpfe, Symbole
+     schwebend (--float)    Menüleiste, Dialoge, Meldungen
+   Formen bleiben, wie sie sind: keine zusätzliche Kante an der Unterseite, ein Kreis bleibt ein Kreis.
+   Tiefe entsteht nur durch Helligkeit auf der Fläche und weiche, neutrale Schatten (nie in der Akzentfarbe).
+   ========================================================= */
+
+:root[data-tief] {
+  --bg: #e9e6df;
+  --sky: #f8f6f1;       /* Hintergrund ganz oben (im Licht) – gleiche Farbe für die Statusleiste in js/ui.js */
+  --surface: #fbfaf7;
+  --surface-2: #e2ded5;
+  --line: #dfdbd1;
+  --muted: #5f5b54;
+  --income: #147342;    /* etwas dunkler als in app.css, damit auch in den Vertiefungen gut lesbar */
+  --expense: #be2a3a;
+  --hi: #ffffff;        /* erhabene Fläche oben (im Licht) … */
+  --lo: #f3f1eb;        /* … und unten */
+  --well: #e8e4dc;      /* Boden der Vertiefungen */
+  --well-dark: rgba(84, 70, 40, 0.2);
+  --well-rim: rgba(84, 70, 40, 0.07);
+  --groove: #dad5ca;    /* Trennlinien: Kerbe … */
+  --lit: #ffffff;       /* … mit Lichtkante darunter */
+  --sh-near: rgba(74, 60, 32, 0.16);
+  --sh-far: rgba(74, 60, 32, 0.26);
+
+  --gap: 18px;          /* etwas mehr Luft für die Schatten */
+  --plate: linear-gradient(180deg, var(--hi), var(--lo));
+  --gloss: linear-gradient(180deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0) 50%, rgba(0, 0, 0, 0.1));
+  --raise: 0 1px 2px var(--sh-near), 0 8px 18px -8px var(--sh-far), 0 20px 32px -18px var(--sh-far);
+  --key: 0 1px 2px var(--sh-near), 0 5px 11px -3px var(--sh-far);
+  --key-down: 0 1px 1px var(--sh-near);
+  --float: 0 2px 4px var(--sh-near), 0 12px 24px -6px var(--sh-far), 0 26px 44px -16px var(--sh-far);
+  --sink: inset 0 2px 5px var(--well-dark), inset 0 0 0 1px var(--well-rim);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-tief]:not([data-theme="light"]) {
+    --bg: #161619;
+    --sky: #27272c;
+    --surface: #242428;
+    --surface-2: #2f2f34;
+    --line: #37373c;
+    --muted: #acacb2;
+    --income: #5ad796;
+    --expense: #ff7c8a;
+    --hi: #34343a;
+    --lo: #28282c;
+    --well: #0f0f11;
+    --well-dark: rgba(0, 0, 0, 0.65);
+    --well-rim: rgba(255, 255, 255, 0.045);
+    --groove: #161619;
+    --lit: rgba(255, 255, 255, 0.17);
+    --sh-near: rgba(0, 0, 0, 0.5);
+    --sh-far: rgba(0, 0, 0, 0.6);
+  }
+}
+
+:root[data-tief][data-theme="dark"] {
+  --bg: #161619;
+  --sky: #27272c;
+  --surface: #242428;
+  --surface-2: #2f2f34;
+  --line: #37373c;
+  --muted: #acacb2;
+  --income: #5ad796;
+  --expense: #ff7c8a;
+  --hi: #34343a;
+  --lo: #28282c;
+  --well: #0f0f11;
+  --well-dark: rgba(0, 0, 0, 0.65);
+  --well-rim: rgba(255, 255, 255, 0.045);
+  --groove: #161619;
+  --lit: rgba(255, 255, 255, 0.17);
+  --sh-near: rgba(0, 0, 0, 0.5);
+  --sh-far: rgba(0, 0, 0, 0.6);
+}
+
+/* ---------- Hintergrund: Licht fällt von oben ein (steht fest, der Inhalt läuft darüber) ---------- */
+
+:root[data-tief] body { background: none; }
+:root[data-tief] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(var(--sky), transparent 55%);
+}
+:root[data-tief] .sheet { background: linear-gradient(var(--sky), transparent 55%), var(--bg); }
+:root[data-tief] .sheet-bar { background: linear-gradient(var(--sky), color-mix(in srgb, var(--sky) 88%, var(--bg)) 72%, transparent); }
+
+/* ---------- Erhaben: Kästen ---------- */
+
+:root[data-tief] :is(.card, .rows, .picker-panel, .icon-picker) {
+  background: var(--plate) border-box; /* auch unter dem durchsichtigen Rahmen, sonst wiederholt sich dort der Verlauf */
+  border-color: transparent;
+  box-shadow: var(--raise);
+}
+:root[data-tief] .list-card > .rows { background: none; box-shadow: none; }
+:root[data-tief] .picker-panel { margin-top: 12px; }
+:root[data-tief] .icon-picker { padding-bottom: 22px; }
+:root[data-tief] .notice { border-color: transparent; box-shadow: var(--raise); }
+:root[data-tief] .tap-card { transition: transform 0.12s, box-shadow 0.12s; }
+:root[data-tief] .tap-card:active { background: var(--plate) border-box; transform: scale(0.985); box-shadow: var(--key-down); }
+
+/* Trennlinien wie eingraviert: dunkle Kerbe, darunter eine Lichtkante */
+:root[data-tief] :is(.row + .row, .cat-row + .cat-row, .picker-option + .picker-option, .rows > .more-btn) {
+  background-image: linear-gradient(var(--groove), var(--groove)), linear-gradient(var(--lit), var(--lit));
+  background-repeat: no-repeat;
+  background-position: center 0, center 1px;
+  background-size: calc(100% - 2 * var(--sep-inset, 16px)) 1px, calc(100% - 2 * var(--sep-inset, 16px)) 1px;
+}
+/* Nach den zuletzt benutzten Kategorien: kräftiger und über die ganze Breite */
+:root[data-tief] .picker-option + .picker-option.after-recent {
+  background-image: linear-gradient(var(--line-strong), var(--line-strong)), linear-gradient(var(--lit), var(--lit));
+  background-size: 100% 1px, 100% 1px;
+}
+:root[data-tief] .report-row + .report-row { border-top-color: var(--groove); box-shadow: inset 0 1px 0 var(--lit); }
+
+/* ---------- Eingelassen: Anzeigen, Felder, Schienen ---------- */
+
+/* Saldo und Stand liegen in einem Anzeigefenster; die Zahlen bleiben bündig mit den Zeilen darüber */
+:root[data-tief] :is(.hours-big, .chart-tip, .hours-preview, .amount-wrap, .segmented, .view-switch) { background: var(--well); box-shadow: var(--sink); }
+:root[data-tief] .stat.total { background: var(--well); box-shadow: var(--sink); border: 0; border-radius: 14px; margin: 10px -10px 0; padding: 8px 10px; }
+:root[data-tief] .card:has(> .stat.total:last-child) { padding-bottom: 12px; }
+:root[data-tief] .stat.total + .stat.avg { margin-top: 8px; }
+:root[data-tief] .hours-big { border-radius: 14px; margin: 8px -10px; padding: 5px 10px 6px; }
+
+:root[data-tief] .field { background-color: var(--well); box-shadow: var(--sink); border-color: transparent; }
+:root[data-tief] .amount-wrap { border: 0; border-radius: 22px; padding: 12px 18px; }
+:root[data-tief] .amount-wrap:focus-within { box-shadow: var(--sink), 0 0 0 2px var(--type); }
+:root[data-tief] :is(.segmented, .view-switch) { padding: 5px; } /* ringsum gleicher Abstand zum Schieber */
+
+/* Schalter: Der Knopf gleitet in einer Rinne */
+:root[data-tief] :is(.switch-row, .toggle-row) input[type="checkbox"] { background: var(--well); border-color: transparent; box-shadow: var(--sink); }
+:root[data-tief] :is(.switch-row, .toggle-row) input[type="checkbox"]:checked { background: var(--income-fill); box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.3); }
+:root[data-tief] :is(.switch-row, .toggle-row) input[type="checkbox"]::after { background: linear-gradient(180deg, #fff, #e4e1da); box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35); }
+
+/* ---------- Erhaben: Knöpfe ---------- */
+
+:root[data-tief] :is(.btn, .chip, .icon-btn, .filter-btn, .picker-btn, .round-btn, .hint-row, .switch-row, .rec-link, .icon-choice, select.field) {
+  background-color: var(--lo);
+  border-color: transparent;
+  box-shadow: var(--key);
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+/* Auswahlfelder (select) behalten ihr Pfeil-Bild und bleiben deshalb ohne Verlauf */
+:root[data-tief] :is(.btn, .chip, .icon-btn, .filter-btn, .picker-btn, .round-btn, .hint-row, .switch-row, .rec-link, .icon-choice) {
+  background-image: var(--plate);
+  background-origin: border-box;
+}
+:root[data-tief] .round-btn { -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* In einer Akzent- oder Typfarbe: Glanz oben, unten etwas dunkler; Schatten wie alle anderen Knöpfe */
+:root[data-tief] :is(.btn.primary, .round-btn.confirm, .settings-btn[aria-current="page"], .view-switch button[aria-pressed="true"], .icon-choice[aria-pressed="true"], .filter-btn.active),
+:root[data-tief] :is(.repeat-wrap .chips, .type-filter) .chip[aria-pressed="true"],
+:root[data-tief] #fab {
+  background: var(--gloss) border-box, var(--accent-fill) border-box;
+  color: var(--on-accent);
+}
+:root[data-tief] .btn.danger,
+:root[data-tief] .segmented button[aria-pressed="true"].expense { background: var(--gloss), var(--expense-fill); }
+:root[data-tief] .segmented button[aria-pressed="true"].income { background: var(--gloss), var(--income-fill); }
+:root[data-tief] .chip[aria-pressed="true"] { background: var(--gloss) border-box, var(--sel-fill, var(--accent)) border-box; }
+/* Schieber der neutralen Umschalter (z. B. Hell/Dunkel) */
+:root[data-tief] :is(.segmented-2, .segmented-3) button[aria-pressed="true"] { background: var(--plate); }
+:root[data-tief] :is(.segmented, .view-switch) button[aria-pressed="true"],
+:root[data-tief] #fab { box-shadow: var(--key); }
+:root[data-tief] #fab { border-color: transparent; transition: transform 0.1s, box-shadow 0.1s; }
+
+:root[data-tief] :is(.btn, .chip, .icon-btn, .filter-btn, .picker-btn, .round-btn, .hint-row, .rec-link, .icon-choice):active:not(:disabled),
+:root[data-tief] #fab:active { transform: scale(0.96); box-shadow: var(--key-down); }
+
+/* Etwas mehr Luft, damit sich die Schatten nicht berühren */
+:root[data-tief] .hint-row { margin-top: 0; }
+:root[data-tief] :is(.btn-row, .form-actions, .dlg-actions) { gap: 14px; }
+:root[data-tief] .btn-pair { gap: 12px; margin-bottom: 4px; }
+:root[data-tief] .chips { gap: 10px 9px; }
+:root[data-tief] .icon-grid { gap: 14px 9px; }
+:root[data-tief] .icon-group { margin-top: 20px; }
+
+/* ---------- Symbole und Farbpunkte ---------- */
+
+:root[data-tief] .ov-icon { color: var(--on-accent); background: var(--gloss), var(--accent-fill); }
+:root[data-tief] .cat-tile { background-image: var(--gloss), var(--accent-fill); }
+:root[data-tief] .cat-tile[data-slot] { background-image: var(--gloss); }
+:root[data-tief] .rec-row.ended .cat-tile { background: var(--plate); }
+:root[data-tief] :is(.ov-icon, .cat-tile) { box-shadow: 0 1px 2px var(--sh-near), 0 3px 7px -2px var(--sh-far); }
+:root[data-tief] .accent-dot { --ball: inset 0 3px 7px rgba(255, 255, 255, 0.4), inset 0 -5px 9px rgba(0, 0, 0, 0.2); box-shadow: var(--ball), 0 3px 6px var(--sh-far); }
+:root[data-tief] .accent-opt[aria-pressed="true"] .accent-dot { box-shadow: var(--ball), 0 0 0 3px var(--lo), 0 0 0 5px var(--text); }
+
+/* ---------- Diagramme ---------- */
+
+/* Ring: Die Farben liegen gewölbt in einer Rinne, die Mitte ist eine erhabene Scheibe */
+:root[data-tief] .ring-card > .ov-head { margin-bottom: 24px; }
+:root[data-tief] .ring-wrap { margin-bottom: 20px; }
+:root[data-tief] .ring-wrap::before { content: ""; position: absolute; inset: -8px; border-radius: 50%; background: var(--well); box-shadow: var(--sink); }
+:root[data-tief] .ring-svg { position: relative; }
+:root[data-tief] .ring-wrap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  background:
+    radial-gradient(closest-side, transparent 73.5%, rgba(0, 0, 0, 0.2) 74.5%, rgba(255, 255, 255, 0) 80%, rgba(255, 255, 255, 0.3) 88%, rgba(255, 255, 255, 0) 94%, rgba(0, 0, 0, 0.18) 100%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.14), transparent 50%, rgba(0, 0, 0, 0.12));
+}
+:root[data-tief] .ring-center { z-index: 1; background: var(--plate); box-shadow: 0 1px 3px var(--sh-near), 0 6px 14px -3px var(--sh-far); }
+
+/* Säulen als Zylinder: Die Verläufe stehen in index.html (#z-…), dahinter die Farbe als Ersatz */
+:root[data-tief] .bar-income { fill: url(#z-income) var(--chart-income); }
+:root[data-tief] .bar-expense { fill: url(#z-expense) var(--chart-expense); }
+:root[data-tief] .bar-plus { fill: url(#z-plus) var(--chart-plus); }
+:root[data-tief] .bar-minus { fill: url(#z-minus) var(--chart-minus); }
+.z-light { stop-color: color-mix(in srgb, var(--z) 82%, #fff); }
+.z-shine { stop-color: color-mix(in srgb, var(--z) 66%, #fff); }
+.z-base { stop-color: var(--z); }
+.z-shade { stop-color: color-mix(in srgb, var(--z) 74%, #000); }
+
+/* ---------- Schwebend: Menüleiste, Dialoge, Meldungen ---------- */
+
+:root[data-tief] #tabs { border-color: transparent; background: color-mix(in srgb, var(--hi) 82%, transparent); box-shadow: var(--float); }
+:root[data-tief] #tabs a[aria-current="page"] { background: var(--well); box-shadow: var(--sink); }
+:root[data-tief] dialog.dlg { background: var(--plate); box-shadow: var(--float), 0 40px 80px rgba(0, 0, 0, 0.4); }
+:root[data-tief] .toast { box-shadow: var(--float); }

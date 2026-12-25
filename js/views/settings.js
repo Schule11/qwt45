@@ -4,7 +4,7 @@
 // Eingaben werden beim Verlassen des Feldes gespeichert (auch beim Zurück-Tippen).
 
 import {
-  h, mount, icon, toast, choiceDialog, confirmDialog, alertDialog, getTheme, setTheme, openSheet, ACCENTS, getAccent, setAccent,
+  h, mount, icon, toast, choiceDialog, confirmDialog, alertDialog, getTheme, setTheme, getDesign, setDesign, openSheet, ACCENTS, getAccent, setAccent,
 } from '../ui.js';
 import { state, storageIsPersistent, updateSettings, categoriesFor, hiddenOverviewCards } from '../data.js';
 import { OVERVIEW_CARDS } from '../defaults.js';
@@ -118,6 +118,20 @@ export function render(root) {
       },
     }, l));
 
+  const designButtons = [['flach', 'Flach'], ['tief', 'Tief']].map(([v, l]) =>
+    h('button', {
+      type: 'button',
+      'aria-pressed': String(getDesign() === v),
+      onclick: (e) => {
+        const btn = e.currentTarget;
+        const top = btn.getBoundingClientRect().top;
+        setDesign(v);
+        for (const b of btn.parentElement.children) b.setAttribute('aria-pressed', String(b === btn));
+        // Die Abstände darüber ändern sich leicht: Der Knopf soll unter dem Finger bleiben
+        window.scrollBy(0, btn.getBoundingClientRect().top - top);
+      },
+    }, l));
+
   // Akzentfarbe: Kreis mit dem Verlauf, gewählte mit ✓ und Ring
   const accentButtons = ACCENTS.map(([key, name]) => h('button', {
     type: 'button',
@@ -180,6 +194,8 @@ export function render(root) {
     h('section', { class: 'card' },
       cardHead(null, 'Darstellung'),
       h('div', { class: 'segmented segmented-3', role: 'group', 'aria-label': 'Hell oder dunkel' }, themeButtons),
+      h('div', { class: 'lbl', id: 'design-label' }, 'Design'),
+      h('div', { class: 'segmented segmented-2', role: 'group', 'aria-labelledby': 'design-label' }, designButtons),
       h('div', { class: 'lbl', id: 'accent-label' }, 'Akzentfarbe'),
       h('div', { class: 'accent-grid', role: 'group', 'aria-labelledby': 'accent-label' }, accentButtons)),
 

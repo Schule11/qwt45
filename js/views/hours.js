@@ -89,7 +89,7 @@ export function render(root) {
       icon('clock'), 'Monat erfassen'));
 
   if (!state.hours.length) {
-    mount(root, h('section', { class: 'card explain-card', style: 'margin-top: 16px' },
+    mount(root, h('section', { class: 'card explain-card', style: 'margin-top: var(--gap)' },
       cardHead(null, 'So funktioniert’s'),
       h('div', { class: 'explain' }, explainText())));
     return;

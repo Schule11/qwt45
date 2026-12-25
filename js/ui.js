@@ -168,10 +168,15 @@ export function isTouchDevice() {
   return window.matchMedia('(pointer: coarse)').matches;
 }
 
-// ---------- Hell / Dunkel (gilt nur für dieses Gerät) ----------
+// ---------- Hell / Dunkel und Design (gilt nur für dieses Gerät) ----------
 
-const THEME_COLORS = { light: '#f6f5f2', dark: '#121212' };
+/** Farbe der Statusleiste: je Design der Hintergrund ganz oben (--bg in css/app.css, --sky in css/tiefe.css) */
+const THEME_COLORS = {
+  tief: { light: '#f8f6f1', dark: '#27272c' }, // auch in index.html
+  flach: { light: '#f6f5f2', dark: '#121212' },
+};
 const THEME_KEY = storageKey('theme'); // auch in index.html (Darstellung ohne Aufflackern)
+const DESIGN_KEY = storageKey('design'); // auch in index.html
 
 export function getTheme() {
   try {
@@ -190,23 +195,37 @@ export function setTheme(theme) {
   applyTheme();
 }
 
+/** 'tief' (Standard, css/tiefe.css) oder 'flach' */
+export function getDesign() {
+  try {
+    return localStorage.getItem(DESIGN_KEY) === 'flach' ? 'flach' : 'tief';
+  } catch {
+    return 'tief';
+  }
+}
+
+export function setDesign(design) {
+  try {
+    if (design === 'flach') localStorage.setItem(DESIGN_KEY, design);
+    else localStorage.removeItem(DESIGN_KEY);
+  } catch { /* egal */ }
+  applyTheme();
+}
+
+/** Gewähltes Design und hell/dunkel anwenden, samt Farbe der Statusleiste */
 export function applyTheme() {
   const theme = getTheme();
+  const design = getDesign();
   const root = document.documentElement;
+  root.toggleAttribute('data-tief', design === 'tief');
   if (theme === 'system') delete root.dataset.theme;
   else root.dataset.theme = theme;
+  // „Wie Handy“: ein Eintrag für hell, einer für dunkel; sonst gilt die gewählte Farbe in beiden
   for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
-    if (meta.dataset.media === undefined) {
-      meta.dataset.media = meta.getAttribute('media') || '';
-      meta.dataset.color = meta.content;
-    }
-    if (theme === 'system') {
-      meta.setAttribute('media', meta.dataset.media);
-      meta.content = meta.dataset.color;
-    } else {
-      meta.removeAttribute('media');
-      meta.content = THEME_COLORS[theme];
-    }
+    meta.dataset.scheme ??= meta.getAttribute('media').includes('dark') ? 'dark' : 'light';
+    if (theme === 'system') meta.setAttribute('media', `(prefers-color-scheme: ${meta.dataset.scheme})`);
+    else meta.removeAttribute('media');
+    meta.content = THEME_COLORS[design][theme === 'system' ? meta.dataset.scheme : theme];
   }
 }
 

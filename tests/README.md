@@ -1,7 +1,7 @@
 # Tests
 
 Automatische Prüfungen der App: Rechnen, alle Abläufe im Browser (Playwright mit Chromium,
-iPhone-Größe) und Messungen der Gestaltung. Zuletzt alle bestanden mit Version 1.19.0.
+iPhone-Größe) und Messungen der Gestaltung. Zuletzt alle bestanden mit Version 1.20.0.
 
 ## Ausführen
 
@@ -45,7 +45,7 @@ Tag gleich sind.
 | `test_parse.mjs` | Stunden lesen und anzeigen: Std.:Min., Kommazahl, Rechnen in Sekunden, zwei Nachkommastellen |
 | `test_azk_unit.mjs` | Überstunden-Stand mit AZK-Auszahlungen (Beispiele und 500 Zufallsverläufe) |
 | `test_recurring_unit.mjs` | Zeitplan der Daueraufträge (Monatsende, Schaltjahr, Rhythmus-Texte) |
-| `check_imports.js` | Jeder Import existiert, jede Datei steht in der Liste des Service Workers (`sw.js`) |
+| `check_imports.js` | Jeder Import existiert, jede Datei aus `js/` und `css/` steht in der Liste des Service Workers (`sw.js`) |
 
 **Abläufe im Browser**
 
@@ -61,6 +61,7 @@ Tag gleich sind.
 | `test_caticons.js` | Kategorie-Symbole: Auswahl, Vorschlag nach Name, Anzeige |
 | `test_noreceipt.js` | Ohne Belegfotos; alte Fotos bleiben im Backup |
 | `test_accent.js` | Akzentfarben hell und dunkel |
+| `test_design.js` | Design „Flach“ oder „Tief“: umschalten, Neustart ohne Aufflackern, Farbe der Statusleiste, runde Knöpfe, Lesbarkeit in allen Akzentfarben |
 | `test_share.js` | Teilen/Sichern nur mit der Datei (Backup, Exporte) |
 | `test_year.js` | Reiter Jahr: Monate, Diagramm öffnet den Monat, beide Ringe |
 | `test_bookinglist.js` | Buchungsliste: je Monat die neuesten fünf, „Alle … anzeigen“, Suche |
@@ -74,12 +75,12 @@ Tag gleich sind.
 | `test_saldo_animation.js` | Übersicht nach einer Buchung: nur die Ziffern des Saldos rollen, Dauer je nach Betrag – und wann sich nichts bewegen darf |
 | `test_ring.js` | Ring in der Reihenfolge der Liste; Summe in der Mitte in ganzen Euro, rot/grün |
 
-**Gestaltung messen**
+**Gestaltung messen** (jeweils in beiden Designs: `… check tief` und `… check flach`)
 
 | Datei | Prüft |
 |---|---|
 | `measure_heads.js` | Abstand Überschrift → erster Inhalt überall 14–18 px, keine Linie darunter |
-| `measure_gaps.js` | 16 px zwischen allen Kästen |
+| `measure_gaps.js` | Gleicher Abstand zwischen allen Kästen (flach 16 px, tief 18 px) |
 | `measure_lines.js` | Trennlinien eingerückt (nicht bis zum Rand des Kastens) |
 | `measure_overflow.js` | Auf dem kleinsten iPhone (320 px) ragt nichts über den Rand |
 
@@ -89,4 +90,4 @@ Tag gleich sind.
 ## Neue Version
 
 Bei jeder Änderung an der App `APP_VERSION` (js/config.js) und `VERSION` (sw.js) erhöhen – die Tests lesen die
-Version selbst aus `sw.js`. Neue Dateien unter `js/` gehören in die Liste in `sw.js`; das prüft `check_imports.js`.
+Version selbst aus `sw.js`. Neue Dateien unter `js/` und `css/` gehören in die Liste in `sw.js`; das prüft `check_imports.js`.
