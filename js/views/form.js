@@ -312,7 +312,7 @@ export function openBookingForm(existing = null, { recurring = null, repeat = fa
     saveBtn.disabled = true;
     saveBtnTop.disabled = true;
     try {
-      rememberSaldo(); // die Übersicht zählt danach vom alten zum neuen Saldo
+      rememberSaldo(); // auf der Übersicht rollt der Saldo danach vom alten zum neuen Wert
       await saveBooking({
         id: existing?.id,
         type: st.type,

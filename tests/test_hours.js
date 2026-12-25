@@ -91,7 +91,7 @@ const clean = (s) => (s || '').replace(/ /g, ' ').trim();
 
   // Übersicht zeigt Stand und Lücke
   await page.click('#tabs a[data-route="uebersicht"]');
-  await page.waitForSelector('.hours-card');
+  await page.waitForSelector('#ov-month'); // .hours-card gibt es auch auf der Stundenseite
   check('Übersicht: Stand', (await balance()) === '+7,50 Std.');
   check('Übersicht: Lücke', !!(await page.$('#hours-missing')));
   check('+-Knopf heißt wieder "Neue Buchung"', (await page.getAttribute('#fab', 'aria-label')) === 'Neue Buchung');
@@ -151,7 +151,8 @@ const clean = (s) => (s || '').replace(/ /g, ' ').trim();
   check('Vorschau 161:15 → +1,25', clean(await page.textContent('.hours-preview')).includes('+1,25 Std.'), clean(await page.textContent('.hours-preview')));
   await saveSheet();
   check('Stand nach Std.:Min.-Eingabe', (await balance()) === '+13,75 Std.', await balance());
-  check('Diagramm', !!(await page.$('.chart-svg .bar-plus')));
+  // Das Diagramm wird erst gezeichnet, wenn seine Breite feststeht
+  check('Diagramm', !!(await page.waitForSelector('.chart-svg .bar-plus', { state: 'attached', timeout: 3000 }).catch(() => null)));
   await page.screenshot({ path: path.join(SHOTS, '14-stunden-hm.png'), fullPage: true });
 
   // Export
