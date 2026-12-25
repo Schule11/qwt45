@@ -98,7 +98,7 @@
 
 /* ---------- Erhaben: Kästen ---------- */
 
-:root[data-tief] :is(.card, .rows, .picker-panel, .icon-picker) {
+:root[data-tief] :is(.card, .rows, .picker-panel, .icon-picker, .color-picker) {
   background: var(--plate) border-box; /* auch unter dem durchsichtigen Rahmen, sonst wiederholt sich dort der Verlauf */
   border-color: transparent;
   box-shadow: var(--raise);
@@ -189,12 +189,11 @@
 /* ---------- Symbole und Farbpunkte ---------- */
 
 :root[data-tief] .ov-icon { color: var(--on-accent); background: var(--gloss), var(--accent-fill); }
-:root[data-tief] .cat-tile { background-image: var(--gloss), var(--accent-fill); }
-:root[data-tief] .cat-tile[data-slot] { background-image: var(--gloss); }
+:root[data-tief] .cat-tile { background-image: var(--gloss), linear-gradient(135deg, var(--c-a), var(--c-b)); }
 :root[data-tief] .rec-row.ended .cat-tile { background: var(--plate); }
 :root[data-tief] :is(.ov-icon, .cat-tile) { box-shadow: 0 1px 2px var(--sh-near), 0 3px 7px -2px var(--sh-far); }
-:root[data-tief] .accent-dot { --ball: inset 0 3px 7px rgba(255, 255, 255, 0.4), inset 0 -5px 9px rgba(0, 0, 0, 0.2); box-shadow: var(--ball), 0 3px 6px var(--sh-far); }
-:root[data-tief] .accent-opt[aria-pressed="true"] .accent-dot { box-shadow: var(--ball), 0 0 0 3px var(--lo), 0 0 0 5px var(--text); }
+:root[data-tief] :is(.accent-dot, .color-dot) { --ball: inset 0 3px 7px rgba(255, 255, 255, 0.4), inset 0 -5px 9px rgba(0, 0, 0, 0.2); box-shadow: var(--ball), 0 3px 6px var(--sh-far); }
+:root[data-tief] :is(.accent-opt, .color-opt)[aria-pressed="true"] :is(.accent-dot, .color-dot) { box-shadow: var(--ball), 0 0 0 3px var(--lo), 0 0 0 5px var(--text); }
 
 /* ---------- Diagramme ---------- */
 

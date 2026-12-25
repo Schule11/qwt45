@@ -141,6 +141,8 @@ function sanitize(data) {
       name: c.name,
       // Symbol (ab 1.4.0); unbekannte Namen zeigt die App als passendes Standard-Symbol
       ...(typeof c.icon === 'string' && /^[a-z][a-zA-Z0-9-]{0,39}$/.test(c.icon) ? { icon: c.icon } : {}),
+      // Farbe (ab 1.22.0); unbekannte Namen zeigt die App in Grau bzw. in der vorbelegten Farbe
+      ...(typeof c.color === 'string' && /^[a-z][a-zA-Z0-9-]{0,39}$/.test(c.color) ? { color: c.color } : {}),
       order: Number.isFinite(c.order) ? c.order : i,
       updatedAt: str(c.updatedAt) || nowISO(),
     }));

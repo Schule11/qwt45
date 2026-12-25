@@ -60,6 +60,7 @@ gerade hinausgleitet; die Bewegung selbst prüfen `test_motion.js` und `test_sal
 | `test_catlist.js` | Kategorie-Auswahl im Formular (zuletzt benutzte oben) |
 | `test_migration.js` | Übernahme von Daten älterer Versionen (Minuten → Sekunden) |
 | `test_caticons.js` | Kategorie-Symbole: Auswahl, Vorschlag nach Name, Anzeige |
+| `test_catcolors.js` | Farben der Kategorien: jede ihre eigene, überall dieselbe (Listen, Formular, Ringe), ändern, Vorschlag, ältere Kategorien, Backup, Lesbarkeit |
 | `test_noreceipt.js` | Ohne Belegfotos; alte Fotos bleiben im Backup |
 | `test_accent.js` | Akzentfarben hell und dunkel |
 | `test_design.js` | Design „Flach“ oder „Tief“: umschalten, Neustart ohne Aufflackern, Farbe der Statusleiste, runde Knöpfe, Lesbarkeit in allen Akzentfarben |
@@ -72,7 +73,7 @@ gerade hinausgleitet; die Bewegung selbst prüfen `test_motion.js` und `test_sal
 | `test_ovcards.js` | Kästen der Übersicht ein- und ausblenden |
 | `test_recenthead.js` | „Zuletzt erfasst“ mit › wie die anderen Kästen; Buchungen dort nur als Text, überall sonst mit Symbol |
 | `test_durchsicht_1.js` | Verbesserungen 1.16 (Stunden im Januar, Änderungen seit dem Backup, Saldo-Farben, Suche in einem Kasten …) |
-| `test_durchsicht_2.js` | Verbesserungen 1.17 (Export Stunden, zwei Nachkommastellen, Sortieren, Kategorie-Auswahl, Ringfarbe …) |
+| `test_durchsicht_2.js` | Verbesserungen 1.17 (Export Stunden, zwei Nachkommastellen, Sortieren, Kategorie-Auswahl, Ringfarben im Dunkeln …) |
 | `test_saldo_animation.js` | Übersicht nach einer Buchung: nur die Ziffern des Saldos rollen, Dauer je nach Betrag – und wann sich nichts bewegen darf |
 | `test_motion.js` | Bewegung: Richtung beim Seitenwechsel und Blättern, Fenster, Listen, Diagramme, schnelles Weitertippen, Schieber genau hinter dem Knopf – und dass sich beim Start, beim Speichern und mit „Bewegung reduzieren“ nichts bewegt |
 | `test_ring.js` | Ring in der Reihenfolge der Liste; Summe in der Mitte in ganzen Euro, rot/grün |

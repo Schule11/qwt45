@@ -33,7 +33,7 @@ const nb = (s) => (s || '').replace(/[  ]/g, ' ').trim();
         await add('expense', cents, cat, day);
       }
     }
-    // Dezember: andere Rangfolge, graue Kategorien (Freizeit, Kleidung, Haushalt) mitten drin
+    // Dezember: andere Rangfolge, kleinere Kategorien (Freizeit, Kleidung, Haushalt) mitten drin
     for (const [cat, cents] of [['wohnen', 45500], ['versicherungen', 14500], ['geschenke-ausgaben', 14000], ['freizeit', 8900],
       ['lebensmittel', 7400], ['mobilitaet', 4000], ['kleidung', 3000], ['haushalt', 2900], ['sonstiges-ausgaben', 2500]]) {
       await add('expense', cents, cat, '2026-12-03');
@@ -49,9 +49,9 @@ const nb = (s) => (s || '').replace(/[  ]/g, ' ').trim();
     if (more) more.click();
     return {
       ring: [...c.querySelectorAll('.ring-hit')].map((x) => x.getAttribute('aria-label').split(':')[0]),
-      ringSlots: [...c.querySelectorAll('.ring-seg')].map((x) => x.dataset.slot),
+      ringColors: [...c.querySelectorAll('.ring-seg')].map((x) => x.dataset.color),
       list: [...c.querySelectorAll('.report-row .report-name')].map((x) => x.textContent),
-      listSlots: [...c.querySelectorAll('.report-row .cat-tile')].map((x) => x.dataset.slot),
+      listColors: [...c.querySelectorAll('.report-row .cat-tile')].map((x) => x.dataset.color),
     };
   }, card);
 
@@ -61,7 +61,7 @@ const nb = (s) => (s || '').replace(/[  ]/g, ' ').trim();
     await page.waitForTimeout(300);
     const exp = await ringVsList('.expense-card');
     check(`${mode}: Ausgaben-Ring in der Reihenfolge der Liste`, JSON.stringify(exp.ring) === JSON.stringify(exp.list), `${exp.ring.join(' › ')}  |  ${exp.list.join(' › ')}`);
-    check(`${mode}: Farben im Ring wie die Symbole der Liste`, JSON.stringify(exp.ringSlots) === JSON.stringify(exp.listSlots), `${exp.ringSlots} / ${exp.listSlots}`);
+    check(`${mode}: Farben im Ring wie die Symbole der Liste`, JSON.stringify(exp.ringColors) === JSON.stringify(exp.listColors) && new Set(exp.ringColors).size === exp.ring.length, `${exp.ringColors} / ${exp.listColors}`);
     const inc = await ringVsList('.income-card');
     check(`${mode}: Einnahmen-Ring in der Reihenfolge der Liste`, JSON.stringify(inc.ring) === JSON.stringify(inc.list), inc.ring.join(' › '));
     const center = await page.evaluate(() => [...document.querySelectorAll('.ring-card')].map((c) => {
@@ -85,9 +85,9 @@ const nb = (s) => (s || '').replace(/[  ]/g, ' ').trim();
         label: document.querySelector('.expense-card .ring-label').textContent,
       }));
       check('monat: Tipp auf den größten Teil zeigt „−455 €“ und Miete', nb(sel.value) === '−455 €' && nb(sel.label) === 'Miete & Wohnen · 44 %', JSON.stringify(sel));
-      // Graue Kategorie mitten in der Liste ist ein eigener Teil an der richtigen Stelle
-      const greyPos = exp.list.indexOf('Freizeit & Hobby');
-      check('monat: graue „Freizeit & Hobby“ eigener Teil an Platz 4', greyPos === 3 && exp.ring[3] === 'Freizeit & Hobby' && exp.ringSlots[3] === '0', `${greyPos} ${exp.ring[3]} ${exp.ringSlots[3]}`);
+      // Auch kleinere Kategorien sind eigene Teile an der richtigen Stelle, jede in ihrer Farbe
+      const pos = exp.list.indexOf('Freizeit & Hobby');
+      check('monat: „Freizeit & Hobby“ eigener Teil an Platz 4, in Hellgrün', pos === 3 && exp.ring[3] === 'Freizeit & Hobby' && exp.ringColors[3] === 'limette', `${pos} ${exp.ring[3]} ${exp.ringColors[3]}`);
     } else {
       check('jahr: Mitte in ganzen Euro, rot/grün', /^−[\d.]+ €$/.test(nb(center[0].text)) && /^\+[\d.]+ €$/.test(nb(center[1].text))
         && center[0].color === colors.neg && center[1].color === colors.pos, JSON.stringify(center));

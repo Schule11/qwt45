@@ -241,22 +241,16 @@ export function hoursChart(rows, { year, fmt }) {
 // ---------- Ring: Wohin ging das Geld? ----------
 
 /**
- * Ringdiagramm nach Kategorie (Ausgaben oder Einnahmen; caption steht in der Mitte).
- * parts: [{ id, name, cents, slot }] – slot 1–6 = feste Farbe der Kategorie, 0 = "Weitere".
- * Die farbigen Teile stehen in Platz-Reihenfolge (geprüfte Farbfolge), danach "Weitere" in Grau.
- * In der Mitte die Summe; ein Tipp auf einen Teil zeigt dort Name, Betrag und Anteil.
- */
-/**
  * Ring „Wohin ging das Geld?“ / „Woher kam das Geld?“: ein Teil je Kategorie, in der Reihenfolge der Liste
- * darunter (größter Betrag zuerst, im Uhrzeigersinn ab 12 Uhr). Die Farbe ist der feste Platz der Kategorie
- * (außerhalb der sechs größten: grau). In der Mitte die Summe in ganzen Euro – rot bei Ausgaben, grün bei
- * Einnahmen; ein Tipp auf einen Teil zeigt dort Name, Betrag und Anteil.
- * parts: [{ id, name, cents, slot }] in Listenreihenfolge; type: 'expense' | 'income'
+ * darunter (größter Betrag zuerst, im Uhrzeigersinn ab 12 Uhr) und in der festen Farbe der Kategorie.
+ * In der Mitte die Summe in ganzen Euro – rot bei Ausgaben, grün bei Einnahmen; ein Tipp auf einen Teil
+ * zeigt dort Name, Betrag und Anteil.
+ * parts: [{ id, name, cents, color }] in Listenreihenfolge; type: 'expense' | 'income'
  */
 export function ringChart(parts, { caption = 'Ausgaben', type = 'expense' } = {}) {
   const total = parts.reduce((s, p) => s + p.cents, 0);
   // Reihenfolge wie die Liste (nach Betrag) – nicht nach Farbe; jede Kategorie ein eigener Teil
-  const segs = parts.map((p) => ({ key: p.id, name: p.name, cents: p.cents, slot: p.slot || 0 }));
+  const segs = parts.map((p) => ({ key: p.id, name: p.name, cents: p.cents, color: p.color }));
   const pct = (c) => (total > 0 ? Math.round((c / total) * 100) : 0);
 
   const SIZE = 200;
@@ -291,7 +285,7 @@ export function ringChart(parts, { caption = 'Ausgaben', type = 'expense' } = {}
     const attrs = segs.length === 1
       ? ['circle', { cx: c, cy: c, r }]
       : ['path', { d: `M ${pt(start)} A ${r} ${r} 0 ${end - start > Math.PI ? 1 : 0} 1 ${pt(end)}` }];
-    const seg = svgEl(attrs[0], { ...attrs[1], class: 'ring-seg', 'data-slot': s.slot, 'data-key': s.key, 'stroke-width': T, fill: 'none' });
+    const seg = svgEl(attrs[0], { ...attrs[1], class: 'ring-seg', 'data-color': s.color, 'data-key': s.key, 'stroke-width': T, fill: 'none' });
     // Größere, unsichtbare Trefferfläche über dem Teil
     const hit = svgEl(attrs[0], {
       ...attrs[1], class: 'ring-hit', 'stroke-width': T + 14, fill: 'none', tabindex: 0,

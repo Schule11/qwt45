@@ -221,7 +221,7 @@ const clean = (s) => (s || '').replace(/[  ]/g, ' ').replace(/\s+/g, ' ').tri
   await page.screenshot({ path: path.join(SHOTS, '117-auswahl.png') });
   await backTop();
 
-  // ---------- Jahr: kein Wertekasten (21), Ringfarbe 6 (12) ----------
+  // ---------- Jahr: kein Wertekasten (21), Ringfarben im Dunkeln (12) ----------
   await go('#/finanzen/jahr', 'Finanzen');
   await page.waitForSelector('.chart svg');
   const chart = await page.evaluate(() => ({
@@ -229,25 +229,23 @@ const clean = (s) => (s || '').replace(/[  ]/g, ' ').replace(/\s+/g, ' ').tri
     hl: document.querySelector('.chart-hl').getAttribute('visibility'),
   }));
   check('21: kein Wertekasten, keine Dauer-Markierung', chart.tips === 0 && chart.hl === 'hidden', JSON.stringify(chart));
-  // Platz 6 steht hinter „Alle … Kategorien anzeigen“
+  // „Versicherungen“ steht hinter „Alle … Kategorien anzeigen“
   const openAll = async () => { if (await page.$('.expense-card .more-btn[aria-expanded="false"]')) await page.click('.expense-card .more-btn'); };
   await openAll();
-  const slot6 = async () => page.evaluate(() => {
-    const t = document.querySelector('.expense-card .cat-tile[data-slot="6"]');
-    const one = document.querySelector('.expense-card .cat-tile[data-slot="1"]');
-    return { six: t && getComputedStyle(t).backgroundColor, one: one && getComputedStyle(one).backgroundColor, name: t?.closest('.report-row')?.querySelector('.report-name')?.textContent };
-  });
-  let s6 = await slot6();
-  check('12: Platz 6 braun (hell)', s6.six === 'rgb(150, 87, 45)' && s6.name === 'Versicherungen', JSON.stringify(s6));
+  // Farbe des Ringteils einer Kategorie (die Farben selbst prüft test_catcolors.js)
+  const ringColor = (name) => page.evaluate((n) => {
+    const row = [...document.querySelectorAll('.expense-card .report-row')].find((r) => r.querySelector('.report-name').textContent === n);
+    return getComputedStyle(document.querySelector(`.expense-card .ring-seg[data-color="${row.querySelector('.cat-tile').dataset.color}"]`)).stroke;
+  }, name);
+  const light = await ringColor('Versicherungen');
   await page.evaluate(() => { localStorage.setItem('haushaltsbuch.theme', 'dark'); });
   await page.reload();
   await page.waitForSelector('.page-title');
   await go('#/finanzen/jahr', 'Finanzen');
   await page.waitForSelector('.expense-card .report-row');
   await openAll();
-  await page.waitForSelector('.expense-card .cat-tile[data-slot="6"]');
-  s6 = await slot6();
-  check('12: „Dunkel“ von Hand: Ringfarben für dunkel', s6.six === 'rgb(139, 74, 36)' && s6.one === 'rgb(57, 135, 229)', JSON.stringify(s6));
+  const darkColor = await ringColor('Versicherungen');
+  check('12: „Dunkel“ von Hand: Ringfarben für dunkel', light === 'rgb(25, 59, 161)' && darkColor === 'rgb(80, 110, 219)', `${light} / ${darkColor}`);
   await page.evaluate(() => { localStorage.removeItem('haushaltsbuch.theme'); });
   await page.reload();
   await page.waitForSelector('.page-title');

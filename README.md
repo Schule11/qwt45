@@ -52,25 +52,27 @@ Eine kleine App für den eigenen Haushalt mit zwei Aufgaben:
   weitertippen. Am iPhone abschalten: Einstellungen → Bedienungshilfen → Bewegung → „Bewegung reduzieren“.
 - Neue Buchungen starten als **Ausgabe** (das Häufigste im Alltag); die zuletzt gewählte Art merkt sich die App.
 - **Kategorien** sind vorbelegt (z. B. Gehalt, Lebensmittel, Miete & Wohnen) und unter *Einstellungen → Kategorien*
-  frei änderbar: umbenennen, Symbol wählen, neue anlegen, löschen (die Buchungen wandern dann in eine
+  frei änderbar: umbenennen, Farbe und Symbol wählen, neue anlegen, löschen (die Buchungen wandern dann in eine
   andere Kategorie). Die Liste zeigt die Namen in voller Länge; zum Umsortieren oben rechts **Sortieren** tippen –
   dann erscheinen Pfeile, **Fertig** beendet das Sortieren.
-- **Symbole:** Jede Kategorie hat ein kleines Symbol im Stil des App-Symbols (weiß auf dem Verlauf Blau → Lila). Es
+- **Farben:** Jede Kategorie hat ihre eigene Farbe (z. B. Lebensmittel Grün, Miete & Wohnen Blau, Strom & Nebenkosten Gelb,
+  Gesundheit & Pflege Rot, Sonstiges Grau) – alle als Verlauf in der Machart von Blau-Lila. Sie ist überall dieselbe: beim
+  Eintragen, in der Buchungsliste, bei den Daueraufträgen und im Ring. Ändern: *Einstellungen → Kategorien*, Kategorie antippen,
+  eine der 20 Farben wählen. Hat eine andere Kategorie die Farbe schon, steht das darunter (doppelt ist erlaubt). Neue Kategorien
+  bekommen von selbst eine Farbe, die noch frei ist und zum Symbol passt. Die Akzentfarbe ändert die Farben der Kategorien nicht.
+- **Symbole:** Jede Kategorie hat ein kleines Symbol im Stil des App-Symbols, auf dem Verlauf in ihrer Farbe. Es
   steht in der Kategorie-Auswahl beim Eintragen, vor jeder Buchung (Finanzen → Buchungen), bei den Daueraufträgen und in
   der Auswertung. Auf der Übersicht zeigt „Zuletzt erfasst“ nur Text – dort steht ein Symbol nur neben der Überschrift.
   Beim Anlegen einer Kategorie schlägt die App ein passendes Symbol zum Namen vor (z. B. „Haustier“ → Pfote,
-  „Tanken“ → Zapfsäule); antippen kannst du jedes der rund 65 Symbole aus der Auswahl darunter. Im Ring
-  „Wohin ging das Geld?“ haben die Symbole die Farbe ihres Ringteils und dienen so zugleich als Legende.
+  „Tanken“ → Zapfsäule); antippen kannst du jedes der rund 65 Symbole aus der Auswahl darunter.
   Im Formular klappt die Kategorie-Auswahl in voller Länge auf (ohne eigene kleine Scroll-Fläche); die zuletzt
   benutzten Kategorien stehen ganz oben, eine Linie trennt sie vom Rest. Nach der Auswahl schließt sich die
   Tastatur, damit du gleich speichern kannst (die Beschreibung ist freiwillig).
 - Ein Tipp auf eine Kategorie (Finanzen → Monat oder Jahr) zeigt alle Buchungen dieser Kategorie im gewählten Monat bzw. Jahr.
-- **Ring „Wohin ging das Geld?“:** Die sechs Kategorien, für die du insgesamt am meisten ausgibst, haben eine feste Farbe
-  (gleich in jedem Monat und Jahr: Blau, Orange, Grün, Gelb, Rosa, Braun – geprüft auf Farbsehschwächen); alle übrigen
-  sind grau. Die Teile stehen im Uhrzeigersinn ab 12 Uhr in derselben Reihenfolge wie die Liste darunter (größter Betrag
+- **Ringe „Wohin ging das Geld?“ und „Woher kam das Geld?“:** Jedes Ringteil hat die feste Farbe seiner Kategorie, gleich in jedem
+  Monat und Jahr; die Symbole in der Liste darunter sind zugleich die Legende. Die Teile stehen im Uhrzeigersinn ab 12 Uhr in derselben Reihenfolge wie die Liste darunter (größter Betrag
   zuerst). In der Mitte steht die Summe in ganzen Euro – rot bei den Ausgaben, grün bei den Einnahmen. Ein Tipp auf den Ring zeigt in
-  der Mitte Name, Betrag und Anteil; die Liste darunter nennt alle Kategorien mit ihren Beträgen in ganzen Euro (Symbol in der Farbe
-  des Ringteils).
+  der Mitte Name, Betrag und Anteil; die Liste darunter nennt alle Kategorien mit ihren Beträgen in ganzen Euro.
 
 ### Daueraufträge (wiederkehrende Zahlungen)
 
@@ -196,6 +198,7 @@ Reines HTML, CSS und JavaScript, ohne Build-Werkzeuge und ohne fremde Bibliothek
 | Datei | Inhalt |
 |---|---|
 | `index.html`, `css/app.css` | Grundgerüst und Gestaltung (Farben als Variablen, hell/dunkel; Akzentfarben als `[data-accent]`-Blöcke mit Verläufen `--fill-…`, Liste der Namen in `js/ui.js`) |
+| `css/kategorien.css`, `js/catColors.js` | Farben der Kategorien: Farbwerte hell/dunkel (`--c-…`, je Farbe Mitte und beide Enden des Verlaufs) sowie Namen, Vorbelegung und Vorschlag. Eine Kategorie speichert in `color` nur den Namen; Elemente mit `data-color` bekommen daraus `--c`, `--c-a`, `--c-b` |
 | `css/tiefe.css` | Design „Tief“ (Standard): liegt als zweite Schicht über `app.css` und gilt nur mit `<html data-tief>`. Drei Höhen: eingelassen, erhaben, schwebend; Schatten immer neutral. Ohne das Attribut bleibt das flache Design |
 | `js/app.js` | Start, Navigation, +-Knopf, Updates |
 | `js/config.js` | App-Kennung (`APP_ID`), Version, Backup-Format |

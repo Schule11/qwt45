@@ -1,0 +1,108 @@
+/* =========================================================
+   Haushaltsbuch – Farben der Kategorien
+   Jede Kategorie hat eine feste Farbe (Name in js/catColors.js), überall dieselbe:
+   Symbol-Kachel (Verlauf --c-a → --c-b) und Ringteil (--c, die Mitte des Verlaufs).
+
+   Vorbild ist der Verlauf Blau → Lila der Akzentfarbe: gleiche Machart (diagonal, der Farbton wandert,
+   die Helligkeit bleibt), nur in anderen Farbtönen. Berechnet und geprüft (OKLab):
+   – Symbol auf der Kachel mindestens 3 : 1 (dunkel 4 : 1), Ring auf dem Kasten mindestens 3 : 1
+   – unter den vorbelegten Kategorien einer Art sind alle Farben klar verschieden (Abstand ≥ 10)
+   20 Farben lassen sich bei Farbsehschwäche nicht alle auseinanderhalten; deshalb steht neben jeder Farbe
+   immer das Symbol mit dem Namen, und der Ring folgt der Reihenfolge der Liste.
+   Die Akzentfarbe ändert hier bewusst nichts.
+   ========================================================= */
+
+:root {
+  --on-cat: #ffffff;
+  --c-rot: #d82546; --c-rot-a: #d71569; --c-rot-b: #dd1a26;
+  --c-orange: #e96327; --c-orange-a: #f1564a; --c-orange-b: #de6f00;
+  --c-gelb: #c08600; --c-gelb-a: #d07a00; --c-gelb-b: #b08c00;
+  --c-gold: #a56300; --c-gold-a: #b15911; --c-gold-b: #9d6800;
+  --c-braun: #7d4427; --c-braun-a: #843d2f; --c-braun-b: #7d4507;
+  --c-oliv: #596100; --c-oliv-a: #655d00; --c-oliv-b: #4b6600;
+  --c-limette: #639c00; --c-limette-a: #7f9700; --c-limette-b: #22a336;
+  --c-gruen: #0c7816; --c-gruen-a: #3a7500; --c-gruen-b: #00764b;
+  --c-smaragd: #007b5e; --c-smaragd-a: #087f55; --c-smaragd-b: #007a72;
+  --c-tuerkis: #009f90; --c-tuerkis-a: #14a27b; --c-tuerkis-b: #009ba0;
+  --c-petrol: #005d6d; --c-petrol-a: #005f63; --c-petrol-b: #005b78;
+  --c-himmel: #1893d3; --c-himmel-a: #0098c2; --c-himmel-b: #3a8be2;
+  --c-blau: #376af8; --c-blau-a: #006ff9; --c-blau-b: #7354f9;
+  --c-marine: #193ba1; --c-marine-a: #00468d; --c-marine-b: #372fa6;
+  --c-indigo: #5643c2; --c-indigo-a: #3b49cd; --c-indigo-b: #6e34be;
+  --c-lila: #8944e6; --c-lila-a: #6d4dfa; --c-lila-b: #a033db;
+  --c-magenta: #bc29a5; --c-magenta-a: #ae2dc3; --c-magenta-b: #cb0a8d;
+  --c-beere: #9f0867; --c-beere-a: #980782; --c-beere-b: #a60051;
+  --c-rosa: #e465a2; --c-rosa-a: #dd64be; --c-rosa-b: #ef5e8a;
+  --c-grau: #7d808a; --c-grau-a: #768191; --c-grau-b: #7e7e90;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --on-cat: #0b1220;
+    --c-rot: #ed3d57; --c-rot-a: #ec347a; --c-rot-b: #f23739;
+    --c-orange: #f77720; --c-orange-a: #ff6c49; --c-orange-b: #e98400;
+    --c-gelb: #f8ca3e; --c-gelb-a: #ffb938; --c-gelb-b: #ecd83f;
+    --c-gold: #c98f22; --c-gold-a: #d98a2b; --c-gold-b: #b99318;
+    --c-braun: #a36f42; --c-braun-a: #ad6746; --c-braun-b: #a0722d;
+    --c-oliv: #868b2c; --c-oliv-a: #92862a; --c-oliv-b: #768f38;
+    --c-limette: #b4da2c; --c-limette-a: #ccd200; --c-limette-b: #87e451;
+    --c-gruen: #33c471; --c-gruen-a: #4dc358; --c-gruen-b: #00c397;
+    --c-smaragd: #009161; --c-smaragd-a: #22914d; --c-smaragd-b: #008e79;
+    --c-tuerkis: #60edce; --c-tuerkis-a: #6ceeb4; --c-tuerkis-b: #2deee6;
+    --c-petrol: #008095; --c-petrol-a: #008288; --c-petrol-b: #007ea4;
+    --c-himmel: #88d1ff; --c-himmel-a: #6ed7fb; --c-himmel-b: #9dccff;
+    --c-blau: #5c9eff; --c-blau-a: #48a2ff; --c-blau-b: #8992ff;
+    --c-marine: #506edb; --c-marine-a: #2c73e1; --c-marine-b: #6a64df;
+    --c-indigo: #aeadff; --c-indigo-a: #9eb3ff; --c-indigo-b: #c1a5fe;
+    --c-lila: #a46cff; --c-lila-a: #887cff; --c-lila-b: #bb5ff5;
+    --c-magenta: #f462d7; --c-magenta-a: #e466f8; --c-magenta-b: #ff5ebc;
+    --c-beere: #c947a1; --c-beere-a: #be49bd; --c-beere-b: #d63b8a;
+    --c-rosa: #ff9ab3; --c-rosa-a: #fe97c9; --c-rosa-b: #ff9da3;
+    --c-grau: #9496a0; --c-grau-a: #8e97a8; --c-grau-b: #9695a7;
+  }
+}
+
+:root[data-theme="dark"] {
+  --on-cat: #0b1220;
+  --c-rot: #ed3d57; --c-rot-a: #ec347a; --c-rot-b: #f23739;
+  --c-orange: #f77720; --c-orange-a: #ff6c49; --c-orange-b: #e98400;
+  --c-gelb: #f8ca3e; --c-gelb-a: #ffb938; --c-gelb-b: #ecd83f;
+  --c-gold: #c98f22; --c-gold-a: #d98a2b; --c-gold-b: #b99318;
+  --c-braun: #a36f42; --c-braun-a: #ad6746; --c-braun-b: #a0722d;
+  --c-oliv: #868b2c; --c-oliv-a: #92862a; --c-oliv-b: #768f38;
+  --c-limette: #b4da2c; --c-limette-a: #ccd200; --c-limette-b: #87e451;
+  --c-gruen: #33c471; --c-gruen-a: #4dc358; --c-gruen-b: #00c397;
+  --c-smaragd: #009161; --c-smaragd-a: #22914d; --c-smaragd-b: #008e79;
+  --c-tuerkis: #60edce; --c-tuerkis-a: #6ceeb4; --c-tuerkis-b: #2deee6;
+  --c-petrol: #008095; --c-petrol-a: #008288; --c-petrol-b: #007ea4;
+  --c-himmel: #88d1ff; --c-himmel-a: #6ed7fb; --c-himmel-b: #9dccff;
+  --c-blau: #5c9eff; --c-blau-a: #48a2ff; --c-blau-b: #8992ff;
+  --c-marine: #506edb; --c-marine-a: #2c73e1; --c-marine-b: #6a64df;
+  --c-indigo: #aeadff; --c-indigo-a: #9eb3ff; --c-indigo-b: #c1a5fe;
+  --c-lila: #a46cff; --c-lila-a: #887cff; --c-lila-b: #bb5ff5;
+  --c-magenta: #f462d7; --c-magenta-a: #e466f8; --c-magenta-b: #ff5ebc;
+  --c-beere: #c947a1; --c-beere-a: #be49bd; --c-beere-b: #d63b8a;
+  --c-rosa: #ff9ab3; --c-rosa-a: #fe97c9; --c-rosa-b: #ff9da3;
+  --c-grau: #9496a0; --c-grau-a: #8e97a8; --c-grau-b: #9695a7;
+}
+
+[data-color="rot"] { --c: var(--c-rot); --c-a: var(--c-rot-a); --c-b: var(--c-rot-b); }
+[data-color="orange"] { --c: var(--c-orange); --c-a: var(--c-orange-a); --c-b: var(--c-orange-b); }
+[data-color="gelb"] { --c: var(--c-gelb); --c-a: var(--c-gelb-a); --c-b: var(--c-gelb-b); }
+[data-color="gold"] { --c: var(--c-gold); --c-a: var(--c-gold-a); --c-b: var(--c-gold-b); }
+[data-color="braun"] { --c: var(--c-braun); --c-a: var(--c-braun-a); --c-b: var(--c-braun-b); }
+[data-color="oliv"] { --c: var(--c-oliv); --c-a: var(--c-oliv-a); --c-b: var(--c-oliv-b); }
+[data-color="limette"] { --c: var(--c-limette); --c-a: var(--c-limette-a); --c-b: var(--c-limette-b); }
+[data-color="gruen"] { --c: var(--c-gruen); --c-a: var(--c-gruen-a); --c-b: var(--c-gruen-b); }
+[data-color="smaragd"] { --c: var(--c-smaragd); --c-a: var(--c-smaragd-a); --c-b: var(--c-smaragd-b); }
+[data-color="tuerkis"] { --c: var(--c-tuerkis); --c-a: var(--c-tuerkis-a); --c-b: var(--c-tuerkis-b); }
+[data-color="petrol"] { --c: var(--c-petrol); --c-a: var(--c-petrol-a); --c-b: var(--c-petrol-b); }
+[data-color="himmel"] { --c: var(--c-himmel); --c-a: var(--c-himmel-a); --c-b: var(--c-himmel-b); }
+[data-color="blau"] { --c: var(--c-blau); --c-a: var(--c-blau-a); --c-b: var(--c-blau-b); }
+[data-color="marine"] { --c: var(--c-marine); --c-a: var(--c-marine-a); --c-b: var(--c-marine-b); }
+[data-color="indigo"] { --c: var(--c-indigo); --c-a: var(--c-indigo-a); --c-b: var(--c-indigo-b); }
+[data-color="lila"] { --c: var(--c-lila); --c-a: var(--c-lila-a); --c-b: var(--c-lila-b); }
+[data-color="magenta"] { --c: var(--c-magenta); --c-a: var(--c-magenta-a); --c-b: var(--c-magenta-b); }
+[data-color="beere"] { --c: var(--c-beere); --c-a: var(--c-beere-a); --c-b: var(--c-beere-b); }
+[data-color="rosa"] { --c: var(--c-rosa); --c-a: var(--c-rosa-a); --c-b: var(--c-rosa-b); }
+[data-color="grau"] { --c: var(--c-grau); --c-a: var(--c-grau-a); --c-b: var(--c-grau-b); }

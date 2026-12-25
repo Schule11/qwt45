@@ -8,7 +8,7 @@ import {
   formatSignedWhole, formatBalance, formatMoneyWhole, formatBalanceWhole, monthLabel, todayISO, MONTHS,
   saldoClass,
 } from '../format.js';
-import { yearReport, monthReport, categorySlots } from '../yearReport.js';
+import { yearReport, monthReport } from '../yearReport.js';
 import { bookingsCsv, summaryCsv, reportPdf } from '../exports.js';
 import { saveFile, prefersShare } from '../files.js';
 import { shiftMonth } from '../hours.js';
@@ -16,6 +16,7 @@ import { statBlock, cardHead, periodNav } from './components.js';
 import { showBookings } from './bookings.js';
 import { monthlyChart, ringChart } from './charts.js';
 import { catTile } from './catIcons.js';
+import { categoryColorKey } from '../catColors.js';
 import { resize } from '../motion.js';
 
 // Auswahl bleibt erhalten, solange die App offen ist
@@ -72,19 +73,18 @@ const CATEGORY_CARD = {
 
 /**
  * Ring mit Liste der Kategorien – „Wohin ging das Geld?“ (Ausgaben) bzw. „Woher kam das Geld?“ (Einnahmen).
- * Die Farbe der Symbol-Kachel ist zugleich die Farbe des Ringteils (Legende).
+ * Ringteil und Symbol-Kachel haben die feste Farbe der Kategorie (die Liste ist zugleich die Legende).
  */
 function categoryCard(r, filter, type) {
   const list = r.categories[type];
   if (!list.length) return null;
   const avgMonths = r.avgMonths || null; // nur im Jahr: Ø pro Monat je Kategorie
   const { title, caption, className } = CATEGORY_CARD[type];
-  const slots = categorySlots(type);
-  const parts = list.map((c) => ({ id: c.id || 'none', name: c.name, cents: c.cents, slot: slots.get(c.id) || 0 }));
+  const parts = list.map((c) => ({ id: c.id || 'none', name: c.name, cents: c.cents, color: categoryColorKey(categoryById(c.id)) }));
   return h('section', { class: `card card-list ring-card ${className}` },
     cardHead(null, title),
     ringChart(parts, { caption, type }),
-    catList(list.map((c, i) => categoryRow(c, r.totals[type], filter, { slot: parts[i].slot, avgMonths })), type));
+    catList(list.map((c) => categoryRow(c, r.totals[type], filter, { avgMonths })), type));
 }
 
 /**
@@ -92,14 +92,14 @@ function categoryCard(r, filter, type) {
  * Jahr und wie die Summe in der Ring-Mitte (so bricht auch bei Jahressummen ab 10.000 € der Name nicht um).
  * avgMonths (nur im Reiter Jahr): darunter „Ø … mtl.“.
  */
-function categoryRow(c, total, filter, { slot = null, avgMonths = null } = {}) {
+function categoryRow(c, total, filter, { avgMonths = null } = {}) {
   const pct = total > 0 ? Math.round((c.cents / total) * 100) : 0;
   return h('button', {
     type: 'button',
     class: 'report-row report-link',
     onclick: () => showBookings({ ...filter, category: c.id || 'all' }),
   },
-  catTile(categoryById(c.id), { slot }),
+  catTile(categoryById(c.id)),
   h('div', { class: 'report-main' },
     h('div', { class: 'report-name' }, c.name),
     h('div', { class: 'report-sub' }, `${c.count}\u00a0${c.count === 1 ? 'Buchung' : 'Buchungen'} · ${pct}\u00a0%`)),

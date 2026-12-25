@@ -1,10 +1,11 @@
-// Kategorien verwalten: anlegen, umbenennen, Symbol wählen, sortieren, löschen.
+// Kategorien verwalten: anlegen, umbenennen, Farbe und Symbol wählen, sortieren, löschen.
 
 import { h, mount, icon, toast, openSheet, choiceDialog, confirmDialog, alertDialog } from '../ui.js';
 import {
   onChange, categoriesFor, bookingCount, recurringCount, saveCategory, moveCategory, deleteCategory,
 } from '../data.js';
 import { ICONS, ICON_GROUPS, FALLBACK_ICON, catTile, categoryIconKey, iconSvg, suggestIcon } from './catIcons.js';
+import { COLORS, categoryColorKey, colorName, suggestColor } from '../catColors.js';
 
 const TYPE_LABEL = { income: 'Einnahmen', expense: 'Ausgaben' };
 
@@ -31,7 +32,7 @@ export function openCategoryList(type, onClose = null) {
     intro.textContent = sorting
       ? 'Mit den Pfeilen änderst du die Reihenfolge im Buchungsformular (die zuletzt benutzten stehen dort ganz oben). '
         + 'Zum Schluss oben rechts auf „Fertig“ tippen.'
-      : 'Tippe auf eine Kategorie, um Namen oder Symbol zu ändern oder sie zu löschen. Die Reihenfolge änderst du oben rechts mit „Sortieren“.';
+      : 'Tippe auf eine Kategorie, um Namen, Farbe oder Symbol zu ändern oder sie zu löschen. Sortieren kannst du oben rechts.';
     list.classList.toggle('sorting', sorting);
     list.replaceChildren(...cats.map((c, i) => {
       const count = bookingCount(c.id);
@@ -63,10 +64,13 @@ export function openCategoryList(type, onClose = null) {
 /** Eine Kategorie bearbeiten oder neu anlegen */
 export function openCategoryEditor({ type, category = null }) {
   const isNew = !category;
-  // Symbol: bei einer neuen Kategorie schlägt die App eins passend zum Namen vor,
-  // bis man selbst eins antippt.
+  // Symbol und Farbe: bei einer neuen Kategorie schlägt die App beides passend zum Namen vor
+  // (die Farbe so, dass sie noch frei ist), bis man selbst etwas antippt.
+  const others = categoriesFor(type).filter((c) => c.id !== category?.id);
   let chosen = category ? categoryIconKey(category) : FALLBACK_ICON;
   let picked = !isNew;
+  let color = category ? categoryColorKey(category) : suggestColor(chosen, others);
+  let colorPicked = !isNew;
   const preview = h('span', { class: 'cat-preview' });
   const nameInput = h('input', {
     class: 'field', id: 'cat-name', type: 'text', maxlength: 60, autocomplete: 'off', autocapitalize: 'sentences',
@@ -88,10 +92,29 @@ export function openCategoryEditor({ type, category = null }) {
     })),
   ]);
 
+  const colorChoices = COLORS.map(([key, label]) => h('button', {
+    type: 'button', class: 'color-opt', 'data-color': key, 'aria-label': label,
+    onclick: () => { colorPicked = true; setColor(key); },
+  }, h('span', { class: 'color-dot' }, icon('check', 20))));
+  const colorNote = h('p', { class: 'color-note', 'aria-live': 'polite' });
+
+  const showPreview = () => preview.replaceChildren(catTile(null, { iconKey: chosen, colorKey: color, size: 'lg' }));
+
   function setIcon(key) {
     chosen = key;
-    preview.replaceChildren(catTile(null, { iconKey: key, size: 'lg' }));
     for (const b of choices) b.setAttribute('aria-pressed', String(b.dataset.icon === key));
+    if (!colorPicked) setColor(suggestColor(key, others));
+    showPreview();
+  }
+
+  /** Farbe wählen; darunter steht ihr Name und welche Kategorie sie schon hat (doppelt ist erlaubt) */
+  function setColor(key) {
+    color = key;
+    for (const b of colorChoices) b.setAttribute('aria-pressed', String(b.dataset.color === key));
+    const same = others.filter((c) => categoryColorKey(c) === key).map((c) => `„${c.name}“`);
+    colorNote.replaceChildren(h('strong', null, colorName(key)),
+      same.length ? ` – hat auch ${same.length > 2 ? `${same[0]} und ${same.length - 1} weitere` : same.join(' und ')}` : '');
+    showPreview();
   }
   const errorBox = h('p', { class: 'form-error', role: 'alert', hidden: true });
 
@@ -108,7 +131,7 @@ export function openCategoryEditor({ type, category = null }) {
     const duplicate = categoriesFor(type).some((c) => c.id !== category?.id && c.name.toLocaleLowerCase('de') === name.toLocaleLowerCase('de'));
     if (duplicate) return fail(`Eine Kategorie „${name}“ gibt es bei den ${TYPE_LABEL[type]} schon.`);
     try {
-      await saveCategory({ id: category?.id, type, name, icon: chosen });
+      await saveCategory({ id: category?.id, type, name, icon: chosen, color });
       close();
       toast(isNew ? 'Kategorie angelegt' : 'Kategorie gespeichert');
     } catch (err) {
@@ -164,10 +187,15 @@ export function openCategoryEditor({ type, category = null }) {
   }
 
   setIcon(chosen);
+  setColor(color);
   mount(body,
     h('label', { class: 'lbl', for: 'cat-name', style: 'margin-top: 4px' }, 'Name'),
     h('div', { class: 'cat-name-row' }, preview, nameInput),
     errorBox,
+    h('div', { class: 'lbl', id: 'cat-color-label' }, 'Farbe'),
+    h('div', { class: 'color-picker' },
+      h('div', { class: 'color-grid', role: 'group', 'aria-labelledby': 'cat-color-label' }, colorChoices),
+      colorNote),
     h('div', { class: 'lbl', id: 'cat-icon-label' }, 'Symbol'),
     h('div', { class: 'icon-picker', role: 'group', 'aria-labelledby': 'cat-icon-label' }, grid),
     h('div', { class: 'form-actions' },

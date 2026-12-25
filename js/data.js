@@ -5,6 +5,8 @@
 
 import * as db from './db.js';
 import { DEFAULT_SETTINGS, defaultCategoryRecords } from './defaults.js';
+import { needsColor, suggestColor } from './catColors.js';
+import { categoryIconKey } from './views/catIcons.js';
 
 /**
  * Buchung:
@@ -122,6 +124,24 @@ export async function load() {
   state.local = m.local || {};
 
   await migrate(m.dataVersion || 0);
+  await assignColors();
+}
+
+/**
+ * Eigenen Kategorien ohne Farbe (vor 1.22.0 angelegt oder aus einem älteren Backup) eine geben: passend zum
+ * Symbol und in ihrer Art noch frei. Gespeichert, damit sie dabei bleibt – ohne neuen Zeitstempel, denn
+ * geändert hat der Nutzer nichts (Zusammenführen und „seit dem Backup“ bleiben unberührt).
+ */
+async function assignColors() {
+  const changed = [];
+  for (const type of ['income', 'expense']) {
+    for (const c of categoriesFor(type).filter(needsColor)) {
+      const withColor = { ...c, color: suggestColor(categoryIconKey(c), categoriesFor(type).filter((x) => x.id !== c.id)) };
+      replaceInState(state.categories, withColor);
+      changed.push(withColor);
+    }
+  }
+  if (changed.length) await db.write(['categories'], (s) => { for (const c of changed) s.categories.put(c); });
 }
 
 /** Datenanpassungen für neue App-Versionen laufen hier genau einmal. */
@@ -200,6 +220,7 @@ export async function saveCategory(input) {
     ...(existing ? {} : { createdAt: nowISO() }),
     updatedAt: nowISO(),
   };
+  if (needsColor(cat)) cat.color = suggestColor(categoryIconKey(cat), sameType.filter((c) => c.id !== cat.id));
   await db.write(['categories'], (s) => s.categories.put(cat));
   replaceInState(state.categories, cat);
   emitChange();
