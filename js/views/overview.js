@@ -48,7 +48,7 @@ export function render(root) {
     OVERVIEW_CARDS.every((c) => hidden.has(c.key)) ? allHiddenCard() : null,
   );
 
-  // Seit dem letzten Blick eine Buchung eingetragen, geändert oder gelöscht? Dann zählen die Beträge kurz mit
+  // Seit dem letzten Blick eine Buchung eingetragen, geändert oder gelöscht? Dann zählt der Saldo zum neuen Wert
   animateSaldo(root);
 }
 

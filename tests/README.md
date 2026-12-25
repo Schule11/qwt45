@@ -1,7 +1,7 @@
 # Tests
 
 Automatische Prüfungen der App: Rechnen, alle Abläufe im Browser (Playwright mit Chromium,
-iPhone-Größe) und Messungen der Gestaltung. Zuletzt alle bestanden mit Version 1.18.2.
+iPhone-Größe) und Messungen der Gestaltung. Zuletzt alle bestanden mit Version 1.18.3.
 
 ## Ausführen
 
@@ -71,7 +71,7 @@ Tag gleich sind.
 | `test_recenthead.js` | „Zuletzt erfasst“ mit › wie die anderen Kästen; Buchungen dort nur als Text, überall sonst mit Symbol |
 | `test_durchsicht_1.js` | Verbesserungen 1.16 (Stunden im Januar, Änderungen seit dem Backup, Saldo-Farben, Suche in einem Kasten …) |
 | `test_durchsicht_2.js` | Verbesserungen 1.17 (Export Stunden, zwei Nachkommastellen, Sortieren, Kategorie-Auswahl, Ringfarbe …) |
-| `test_saldo_animation.js` | Übersicht nach einer Buchung: Beträge zählen, Differenz neben „Saldo“ – und wann sich nichts bewegen darf |
+| `test_saldo_animation.js` | Übersicht nach einer Buchung: nur der Saldo zählt, Dauer je nach Betrag – und wann sich nichts bewegen darf |
 | `test_ring.js` | Ring in der Reihenfolge der Liste; Summe in der Mitte in ganzen Euro, rot/grün |
 
 **Gestaltung messen**
