@@ -153,7 +153,7 @@ const clean = (s) => (s || '').replace(/ /g, ' ').trim();
   check('Stand nach Std.:Min.-Eingabe', (await balance()) === '+13,75 Std.', await balance());
   // Das Diagramm wird erst gezeichnet, wenn seine Breite feststeht
   check('Diagramm', !!(await page.waitForSelector('.chart-svg .bar-plus', { state: 'attached', timeout: 3000 }).catch(() => null)));
-  // Ausgeglichene Monate: schmaler grüner Strich. Mit Beispielmonaten: 0 und 12 Sekunden (angezeigt 0,00 Std.) = Strich,
+  // Ausgeglichene Monate: schmaler violetter Strich. Mit Beispielmonaten: 0 und 12 Sekunden (angezeigt 0,00 Std.) = Strich,
   // ±0,05 Std. = Säule in Mindesthöhe, nicht erfasst = leer
   const even = await page.evaluate(async () => {
     const { hoursChart } = await import('./js/views/charts.js');
@@ -180,7 +180,7 @@ const clean = (s) => (s || '').replace(/ /g, ' ').trim();
       const rows = [...el.querySelectorAll('.chart-tip-row')];
       return { title: el.querySelector('.chart-tip-title').textContent, rows: rows.map((x) => [...x.children].map((y) => y.textContent).join(' ')),
         edges: new Set(rows.map((x) => Math.round(x.lastChild.getBoundingClientRect().right * 2))).size, one: rows.every((x) => x.children.length === 2),
-        red: rows.filter((x) => x.querySelector('.neg')).length, height: el.querySelector('.chart-tip').offsetHeight };
+        tint: rows.map((x) => (x.querySelector('.neg') ? '-' : x.querySelector('.pos') ? '+' : '0')).join(''), height: el.querySelector('.chart-tip').offsetHeight };
     };
     out.may = box(4); out.june = box(5); out.july = box(6);
     out.stripe = getComputedStyle(el.querySelector('.bar-even')).fill;
@@ -188,12 +188,12 @@ const clean = (s) => (s || '').replace(/ /g, ' ').trim();
     el.remove();
     return out;
   });
-  check('Diagramm: ausgeglichene Monate mit schmalem grünen Strich, auch bei angezeigten 0,00 Std.', even.even === '0:3 1:3' && even.stripe === 'rgb(26, 152, 80)', JSON.stringify(even));
+  check('Diagramm: ausgeglichene Monate mit schmalem violetten Strich, auch bei angezeigten 0,00 Std.', even.even === '0:3 1:3' && even.stripe === 'rgb(91, 69, 230)', JSON.stringify(even));
   check('Diagramm: kleine Abweichungen bleiben sichtbar, nicht erfasste Monate leer', even.plus === '2:3' && even.minus.startsWith('3:3 ') && even.bars === 6);
   check('Diagramm: Plus oben und Minus unten gleich abgerundet, an der Nulllinie eckig', even.plusShape === 'false,false|true,true' && even.minusShape === 'true,true|false,false', `${even.plusShape} / ${even.minusShape}`);
   check('Diagramm: Legende „Plus Minus ausgeglichen“', even.legend === 'Plus Minus ausgeglichen', even.legend);
-  check('Werte: Aufbau wie die Rechnung', clean(even.may.rows.join('|')) === 'Gearbeitet 176,00 Std.|Ausbezahlt 160,00 Std.|Überstunden +16,00 Std.|Vom AZK ausbezahlt –|Stand danach +16,00 Std.' && even.may.red === 0, even.may.rows.join('|'));
-  check('Werte: Minus in Rot, AZK-Auszahlung ohne Farbe', clean(even.june.rows.slice(2).join('|')) === 'Überstunden −10,00 Std.|Vom AZK ausbezahlt −1,00 Std.|Stand danach −11,00 Std.' && even.june.red === 2, even.june.rows.join('|'));
+  check('Werte: Aufbau wie die Rechnung', clean(even.may.rows.join('|')) === 'Gearbeitet 176,00 Std.|Ausbezahlt 160,00 Std.|Überstunden +16,00 Std.|Vom AZK ausbezahlt –|Stand danach +16,00 Std.' && even.may.tint === '00+00', even.may.rows.join('|'));
+  check('Werte: Überstunden in Rot (Plus: grün), AZK und Stand ohne Farbe', clean(even.june.rows.slice(2).join('|')) === 'Überstunden −10,00 Std.|Vom AZK ausbezahlt −1,00 Std.|Stand danach −11,00 Std.' && even.june.tint === '00-00', even.june.rows.join('|'));
   check('Werte: nicht erfasster Monat', even.july.title === 'Juli 2026nicht erfasst' && even.july.rows.every((x) => x.endsWith(' –')), even.july.title);
   const boxes = [even.may, even.june, even.july];
   check('Werte: Zahlen rechtsbündig, ohne farbige Quadrate, Kasten immer gleich hoch', boxes.every((b) => b.edges === 1 && b.one && b.height === boxes[0].height), boxes.map((b) => `${b.edges}/${b.height}`).join(' '));

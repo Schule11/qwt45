@@ -135,7 +135,7 @@ Beispiel: 8:56 gearbeitet und 8,93 ausbezahlt ergeben 12 Sekunden Unterschied (a
 Tage summieren sich diese korrekt auf 4 Minuten (+0,07 Std.).
 
 Der Bildschirm (Titel „Stunden“ wie der Reiter) zeigt den aktuellen Stand, je Jahr die Summen (gearbeitet,
-ausbezahlt, Überstunden, vom AZK ausbezahlt, Übertrag aus dem Vorjahr, Stand am Jahresende), ein Diagramm (Säulen für Plus und Minus; ein schmaler grüner
+ausbezahlt, Überstunden, vom AZK ausbezahlt, Übertrag aus dem Vorjahr, Stand am Jahresende), ein Diagramm (Plus grün, Minus rot; ein schmaler violetter
 Strich heißt: erfasst, aber ausgeglichen – nicht erfasste Monate bleiben leer; ein Tipp auf einen Monat zeigt darunter
 seine Rechnung) und alle Monate – je Monat kurz
 „gearbeitet − ausbezahlt“ (z. B. „163,68 − 160,00“), rechts die Überstunden, eine AZK-Auszahlung und der Stand danach.

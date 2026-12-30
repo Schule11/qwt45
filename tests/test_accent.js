@@ -66,7 +66,7 @@ const KEYS = ['standard', 'ozean', 'petrol', 'beere', 'bernstein', 'graphit'];
 
   // Diagrammfarben bleiben fest
   const chart = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--chart-plus').trim());
-  check('Diagrammfarben ändern sich nicht', chart === '#5b45e6', chart);
+  check('Diagrammfarben ändern sich nicht', chart === '#0f6b3c', chart);
 
   // Zurück auf Standard → Schlüssel entfernt
   await page.click('.accent-opt[data-accent="standard"]');

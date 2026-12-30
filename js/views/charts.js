@@ -230,16 +230,15 @@ export function hoursChart(rows, { year, fmt }) {
       const show = () => {
         hl.setAttribute('x', gx);
         // Aufgebaut wie die Rechnung: gearbeitet − ausbezahlt = Überstunden, dann der Stand. Jeder Monat hat dieselben
-        // Zeilen (fehlende Werte: „–“), damit der Kasten beim Antippen gleich hoch bleibt. Plus bleibt ohne Farbe,
-        // denn Grün heißt im Diagramm darüber „ausgeglichen“.
-        const neg = (sec) => (hoursSign(sec) < 0 ? 'neg' : '');
+        // Zeilen (fehlende Werte: „–“), damit der Kasten beim Antippen gleich hoch bleibt. Farbe hat nur das
+        // Ergebnis, wie in der Monatsliste: Plus grün, Minus rot, 0,00 ohne Farbe.
         const none = { value: '–', cls: 'none' };
         showTip(tip, [
           { label: 'Gearbeitet', ...(r ? { value: fmt(r.rec.workedSec) } : none) },
           { label: 'Ausbezahlt', ...(r ? { value: fmt(r.rec.paidSec) } : none) },
-          { label: 'Überstunden', sum: true, ...(r ? { value: fmt(r.diff, true), cls: neg(r.diff) } : none) },
+          { label: 'Überstunden', sum: true, ...(r ? { value: fmt(r.diff, true), cls: ['neg', '', 'pos'][hoursSign(r.diff) + 1] } : none) },
           ...(hasAzk ? [{ label: 'Vom AZK ausbezahlt', ...(r?.azk ? { value: fmt(-r.azk, true) } : none) }] : []),
-          { label: 'Stand danach', ...(r ? { value: fmt(r.balance, true), cls: neg(r.balance) } : none) },
+          { label: 'Stand danach', ...(r ? { value: fmt(r.balance, true) } : none) },
         ], `${MONTHS[i]} ${year}`, r ? '' : 'nicht erfasst');
       };
       shows.push(show);

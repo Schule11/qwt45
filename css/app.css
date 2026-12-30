@@ -47,9 +47,10 @@
   --chart-income: #0f6b3c;
   --chart-expense: #f2949e;
   --chart-grid: #ebe9e4;
-  --chart-plus: #5b45e6;   /* Überstunden: mehr gearbeitet */
-  --chart-minus: #f2949e;  /* weniger gearbeitet */
-  --chart-even: #1a9850;   /* ausgeglichen: schmaler Strich, daher ein kräftiges Grün */
+  /* Überstunden: Grün und Rot wie Einnahmen und Ausgaben, ausgeglichen (schmaler Strich) violett */
+  --chart-plus: #0f6b3c;
+  --chart-minus: #f2949e;
+  --chart-even: #5b45e6;
 
   /* Liquid Glass (iOS 26/27): durchscheinende Flächen für Menüleiste & Knöpfe */
   --glass: rgba(255, 255, 255, 0.7);
@@ -98,9 +99,9 @@
     --chart-income: #1f8a55;
     --chart-expense: #e0607a;
     --chart-grid: #2a2a2d;
-    --chart-plus: #8f87ff;
+    --chart-plus: #1f8a55;
     --chart-minus: #e0607a;
-    --chart-even: #5ad796;
+    --chart-even: #8f87ff;
     --shadow-fab: 0 6px 20px rgba(0, 0, 0, 0.5);
     --glass: rgba(44, 44, 46, 0.72);
     --glass-line: rgba(255, 255, 255, 0.1);
@@ -142,9 +143,9 @@
   --chart-income: #1f8a55;
   --chart-expense: #e0607a;
   --chart-grid: #2a2a2d;
-  --chart-plus: #8f87ff;
+  --chart-plus: #1f8a55;
   --chart-minus: #e0607a;
-  --chart-even: #5ad796;
+  --chart-even: #8f87ff;
   --shadow-fab: 0 6px 20px rgba(0, 0, 0, 0.5);
   --glass: rgba(44, 44, 46, 0.72);
   --glass-line: rgba(255, 255, 255, 0.1);
