@@ -32,6 +32,12 @@ const clean = (s) => (s || '').replace(/\s+/g, ' ').trim();
   })));
   const colorOf = (sel) => page.$eval(sel, (el) => getComputedStyle(el).color);
 
+  // --- Jahr mit Minus: Die Zeilen der Rechnung sind ohne Farbe ---
+  await save([['2026-10', hm(155, 15), 160]]);
+  await show('stunden');
+  const minus = await page.$$eval('#hours-year-card .stat:not(.total) .stat-value', (els) => els.map((e) => [e.textContent, getComputedStyle(e).color]));
+  check('Jahr: „Überstunden im Jahr“ auch bei Minus ohne Farbe', clean(minus[2][0]) === '−4,75 Std.' && minus.every(([, c]) => c === ink.text), JSON.stringify(minus));
+
   // --- Nur ein Monat mit −12 Sekunden: Auch der Stand ist angezeigt 0,00 ---
   await save([['2026-10', hm(152, 46), 152.77]]);
   await show('uebersicht');

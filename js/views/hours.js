@@ -107,7 +107,7 @@ export function render(root) {
     periodNav({ options: yearOptions, value: selectedYear, label: 'Jahr', onChange: (v) => { pickedYear = Number(v); rerender(Math.sign(pickedYear - selectedYear)); } }),
     statRow('Gearbeitet', fmt(y.worked)),
     statRow('Ausbezahlt', fmt(y.paid)),
-    statRow('Überstunden im Jahr', fmt(y.diff, true), hoursSign(y.diff) < 0 ? 'neg' : ''),
+    statRow('Überstunden im Jahr', fmt(y.diff, true)),
     y.azk ? statRow('Vom AZK ausbezahlt', fmt(-y.azk, true)) : null,
     // Stand am Jahresanfang: Überstunden − AZK + Übertrag = Stand
     y.rows.length && y.startOfYear ? statRow(`Übertrag aus ${selectedYear - 1}`, fmt(y.startOfYear, true)) : null,
@@ -173,10 +173,10 @@ function openHoursExport() {
   });
 }
 
-function statRow(label, value, cls = '') {
+function statRow(label, value) {
   return h('div', { class: 'stat' },
     h('span', { class: 'stat-label' }, label),
-    h('span', { class: `stat-value ${cls}` }, value));
+    h('span', { class: 'stat-value' }, value));
 }
 
 /** Erklärung (alle Absätze gleich gesetzt); die Details aus dem Formular stehen hier */
