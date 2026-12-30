@@ -55,9 +55,7 @@ export function balanceCard({ onClick = null, title = null, foot = null } = {}) 
 export function missingHint() {
   const missing = missingMonths();
   if (!missing.length) return null;
-  const text = missing.length === 1
-    ? `${monthLabel(missing[0])} noch nicht erfasst`
-    : `${missing.length} Monate noch nicht erfasst (ab ${monthLabel(missing[0])})`;
+  const text = missing.length === 1 ? `${monthLabel(missing[0])} fehlt noch` : `${missing.length} Monate fehlen noch`;
   return h('button', { type: 'button', class: 'hint-row', id: 'hours-missing', onclick: () => openHoursForm({ month: missing[0] }) },
     icon('clock', 20), h('span', null, text), h('span', { class: 'chevron', 'aria-hidden': 'true' }, '›'));
 }
@@ -98,7 +96,7 @@ export function render(root) {
   if (!state.hours.length) {
     mount(root, h('section', { class: 'card explain-card', style: 'margin-top: var(--gap)' },
       cardHead(null, 'So funktioniert’s'),
-      h('div', { class: 'explain' }, explainText())));
+      h('div', { class: 'explain' }, h('p', null, 'Trag jeden Monat die Zahlen aus deiner Lohnabrechnung ein.'), explainText())));
     return;
   }
 
@@ -110,7 +108,7 @@ export function render(root) {
     statRow('Überstunden im Jahr', fmt(y.diff, true)),
     y.azk ? statRow('Vom AZK ausbezahlt', fmt(-y.azk, true)) : null,
     // Stand am Jahresanfang: Überstunden − AZK + Übertrag = Stand
-    y.rows.length && y.startOfYear ? statRow(`Übertrag aus ${selectedYear - 1}`, fmt(y.startOfYear, true)) : null,
+    y.startOfYear ? statRow(`Übertrag aus ${selectedYear - 1}`, fmt(y.startOfYear, true)) : null,
     h('div', { class: 'stat total' },
       // „bisher“, solange danach noch nichts erfasst ist (auch im Januar für das Vorjahr)
       h('span', { class: 'stat-label' }, selectedYear >= defaultYear() ? 'Stand bisher' : `Stand Ende ${selectedYear}`),
@@ -182,16 +180,11 @@ function statRow(label, value) {
 /** Erklärung (alle Absätze gleich gesetzt); die Details aus dem Formular stehen hier */
 function explainText() {
   return [
-    h('p', null, 'Trag jeden Monat ein: die Stunden, die du tatsächlich gearbeitet hast, '
-      + 'die ausbezahlten Stunden und – falls es welche gab – die Stunden, die vom Arbeitszeitkonto (AZK) ausbezahlt wurden. '
-      + 'Alles steht auf der Lohnabrechnung.'),
-    h('p', null, h('strong', null, 'Überstunden des Monats'), ' = gearbeitet − ausbezahlt. ',
-      h('strong', null, 'Stand'), ' = Übertrag + alle Überstunden − alle AZK-Auszahlungen.'),
-    h('p', null, 'Überstunden abgebaut (Freizeitausgleich)? Dann hast du weniger gearbeitet als ausbezahlt – der Stand sinkt von selbst. '
-      + 'Vom AZK ausbezahlte Stunden gehören ins eigene Feld „Vom AZK ausbezahlt“ (nicht zu „Ausbezahlt“) – auch sie senken den Stand.'),
-    h('p', null, 'Gearbeitet trägst du als Stunden und Minuten ein (z. B. 172:47), ausbezahlt und AZK als '
-      + 'Kommazahl wie auf der Abrechnung (z. B. 172,78). Angezeigt wird alles als Kommazahl mit zwei Nachkommastellen. '
-      + 'Überstunden von vorher: Einstellungen → Überstunden → Übertrag.'),
+    h('p', null, h('strong', null, 'Überstunden'), ' = gearbeitet − ausbezahlt'),
+    h('p', null, h('strong', null, 'Stand'), ' = Übertrag + Überstunden − AZK'),
+    h('p', null, h('strong', null, 'Überstunden abgefeiert?'), ' Dann hast du weniger gearbeitet als ausbezahlt – der Stand sinkt von selbst.'),
+    h('p', null, h('strong', null, 'Vom Arbeitszeitkonto (AZK) ausbezahlt?'), ' Diese Stunden gehören nur in das eigene Feld, nicht zu „Ausbezahlt“.'),
+    h('p', null, h('strong', null, 'Überstunden von früher?'), ' Trag sie in den Einstellungen als Übertrag ein.'),
   ];
 }
 
@@ -210,7 +203,7 @@ function monthList(y) {
       return h('button', { type: 'button', class: 'row hours-row missing', 'aria-label': `${monthLabel(month)}: nicht erfasst – nachtragen`, onclick: () => openHoursForm({ month }) },
         h('div', { class: 'row-main' },
           h('div', { class: 'row-title' }, name),
-          h('div', { class: 'row-sub' }, 'nicht erfasst – antippen zum Nachtragen')),
+          h('div', { class: 'row-sub' }, 'nicht erfasst')),
         h('span', { class: 'amt muted' }, '+'));
     }
     const n = (m) => formatHours(m, { unit: false });
@@ -237,14 +230,14 @@ function monthList(y) {
 
 /**
  * Öffnet das Formular für einen Monat ("JJJJ-MM"). Ohne Monat wird der Monat nach dem zuletzt
- * erfassten vorgeschlagen (eine Lücke öffnet der Hinweis „… noch nicht erfasst“). Gibt es den Monat schon,
+ * erfassten vorgeschlagen (eine Lücke öffnet der Hinweis „… fehlt noch“). Gibt es den Monat schon,
  * wird er bearbeitet. Muss direkt im Klick-Handler aufgerufen werden (Tastatur am iPhone).
  */
 export function openHoursForm({ month = null } = {}) {
   const done = registerForm();
   if (!done) return;
 
-  const st = { month: month || suggestedMonth(currentMonth()), existing: null, dirty: false, saving: false };
+  const st = { month: month || suggestedMonth(currentMonth()), existing: null, typed: [], loaded: [], saving: false };
   const lockMonth = !!(month && hoursFor(month)); // vorhandenen Monat bearbeiten: Monat fest
 
   const title = h('h1', { class: 'sheet-title', id: 'sheet-title' });
@@ -253,18 +246,18 @@ export function openHoursForm({ month = null } = {}) {
   const nowYear = new Date().getFullYear();
   const yearsWithData = state.hours.map((x) => Number(x.month.slice(0, 4)));
   const firstYear = Math.min(nowYear - 3, ...yearsWithData, Number(st.month.slice(0, 4)));
-  const lastYear = Math.max(nowYear + 1, ...yearsWithData);
-  const monthSel = h('select', { class: 'field', id: 'hours-month', 'aria-label': 'Monat', disabled: lockMonth, onchange: onMonthChange },
+  const lastYear = Math.max(nowYear, ...yearsWithData, Number(st.month.slice(0, 4)));
+  const monthSel = h('select', { class: 'field', id: 'hours-month', 'aria-label': 'Monat', onchange: onMonthChange },
     MONTHS.map((name, i) => h('option', { value: String(i + 1).padStart(2, '0') }, name)));
-  const yearSel = h('select', { class: 'field', id: 'hours-year', 'aria-label': 'Jahr', disabled: lockMonth, onchange: onMonthChange },
+  const yearSel = h('select', { class: 'field', id: 'hours-year', 'aria-label': 'Jahr', onchange: onMonthChange },
     Array.from({ length: lastYear - firstYear + 1 }, (_, i) => lastYear - i).map((yy) => h('option', { value: String(yy) }, String(yy))));
 
-  const changed = () => { st.dirty = true; clearError(); updatePreview(); };
+  const changed = () => { clearError(); updatePreview(); };
 
   // Gearbeitet: Stunden und Minuten in zwei Feldern (Zahlentastatur, kein Doppelpunkt nötig)
   const workedH = h('input', {
     class: 'field hours-input', id: 'hours-worked', type: 'text', inputmode: 'numeric', autocomplete: 'off',
-    maxlength: 4, placeholder: '172', 'aria-label': 'Tatsächlich gearbeitet: Stunden',
+    maxlength: 4, placeholder: '0', 'aria-label': 'Gearbeitet: Stunden',
     oninput: () => {
       // "172:47" eingefügt oder am Laptop getippt? Dann auf beide Felder verteilen
       const m = /^(\d{0,4}):(\d{0,2})$/.exec(workedH.value.trim());
@@ -274,19 +267,22 @@ export function openHoursForm({ month = null } = {}) {
   });
   const workedM = h('input', {
     class: 'field hours-input', id: 'hours-worked-min', type: 'text', inputmode: 'numeric', autocomplete: 'off',
-    maxlength: 2, placeholder: '00', 'aria-label': 'Tatsächlich gearbeitet: Minuten',
+    maxlength: 2, placeholder: '00', 'aria-label': 'Gearbeitet: Minuten',
     oninput: changed,
   });
-  // Kommazahl dazu (oder Hinweis bei falschen Minuten) – steht rechts neben der Beschriftung, damit beim Tippen nichts springt
-  const workedEq = h('span', { class: 'worked-eq', 'aria-live': 'polite' });
+  // Rechts neben jeder Beschriftung: bei „Gearbeitet“ die Kommazahl, sonst ein kurzer Hinweis, wenn eine Eingabe
+  // nicht passt – so springt beim Tippen nichts
+  const side = () => h('span', { class: 'lbl-side', 'aria-live': 'polite' });
+  const [workedEq, paidSide, azkSide] = [side(), side(), side()];
+  workedEq.classList.add('worked-eq');
 
   // Ausbezahlt und AZK: Kommazahl wie auf der Lohnabrechnung
   const decimalInput = (id, label, placeholder, enterkeyhint) => h('input', {
     class: 'field hours-input', id, type: 'text', inputmode: 'decimal', autocomplete: 'off', enterkeyhint,
     placeholder, 'aria-label': label, oninput: changed,
   });
-  const paidInput = decimalInput('hours-paid', 'Ausbezahlt in Stunden', 'z. B. 172,78', 'next');
-  const azkInput = decimalInput('hours-azk', 'Vom Arbeitszeitkonto ausbezahlt in Stunden', '0', 'done');
+  const paidInput = decimalInput('hours-paid', 'Ausbezahlt in Stunden', '0,00', 'next');
+  const azkInput = decimalInput('hours-azk', 'Vom Arbeitszeitkonto ausbezahlt in Stunden', '0,00', 'done');
   const preview = h('div', { class: 'hours-preview', 'aria-live': 'polite' });
   const errorBox = h('p', { class: 'form-error', role: 'alert', hidden: true });
   const saveBtn = h('button', { type: 'submit', class: 'btn primary block' }, 'Speichern');
@@ -299,18 +295,19 @@ export function openHoursForm({ month = null } = {}) {
       title,
       saveBtnTop),
     h('div', { class: 'sheet-body' },
-      h('div', { class: 'lbl', style: 'margin-top: 4px' }, 'Monat'),
-      h('div', { class: 'month-pick' }, monthSel, yearSel),
+      // Beim Bearbeiten steht der Monat schon in der Überschrift
+      lockMonth ? null : h('div', { class: 'lbl' }, 'Monat'),
+      lockMonth ? null : h('div', { class: 'month-pick' }, monthSel, yearSel),
 
-      h('div', { class: 'lbl-row' }, h('label', { class: 'lbl', for: 'hours-worked' }, 'Tatsächlich gearbeitet'), workedEq),
+      h('div', { class: 'lbl-row' }, h('label', { class: 'lbl', for: 'hours-worked' }, 'Gearbeitet'), workedEq),
       h('div', { class: 'hm-field' },
         workedH, h('span', { class: 'unit' }, 'Std.'),
         workedM, h('span', { class: 'unit' }, 'Min.')),
 
-      h('label', { class: 'lbl', for: 'hours-paid' }, 'Ausbezahlt'),
+      h('div', { class: 'lbl-row' }, h('label', { class: 'lbl', for: 'hours-paid' }, 'Ausbezahlt'), paidSide),
       h('div', { class: 'unit-field' }, paidInput, h('span', { class: 'unit' }, 'Std.')),
 
-      h('label', { class: 'lbl', for: 'hours-azk' }, 'Vom AZK ausbezahlt'),
+      h('div', { class: 'lbl-row' }, h('label', { class: 'lbl', for: 'hours-azk' }, 'Vom AZK ausbezahlt'), azkSide),
       h('div', { class: 'unit-field' }, azkInput, h('span', { class: 'unit' }, 'Std.')),
 
       preview,
@@ -322,10 +319,16 @@ export function openHoursForm({ month = null } = {}) {
 
   // ---------- Anzeige ----------
 
-  /** Werte des gewählten Monats laden (vorhanden: bearbeiten, sonst neu – schon Getipptes bleibt stehen) */
+  const inputs = [workedH, workedM, paidInput, azkInput];
+
+  /**
+   * Werte des gewählten Monats laden: vorhanden → bearbeiten, sonst neu. Schon Getipptes bleibt stehen und kommt
+   * auch zurück, wenn man zwischendurch einen schon erfassten Monat gewählt hatte.
+   */
   function loadMonth() {
     const rec = hoursFor(st.month);
     const hadExisting = !!st.existing;
+    if (!hadExisting) st.typed = inputs.map((el) => el.value);
     st.existing = rec;
     monthSel.value = st.month.slice(5);
     yearSel.value = st.month.slice(0, 4);
@@ -334,8 +337,10 @@ export function openHoursForm({ month = null } = {}) {
       paidInput.value = hoursToInput(rec.paidSec);
       azkInput.value = rec.azkSec ? hoursToInput(rec.azkSec) : '';
     } else if (hadExisting) {
-      [workedH, workedM, paidInput, azkInput].forEach((el) => { el.value = ''; });
+      inputs.forEach((el, i) => { el.value = st.typed[i]; });
     }
+    // Ausgangswerte: Nur was davon abweicht, muss beim Abbrechen bestätigt werden
+    st.loaded = rec ? inputs.map((el) => el.value) : inputs.map(() => '');
     title.textContent = rec ? `${monthLabel(st.month)} bearbeiten` : 'Monat erfassen';
     deleteBtn.hidden = !rec;
     updatePreview();
@@ -343,7 +348,6 @@ export function openHoursForm({ month = null } = {}) {
 
   function onMonthChange() {
     st.month = `${yearSel.value}-${monthSel.value}`;
-    st.dirty = true;
     clearError();
     loadMonth();
   }
@@ -362,27 +366,33 @@ export function openHoursForm({ month = null } = {}) {
     const mStr = workedM.value.trim();
     workedEq.textContent = worked != null ? `= ${formatHours(worked)}`
       : (mStr && Number(mStr) > 59 ? 'Minuten: 0–59' : '');
-    if (azk == null) {
-      preview.replaceChildren(h('span', { class: 'muted' }, 'Bitte beim AZK eine Kommazahl eingeben (z. B. 10,5) oder das Feld leer lassen.'));
-      return;
-    }
+    // „41,“ ist nur noch nicht fertig getippt – kein Hinweis
+    const wrong = (input, value) => (input.value.trim() && value == null && !/^\d+[.,]$/.test(input.value.trim()) ? 'z. B. 12,50' : '');
+    paidSide.textContent = wrong(paidInput, paid);
+    azkSide.textContent = wrong(azkInput, azk);
     // Die Zeilen stehen von Anfang an da; solange Stunden fehlen, mit „–“
-    const ready = worked != null && paid != null;
+    const ready = worked != null && paid != null && azk != null;
     const diff = ready ? worked - paid : 0;
     const after = ready ? balanceWith(st.month, worked, paid, azk) : 0;
     const row = (label, sec, cls) => h('div', { class: 'kv' }, h('span', null, label),
       h('strong', { class: ready ? cls : 'muted' }, ready ? signedHours(sec) : '–'));
     preview.replaceChildren();
     mount(preview,
-      row(`Überstunden ${MONTHS[Number(st.month.slice(5)) - 1]}`, diff, ['neg', '', 'pos'][hoursSign(diff) + 1]),
+      row('Überstunden', diff, ['neg', '', 'pos'][hoursSign(diff) + 1]),
       azk ? row('Vom AZK ausbezahlt', -azk, '') : null,
-      row(`Stand Ende ${monthLabel(st.month)}`, after, hoursSign(after) < 0 ? 'neg' : ''));
+      row('Stand danach', after, hoursSign(after) < 0 ? 'neg' : ''));
   }
 
-  function showError(msg) {
+  /**
+   * Fehler zeigen und das Feld, um das es geht, gleich auswählen. Auf dem Handy verdeckt dann die Tastatur womöglich
+   * die Meldung unten – darum steht bei einem leeren Feld auch neben der Beschriftung „fehlt noch“ (side).
+   */
+  function showError(msg, field = null, side = null) {
     errorBox.textContent = msg;
     errorBox.hidden = false;
-    errorBox.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    if (side) side.textContent = 'fehlt noch';
+    if (field) field.focus();
+    else errorBox.scrollIntoView({ block: 'center', behavior: 'smooth' });
   }
 
   function clearError() { errorBox.hidden = true; }
@@ -396,17 +406,17 @@ export function openHoursForm({ month = null } = {}) {
     if (worked == null) {
       const typed = workedH.value.trim() || workedM.value.trim();
       showError(typed ? 'Bitte die gearbeitete Zeit als Stunden und Minuten eingeben (Minuten von 0 bis 59), z. B. 172 Std. 47 Min.'
-        : 'Bitte die gearbeiteten Stunden eingeben.');
+        : 'Bitte die gearbeiteten Stunden eingeben.', Number(workedM.value) > 59 ? workedM : workedH, typed ? null : workedEq);
       return;
     }
     if (paid == null) {
       showError(paidInput.value.trim() ? 'Bitte die ausbezahlten Stunden als Kommazahl mit höchstens zwei Nachkommastellen eingeben, z. B. 172,78.'
-        : 'Bitte die ausbezahlten Stunden eingeben.');
+        : 'Bitte die ausbezahlten Stunden eingeben.', paidInput, paidInput.value.trim() ? null : paidSide);
       return;
     }
     const azk = azkValue();
     if (azk == null) {
-      showError('Bitte beim AZK die ausbezahlten Stunden als Kommazahl eingeben, z. B. 10,5 – oder das Feld leer lassen.');
+      showError('Bitte beim AZK die ausbezahlten Stunden als Kommazahl eingeben, z. B. 10,5 – oder das Feld leer lassen.', azkInput);
       return;
     }
     if (worked > MAX_SEC || paid > MAX_SEC || azk > MAX_SEC) { showError('So viele Stunden hat ein Monat nicht. Bitte prüfen.'); return; }
@@ -417,6 +427,7 @@ export function openHoursForm({ month = null } = {}) {
     saveBtnTop.disabled = true;
     try {
       const isNew = !st.existing;
+      pickedYear = Number(st.month.slice(0, 4)); // danach das Jahr zeigen, in dem der Monat steht
       await saveHours(st.month, { workedSec: worked, paidSec: paid, azkSec: azk });
       close();
       toast(`${monthLabel(st.month)} ${isNew ? 'erfasst' : 'gespeichert'} · Stand ${signedHours(hoursBalance().seconds)}`);
@@ -448,7 +459,8 @@ export function openHoursForm({ month = null } = {}) {
   }
 
   async function cancel() {
-    if (st.dirty && !st.saving) {
+    const typed = inputs.some((el, i) => el.value !== st.loaded[i]) || (st.existing && st.typed.some(Boolean));
+    if (typed && !st.saving) {
       const ok = await confirmDialog({
         title: 'Änderungen verwerfen?',
         text: 'Die Eingaben werden nicht gespeichert.',

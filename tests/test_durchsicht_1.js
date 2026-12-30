@@ -148,7 +148,8 @@ const clean = (s) => (s || '').replace(/[  ]/g, ' ').replace(/\s+/g, ' ').tri
 
   // ---------- 3. Texte ----------
   await go('#/stunden', 'Stunden');
-  check('Text: „Alles steht auf der Lohnabrechnung.“', (await page.textContent('#view')).includes('Alles steht auf der Lohnabrechnung.'));
+  const explain = await page.$$eval('.explain p', (els) => els.map((e) => e.textContent).join('|'));
+  check('Text: Erklärung kurz, mit Formel und Übertrag', explain.includes('Überstunden = gearbeitet − ausbezahlt|Stand = Übertrag + Überstunden − AZK|') && explain.includes('in den Einstellungen als Übertrag') && explain.length < 420, `${explain.length} Zeichen`);
   await go('#/einstellungen', 'Einstellungen');
   await page.click('#nav-cat-expense');
   await page.waitForSelector('.sheet .cat-row');

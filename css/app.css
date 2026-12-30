@@ -1356,6 +1356,7 @@ dialog.dlg::backdrop { background: rgba(0, 0, 0, 0.45); }
 
 .chart { position: relative; }
 .chart-box { width: 100%; min-height: 190px; touch-action: pan-y; }
+.chart-box:has(+ .chart-tip) { min-height: 170px; } /* so hoch wie das Stunden-Diagramm: kein Leerraum vor den Werten */
 .chart-svg { display: block; overflow: visible; }
 .chart-grid { stroke: var(--chart-grid); stroke-width: 1; }
 .chart-base { stroke: var(--line); stroke-width: 1; }
@@ -1380,7 +1381,7 @@ dialog.dlg::backdrop { background: rgba(0, 0, 0, 0.45); }
 
 /* Werte zum Diagramm: Der Kasten ragt 10 px über, damit Text und Zahlen mit denen der anderen Kästen fluchten */
 .chart-tip {
-  margin: 8px -10px 0; padding: 10px; border-radius: 14px;
+  margin: 14px -10px 0; padding: 10px; border-radius: 14px;
   background: var(--surface-2);
   font-size: 15.5px; color: var(--text);
 }
@@ -1411,6 +1412,12 @@ dialog.dlg::backdrop { background: rgba(0, 0, 0, 0.45); }
 
 .hours-row .row-main { min-width: 0; }
 .hours-row .row-sub { white-space: normal; display: block; }
+/* Links und rechts gleich gesetzt: Monat neben den Überstunden, Rechnung neben der ersten kleinen Zeile */
+.hours-row:not(.missing) { align-items: flex-start; }
+.hours-row:not(.missing) :is(.row-title, .amt) { font-size: 17px; line-height: 24px; }
+.hours-row:not(.missing) .row-sub { font-variant-numeric: tabular-nums; }
+.hours-row:not(.missing) :is(.row-sub, .hours-azk, .hours-balance) { font-size: 13.5px; line-height: 20px; margin: 0; }
+.hours-row .hours-amts { gap: 0; }
 #hours-add + .card { margin-top: var(--gap); }
 .hours-amts { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; }
 .hours-amts .amt { font-size: 17px; }
@@ -1430,8 +1437,9 @@ dialog.dlg::backdrop { background: rgba(0, 0, 0, 0.45); }
 .month-pick .field:disabled { opacity: 0.7; }
 .hours-input { font-size: 22px; font-weight: 650; font-variant-numeric: tabular-nums; }
 .hm-field { display: grid; grid-template-columns: minmax(0, 1.4fr) auto minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+.sheet-body > .lbl:first-child, .sheet-body > .lbl-row:first-child > .lbl { margin-top: 4px; }
 .lbl-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-.worked-eq { margin-right: 2px; font-size: 15px; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lbl-side { margin-right: 2px; font-size: 15px; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 .hours-preview {
   margin-top: 18px;

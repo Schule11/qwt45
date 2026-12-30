@@ -83,8 +83,8 @@ const clean = (s) => (s || '').replace(/ /g, ' ').trim();
   await fillMonth({ worked: '150', paid: '160' });
   const after = await layout();
   const height1 = await page.$eval('.hours-preview', (e) => e.offsetHeight);
-  check('Vorschau: Zeilen von Anfang an, Kasten bleibt gleich hoch', /^Überstunden \S+ –\|Stand Ende \S+ \d{4} –$/.test(box0) && (await kv()).includes('−10,00 Std.|Stand Ende') && height0 === height1, `${box0} → ${await kv()}, ${height0} → ${height1}`);
-  check('Formular aufgeräumt', before.hints === 0 && before.labels === 'Monat|Tatsächlich gearbeitet|Ausbezahlt|Vom AZK ausbezahlt', JSON.stringify(before));
+  check('Vorschau: Zeilen von Anfang an, Kasten bleibt gleich hoch', box0 === 'Überstunden –|Stand danach –' && (await kv()).includes('−10,00 Std.|Stand danach') && height0 === height1, `${box0} → ${await kv()}, ${height0} → ${height1}`);
+  check('Formular aufgeräumt', before.hints === 0 && before.labels === 'Monat|Gearbeitet|Ausbezahlt|Vom AZK ausbezahlt', JSON.stringify(before));
   check('Beim Tippen springt nichts', before.top === after.top && clean(await page.textContent('.worked-eq')) === '= 150,00 Std.', `${before.top} → ${after.top}`);
   await saveSheet();
   check('Stand mit Minus-Monat', (await balance()) === '+2,50 Std.', await balance());
@@ -96,7 +96,7 @@ const clean = (s) => (s || '').replace(/ /g, ' ').trim();
   await fillMonth({ month: gapMonth, worked: '165', paid: '160' });
   await saveSheet();
   check('Stand mit drittem Monat', (await balance()) === '+7,50 Std.', await balance());
-  check('Hinweis auf fehlenden Monat', clean(await page.textContent('#hours-missing')).includes('noch nicht erfasst'), clean(await page.textContent('#hours-missing')));
+  check('Hinweis auf fehlenden Monat', clean(await page.textContent('#hours-missing')).includes('fehlt noch'), clean(await page.textContent('#hours-missing')));
   check('Fehlender Monat in der Liste', (await page.$$('.hours-row.missing')).length === 1);
   await page.screenshot({ path: path.join(SHOTS, '12-stunden.png'), fullPage: true });
 
@@ -122,14 +122,13 @@ const clean = (s) => (s || '').replace(/ /g, ' ').trim();
   await fillMonth({ month: prev });
   check('Vorhandener Monat wird geladen', (await page.inputValue('#hours-worked')) === '172' && (await page.inputValue('#hours-worked-min')) === '30'
     && (await page.textContent('#sheet-title')).includes('bearbeiten'));
-  await page.click('.sheet .sheet-bar .round-btn:first-child');
-  await page.click('dialog .btn.danger');
+  await page.click('.sheet .sheet-bar .round-btn:first-child'); // nichts geändert → keine Rückfrage
   await page.waitForSelector('.sheet', { state: 'detached' });
 
   // Bearbeiten über die Liste: Monat fest, Wert ändern
   await page.click(`.hours-row:not(.missing) >> nth=1`); // zweitneuester = Vormonat
   await page.waitForSelector('#hours-worked');
-  check('Bearbeiten: Monat gesperrt', await page.$eval('#hours-month', (e) => e.disabled));
+  check('Bearbeiten: Monat nur in der Überschrift', !(await page.$('#hours-month')) && (await page.textContent('#sheet-title')).includes('bearbeiten'));
   check('Bearbeiten: ohne Hinweistexte', (await page.$$('.sheet .hint')).length === 0);
   check('Bearbeiten: Werte geladen', (await page.inputValue('#hours-paid')) === '160,00');
   await page.fill('#hours-worked', '170');

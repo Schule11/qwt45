@@ -71,7 +71,7 @@ const clean = (s) => (s || '').replace(/ /g, ' ').trim();
   // 2. Oktober dazu – September ist jetzt eine Lücke, November weiterhin nicht gemeldet
   await addMonth('2026-10');
   s = await state();
-  check('Lücke: Hinweis', s.hint && s.hint.includes('September 2026 noch nicht erfasst'), String(s.hint));
+  check('Lücke: Hinweis', s.hint && s.hint.includes('September 2026 fehlt noch'), String(s.hint));
   check('Lücke: genau eine Zeile (September)', s.missingRows.length === 1 && s.missingRows[0] === 'September', s.missingRows.join(', '));
   check('Übersicht: Hinweis bei Lücke', await overviewHint());
   sug = await suggestion();
@@ -97,7 +97,7 @@ const clean = (s) => (s || '').replace(/ /g, ' ').trim();
   // 4. Lücke über den Jahreswechsel: Dezember 2025 und Februar 2026 → nur Januar 2026 fehlt
   await addMonth('2025-12');
   s = await state();
-  check('Jahr 2026: Hinweis nennt die Lücken (Jan–Jul 2026)', s.hint && s.hint.includes('7 Monate noch nicht erfasst (ab Januar 2026)'), String(s.hint));
+  check('Jahr 2026: Hinweis nennt die Lücken (Jan–Jul 2026)', s.hint && s.hint.includes('7 Monate fehlen noch'), String(s.hint));
   await page.screenshot({ path: path.join(SHOTS, 'gaps-jahr.png'), fullPage: true });
 
   check('Keine Fehler in der Konsole', errors.length === 0, errors.join(' | '));

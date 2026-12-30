@@ -3,7 +3,7 @@
 import { categoryName } from './data.js';
 import { yearReport } from './yearReport.js';
 import { formatMoney, formatSigned, formatBalance, formatDate, todayISO, monthLabel, MONTHS } from './format.js';
-import { hoursRows, startBalance, formatHours, hoursToInput } from './hours.js';
+import { hoursRows, hoursYear, startBalance, formatHours, hoursToInput } from './hours.js';
 import { Pdf } from './pdf.js';
 
 // ---------- CSV ----------
@@ -264,9 +264,22 @@ export function hoursPdf() {
     pdf.text('Übertrag', M, y, { size: 10, color: GREY });
     pdf.text(fmt(startBalance(), true), cols[4], y, { size: 10, align: 'right' });
   }
+  // Platz für die Zeile, eine neue Jahreszahl davor und die Summe danach – sonst neue Seite
+  const endsYear = (i) => rows[i + 1]?.month.slice(0, 4) !== rows[i].month.slice(0, 4);
+  // Summe unter jedem Jahr mit mehr als einem Monat
+  const yearSum = (yy) => {
+    const s = hoursYear(yy);
+    if (s.rows.length < 2) return;
+    y += 5;
+    pdf.line(M, y, R, y, { color: LIGHT });
+    y += 13;
+    pdf.text(`Summe ${yy}`, M, y, { size: 10, bold: true });
+    [fmt(s.worked), fmt(s.paid), fmt(s.diff, true), s.azk ? fmt(-s.azk, true) : '–'].forEach((t, i) => pdf.text(t, cols[i], y, { size: 10, bold: true, align: 'right', color: t === '–' ? GREY : [0, 0, 0] }));
+    y += 4;
+  };
   let year = null;
-  for (const r of rows) {
-    if (y + 18 > BOTTOM) { pdf.addPage(); y = M; tableHead(); year = null; }
+  for (const [i, r] of rows.entries()) {
+    if (y + 15 + (r.month.slice(0, 4) !== year ? 18 : 0) + (endsYear(i) ? 24 : 0) > BOTTOM) { pdf.addPage(); y = M; tableHead(); year = null; }
     if (r.month.slice(0, 4) !== year) {
       year = r.month.slice(0, 4);
       y += 18;
@@ -280,6 +293,7 @@ export function hoursPdf() {
     pdf.text(r.azk ? fmt(-r.azk, true) : '–', cols[3], y, { size: 10, align: 'right', color: r.azk ? [0, 0, 0] : GREY });
     pdf.text(fmt(r.balance, true), cols[4], y, { size: 10, bold: true, align: 'right' });
     y += 2;
+    if (endsYear(i)) yearSum(Number(r.month.slice(0, 4)));
   }
   if (!rows.length) {
     y += 24;

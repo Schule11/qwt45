@@ -178,7 +178,7 @@ const isEven = (r) => hoursSign(r.diff) === 0;
  * Säulen nach oben (Überstunden) oder unten (weniger gearbeitet als ausbezahlt). Werte in Sekunden.
  * rows: erfasste Monate des Jahres [{ month, diff, azk, balance, rec }]; fmt: Minuten → Text.
  * Die Säule zeigt die Überstunden des Monats (gearbeitet − ausbezahlt); die AZK-Auszahlung steht im Detail.
- * Ausgeglichene Monate (angezeigt 0,00 Std.) bekommen einen schmalen grünen Strich auf der Nulllinie – so
+ * Ausgeglichene Monate (angezeigt 0,00 Std.) bekommen einen schmalen violetten Strich auf der Nulllinie – so
  * unterscheiden sie sich von nicht erfassten, die leer bleiben. Kleine Abweichungen sind mindestens so hoch wie er.
  */
 export function hoursChart(rows, { year, fmt }) {
@@ -201,7 +201,7 @@ export function hoursChart(rows, { year, fmt }) {
     for (let v = lo; v <= hi + 1e-9; v += step) {
       svg.append(svgEl('line', { x1: pad.l, x2: W - pad.r, y1: y(v), y2: y(v), class: Math.abs(v) < 1e-9 ? 'chart-base' : 'chart-grid' }));
       const t = svgEl('text', { x: pad.l - 6, y: y(v) + 4, 'text-anchor': 'end', class: 'chart-tick' });
-      t.textContent = num.format(v);
+      t.textContent = num.format(v).replace('-', '−');
       svg.append(t);
     }
     const gw = iw / 12;

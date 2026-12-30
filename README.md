@@ -112,7 +112,7 @@ Unten in der Menüleiste auf **Stunden** tippen. Auf diesem Bildschirm erfasst d
    - die Stunden, die **vom Arbeitszeitkonto (AZK) ausbezahlt** wurden, ebenfalls als Kommazahl – steht auf der
      Lohnabrechnung als eigener Posten „AZK“; leer lassen, wenn nichts ausbezahlt wurde.
    Die App schlägt den Monat nach dem zuletzt erfassten vor. Eine Lücke schlägt sie nicht vor (sie kann
-   gewollt sein); nachtragen geht über den Hinweis „… noch nicht erfasst“.
+   gewollt sein); nachtragen geht über den Hinweis „… fehlt noch“.
 2. Schon beim Tippen zeigt das Formular die **Überstunden des Monats**, die **AZK-Auszahlung** und den **Stand danach**.
 
 So rechnet die App:
@@ -139,13 +139,14 @@ seine Rechnung) und alle Monate – je Monat kurz
 „gearbeitet − ausbezahlt“ (z. B. „163,68 − 160,00“), rechts die Überstunden, eine AZK-Auszahlung und der Stand danach.
 Ganz unten steht **„So rechnet die App“** – eingeklappt, ein Tipp auf die Überschrift klappt die Erklärung auf.
 Das Jahr wechselst du mit ‹ › wie unter Finanzen. Angezeigt wird zuerst das Jahr des zuletzt erfassten Monats – im
-Januar also noch das Vorjahr, bis du den ersten Monat des neuen Jahres erfasst hast. **Fehlt ein Monat zwischen
+Januar also noch das Vorjahr, bis du den ersten Monat des neuen Jahres erfasst hast; nach dem Speichern das Jahr des
+gespeicherten Monats. **Fehlt ein Monat zwischen
 zwei erfassten Monaten** (Lücke), erscheint ein Hinweis – auch auf der Übersicht; ein Tipp darauf öffnet genau diesen Monat.
 Monate nach dem zuletzt erfassten meldet die App nicht – die trägst du ja oft erst später nach. Einen Monat korrigierst oder löschst
 du, indem du ihn in der Liste antippst.
 
 **Export:** Im Kasten „Aktueller Stand“ unten rechts **Exportieren** (wie unter Finanzen → Jahr): alle Monate mit
-Überstunden, AZK-Auszahlung und Stand als **PDF** (z. B. für ein Gespräch mit dem Arbeitgeber) oder **CSV**.
+Überstunden, AZK-Auszahlung und Stand als **PDF** (mit Summe je Jahr, z. B. für ein Gespräch mit dem Arbeitgeber) oder **CSV**.
 
 ## 4. Backup (bitte regelmäßig!)
 

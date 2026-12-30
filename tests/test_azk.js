@@ -39,9 +39,9 @@ const flat = (s) => clean(s).replace(/ /g, ''); // Texte ohne Leerzeichen vergle
   // Oktober: 172,5 gearbeitet, 160 ausbezahlt, 10 vom AZK → Überstunden +12,5, Stand +2,5
   await month({ ym: '2026-10', worked: '172:30', paid: '160', azk: '10' });
   const prev = clean(await page.textContent('.hours-preview'));
-  check('Vorschau: Überstunden', flat(prev).includes(flat('Überstunden Oktober +12,50 Std.')), prev);
+  check('Vorschau: Überstunden', flat(prev).includes(flat('Überstunden +12,50 Std.')), prev);
   check('Vorschau: AZK', flat(prev).includes(flat('Vom AZK ausbezahlt −10,00 Std.')), prev);
-  check('Vorschau: Stand', flat(prev).includes(flat('Stand Ende Oktober 2026 +2,50 Std.')), prev);
+  check('Vorschau: Stand', flat(prev).includes(flat('Stand danach +2,50 Std.')), prev);
   await page.screenshot({ path: path.join(SHOTS, '30-azk-formular.png') });
   await save();
   check('Stand nach Oktober', (await balance()) === '+2,50 Std.', await balance());
@@ -70,7 +70,7 @@ const flat = (s) => clean(s).replace(/ /g, ''); // Texte ohne Leerzeichen vergle
   await page.waitForSelector('#hours-azk');
   check('AZK beim Bearbeiten geladen', (await page.inputValue('#hours-azk')) === '10,00');
   await page.fill('#hours-azk', 'abc');
-  check('Ungültiger AZK: Hinweis in der Vorschau', clean(await page.textContent('.hours-preview')).includes('Bitte beim AZK eine Kommazahl'));
+  check('Ungültiger AZK: Hinweis am Feld', (await page.$$eval('.lbl-side', (els) => els.map((e) => e.textContent).at(-1))) === 'z. B. 12,50');
   await page.click('.sheet .round-btn.confirm');
   check('Ungültiger AZK: Fehler beim Speichern', clean(await page.textContent('.form-error')).includes('AZK'));
   await page.fill('#hours-azk', '12,5');

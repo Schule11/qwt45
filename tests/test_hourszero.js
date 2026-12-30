@@ -94,7 +94,7 @@ const clean = (s) => (s || '').replace(/\s+/g, ' ').trim();
   const coloured = texts.filter((t) => Math.max(...t.rgb) - Math.min(...t.rgb) > 0.1);
   const values = texts.filter((t) => /^[+-]?[\d.]+,\d\d( Std\.)?$/.test(t.text));
   check('PDF: keine farbigen Texte', texts.length > 40 && coloured.length === 0, `${texts.length} Texte, farbig: ${coloured.map((t) => t.text).join(' ')}`);
-  check('PDF: alle Zahlen schwarz', values.length === 30 && values.every((t) => t.rgb.every((c) => c === 0)) && values.some((t) => t.text === '-4,75') && values.some((t) => t.text === '-5,00'), `${values.length} Zahlen`);
+  check('PDF: alle Zahlen schwarz', values.length === 34 && values.every((t) => t.rgb.every((c) => c === 0)) && values.some((t) => t.text === '-4,75') && values.some((t) => t.text === '-5,00'), `${values.length} Zahlen`);
 
   check('Keine Fehler', errors.length === 0, errors.join(' | '));
   await browser.close();

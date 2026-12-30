@@ -74,7 +74,7 @@ const clean = (s) => (s || '').replace(/ /g, ' ').replace(/\s+/g, ' ').trim();
   check('8:56 wird als 8,93 Std. angezeigt', clean(await page.textContent('.worked-eq')) === '= 8,93 Std.', clean(await page.textContent('.worked-eq')));
   await page.fill('#hours-paid', '8,93');
   const pv = clean(await page.textContent('.hours-preview')).replace(/ /g, '');
-  check('Überstunden 8:56 − 8,93 → 0', pv.includes('ÜberstundenNovember0,00Std.'), pv);
+  check('Überstunden 8:56 − 8,93 → 0', pv.includes('Überstunden0,00Std.'), pv);
   // Minuten über 59 werden abgefangen
   await page.fill('#hours-worked-min', '75');
   check('Minuten > 59: Hinweis', clean(await page.textContent('.worked-eq')).includes('0–59'));
