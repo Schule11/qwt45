@@ -9,8 +9,9 @@ import * as overview from './views/overview.js';
 import * as finances from './views/finances.js';
 import * as settings from './views/settings.js';
 import * as hours from './views/hours.js';
+import { newDay } from './views/report.js';
 import { runRecurring } from './recurring.js';
-import { formatSigned } from './format.js';
+import { formatSigned, todayISO } from './format.js';
 import { swap, between, placeTab } from './motion.js';
 
 const routes = {
@@ -76,10 +77,16 @@ async function boot() {
   window.addEventListener('hashchange', () => render());
   onChange(() => render({ keepScroll: true }));
 
-  // Daueraufträge: fällige Zahlungen buchen – jetzt und bei jeder Rückkehr in die App
+  // Daueraufträge: fällige Zahlungen buchen – jetzt und bei jeder Rückkehr in die App. An einem neuen Tag auch neu
+  // anzeigen: Sonst stünde nach einer Nacht im Hintergrund auf der Übersicht noch der alte Monat.
+  let day = todayISO();
   bookDuePayments();
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') bookDuePayments();
+    if (document.visibilityState !== 'visible') return;
+    bookDuePayments();
+    const before = day;
+    day = todayISO();
+    if (day !== before) { newDay(before); render({ keepScroll: true }); }
   });
 
   // Großer Plus-Button: Formular sofort öffnen (ohne Verzögerung, wegen iPhone-Tastatur)

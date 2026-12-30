@@ -64,6 +64,16 @@ export function showYear(year) {
   location.hash = '#/finanzen/jahr';
 }
 
+/**
+ * Neuer Tag, während die App offen war (before = Datum davor): Wer den aktuellen Monat oder das aktuelle Jahr
+ * ansah, sieht jetzt den neuen. Eine andere Auswahl bleibt.
+ */
+export function newDay(before) {
+  const now = todayISO();
+  if (view.month === before.slice(0, 7)) view.month = now.slice(0, 7);
+  if (view.year === Number(before.slice(0, 4))) view.year = Number(now.slice(0, 4));
+}
+
 // ---------- Bausteine ----------
 
 const CATEGORY_CARD = {
@@ -148,7 +158,7 @@ export function renderMonth(root, rerender) {
     categoryCard(r, filter, 'income'),
     h('p', { style: 'text-align:center; margin: 8px 0 0' },
       h('button', { type: 'button', class: 'btn-text', onclick: () => showBookings({ month: view.month }) },
-        `Alle ${r.bookings.length} Buchungen im ${monthLabel(view.month)}`)),
+        `${r.bookings.length === 1 ? '1 Buchung' : `Alle ${r.bookings.length} Buchungen`} im ${monthLabel(view.month)}`)),
   );
 }
 

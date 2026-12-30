@@ -1,7 +1,9 @@
 # Tests
 
 Automatische Prüfungen der App: Rechnen, alle Abläufe im Browser (Playwright mit Chromium,
-iPhone-Größe) und Messungen der Gestaltung. Zuletzt alle bestanden mit Version 1.21.0.
+iPhone-Größe) und Messungen der Gestaltung. Zuletzt alle bestanden mit Version 1.24.1.
+Alle Beträge, Stunden und Beschreibungen in den Tests sind erfunden – das Repository ist öffentlich, echte Zahlen gehören
+nicht hinein.
 
 ## Ausführen
 
@@ -59,6 +61,7 @@ gerade hinausgleitet; die Bewegung selbst prüfen `test_motion.js` und `test_sal
 | `test_hoursform.js` | Monat erfassen im Detail: Getipptes bleibt beim Monatswechsel, Rückfrage, Hinweise am Feld, Jahr nach dem Speichern; leeres Jahr, Ausrichtung der Liste, Jahressummen im PDF |
 | `test_azk.js` | AZK-Auszahlung: Vorschau, Stand, Monatsliste, Jahr, CSV/PDF, alte und neue Backups |
 | `test_recurring.js` | Daueraufträge: anlegen, nachtragen, von selbst buchen, ändern, beenden, löschen |
+| `test_newyear.js` | Jahreswechsel, während die App offen ist (mit und ohne fälligen Dauerauftrag); 0,00 € ohne Vorzeichen und Farbe; „1 Buchung“ in der Einzahl |
 | `test_catlist.js` | Kategorie-Auswahl im Formular (zuletzt benutzte oben) |
 | `test_migration.js` | Übernahme von Daten älterer Versionen (Minuten → Sekunden) |
 | `test_caticons.js` | Kategorie-Symbole: Auswahl, Vorschlag nach Name, Anzeige |

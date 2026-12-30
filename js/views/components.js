@@ -47,16 +47,16 @@ export function bookingRow(b, { withYear = false, icons = true } = {}) {
   h('div', { class: `amt ${b.type}` }, formatSigned(b.amountCents, b.type)));
 }
 
-/** Einnahmen / Ausgaben / Saldo als Block; key (z. B. "month") kennzeichnet die Werte (data-k) */
+/** Einnahmen / Ausgaben / Saldo als Block; key (z. B. "month") kennzeichnet die Werte (data-k). 0,00 € ist überall ohne Farbe */
 export function statBlock(sums, { key = null } = {}) {
   const k = (name) => (key ? `${key}-${name}` : null);
   return [
     h('div', { class: 'stat' },
       h('span', { class: 'stat-label' }, 'Einnahmen'),
-      h('span', { class: 'stat-value pos', 'data-k': k('income') }, formatSigned(sums.income, 'income'))),
+      h('span', { class: `stat-value${sums.income ? ' pos' : ''}`, 'data-k': k('income') }, formatSigned(sums.income, 'income'))),
     h('div', { class: 'stat' },
       h('span', { class: 'stat-label' }, 'Ausgaben'),
-      h('span', { class: 'stat-value neg', 'data-k': k('expense') }, formatSigned(sums.expense, 'expense'))),
+      h('span', { class: `stat-value${sums.expense ? ' neg' : ''}`, 'data-k': k('expense') }, formatSigned(sums.expense, 'expense'))),
     h('div', { class: 'stat total' },
       h('span', { class: 'stat-label' }, 'Saldo'),
       h('span', { class: `stat-value ${saldoClass(sums.balance)}`.trim(), 'data-k': k('balance') }, formatBalance(sums.balance))),

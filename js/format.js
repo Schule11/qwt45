@@ -22,8 +22,9 @@ export function formatBalanceWhole(cents) {
   return (euros > 0 ? '+' : '−') + eurWhole.format(Math.abs(euros));
 }
 
-/** Mit Vorzeichen je nach Typ: Einnahme "+12,00 €", Ausgabe "−12,00 €" */
+/** Mit Vorzeichen je nach Typ: Einnahme "+12,00 €", Ausgabe "−12,00 €" bzw. "0,00 €" */
 export function formatSigned(cents, type) {
+  if (!cents) return formatMoney(0);
   return (type === 'income' ? '+' : '−') + formatMoney(Math.abs(cents));
 }
 
