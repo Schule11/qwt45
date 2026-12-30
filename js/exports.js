@@ -225,7 +225,7 @@ export function hoursCsv() {
   return csvFile(rows, `haushaltsbuch-ueberstunden-${todayISO()}.csv`);
 }
 
-/** Übersicht aller Monate als PDF (z. B. für ein Gespräch mit dem Arbeitgeber) */
+/** Übersicht aller Monate als PDF (z. B. für ein Gespräch mit dem Arbeitgeber) – alle Werte schwarz, das Vorzeichen genügt */
 export function hoursPdf() {
   const rows = hoursRows();
   const pdf = new Pdf();
@@ -247,7 +247,7 @@ export function hoursPdf() {
   const balance = last ? last.balance : startBalance();
   pdf.rect(M, y, R - M, 40, { fill: [0.955, 0.95, 0.94] });
   pdf.text(last ? `Stand nach ${monthLabel(last.month)}` : 'Stand', M + 12, y + 25, { size: 11, bold: true });
-  pdf.text(formatHours(balance, { signed: true }), R - 12, y + 25, { size: 13, bold: true, align: 'right', color: balance < 0 ? RED : [0, 0, 0] });
+  pdf.text(formatHours(balance, { signed: true }), R - 12, y + 25, { size: 13, bold: true, align: 'right' });
   y += 40;
 
   const tableHead = () => {
@@ -277,9 +277,9 @@ export function hoursPdf() {
     pdf.text(MONTHS[Number(r.month.slice(5)) - 1], M, y, { size: 10 });
     pdf.text(fmt(r.rec.workedSec), cols[0], y, { size: 10, align: 'right' });
     pdf.text(fmt(r.rec.paidSec), cols[1], y, { size: 10, align: 'right' });
-    pdf.text(fmt(r.diff, true), cols[2], y, { size: 10, align: 'right', color: r.diff < 0 ? RED : [0, 0, 0] });
-    pdf.text(r.azk ? fmt(-r.azk, true) : '–', cols[3], y, { size: 10, align: 'right', color: r.azk ? RED : GREY });
-    pdf.text(fmt(r.balance, true), cols[4], y, { size: 10, bold: true, align: 'right', color: r.balance < 0 ? RED : [0, 0, 0] });
+    pdf.text(fmt(r.diff, true), cols[2], y, { size: 10, align: 'right' });
+    pdf.text(r.azk ? fmt(-r.azk, true) : '–', cols[3], y, { size: 10, align: 'right', color: r.azk ? [0, 0, 0] : GREY });
+    pdf.text(fmt(r.balance, true), cols[4], y, { size: 10, bold: true, align: 'right' });
     if (note) {
       y += 11;
       pdf.text(note, M + 8, y, { size: 8, color: GREY, maxWidth: R - M - 8 });

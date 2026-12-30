@@ -55,6 +55,7 @@ gerade hinausgleitet; die Bewegung selbst prüfen `test_motion.js` und `test_sal
 | `test_separation.js` | Getrennt von der Hundeschule-App am selben Ort: eigene Datenbank, eigener Cache (Version und Dateiliste aus `sw.js`) |
 | `test_core.js` | Grundablauf: Buchungen anlegen, Liste, Filter, Bearbeiten, Monat und Jahr, Ring, Export, Backup |
 | `test_hours.js` | Überstunden: Monat erfassen, Vorschlag, Lücke, Bearbeiten, Löschen, Übertrag, Export, zweites Gerät |
+| `test_hourszero.js` | Farben der Stunden: angezeigte 0,00 Std. ohne Plus- oder Minusfarbe; PDF der Überstunden ganz in Schwarz |
 | `test_azk.js` | AZK-Auszahlung: Vorschau, Stand, Monatsliste, Jahr, CSV/PDF, alte und neue Backups |
 | `test_recurring.js` | Daueraufträge: anlegen, nachtragen, von selbst buchen, ändern, beenden, löschen |
 | `test_catlist.js` | Kategorie-Auswahl im Formular (zuletzt benutzte oben) |

@@ -6,7 +6,7 @@
 
 import { h } from '../ui.js';
 import { formatMoney, formatBalance, formatSignedWhole, MONTHS, saldoClass } from '../format.js';
-import { roundedHours } from '../hours.js';
+import { hoursSign } from '../hours.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const svgEl = (tag, attrs = {}) => {
@@ -172,7 +172,7 @@ export function monthlyChart(months, { year, onOpen = null }) {
 // ---------- Überstunden pro Monat ----------
 
 const THIN = 3; // px: Höhe des Strichs und kleinste Säule
-const isEven = (r) => roundedHours(r.diff) === 0;
+const isEven = (r) => hoursSign(r.diff) === 0;
 
 /**
  * Säulen nach oben (Überstunden) oder unten (weniger gearbeitet als ausbezahlt). Werte in Sekunden.
@@ -232,7 +232,7 @@ export function hoursChart(rows, { year, fmt }) {
         // Aufgebaut wie die Rechnung: gearbeitet − ausbezahlt = Überstunden, dann der Stand. Jeder Monat hat dieselben
         // Zeilen (fehlende Werte: „–“), damit der Kasten beim Antippen gleich hoch bleibt. Plus bleibt ohne Farbe,
         // denn Grün heißt im Diagramm darüber „ausgeglichen“.
-        const neg = (sec) => (roundedHours(sec) < 0 ? 'neg' : '');
+        const neg = (sec) => (hoursSign(sec) < 0 ? 'neg' : '');
         const none = { value: '–', cls: 'none' };
         showTip(tip, [
           { label: 'Gearbeitet', ...(r ? { value: fmt(r.rec.workedSec) } : none) },

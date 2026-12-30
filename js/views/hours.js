@@ -5,7 +5,7 @@ import { h, mount, icon, toast, confirmDialog, alertDialog, choiceDialog } from 
 import { state, saveHours, deleteHours } from '../data.js';
 import { MONTHS, monthLabel, todayISO } from '../format.js';
 import {
-  formatHours, hoursToInput, parseHours, parseHM, splitHM, hoursFor, hoursBalance, hoursYear, hoursYears,
+  formatHours, hoursSign, hoursToInput, parseHours, parseHM, splitHM, hoursFor, hoursBalance, hoursYear, hoursYears,
   missingMonths, suggestedMonth, previousRecord, balanceWith, startBalance,
 } from '../hours.js';
 import { hoursCsv, hoursPdf } from '../exports.js';
@@ -47,8 +47,8 @@ export function balanceCard({ onClick = null, title = null, foot = null } = {}) 
     : ['Noch kein Monat erfasst'];
   return tapCard({ onClick, className: 'hours-card', id: 'ov-hours', label: 'Aktueller Stand' },
     // Symbol nur auf der Übersicht (dort ist der Kasten antippbar)
-    cardHead(onClick ? 'clock' : null, title || (b.seconds < 0 ? 'Minusstunden' : 'Überstunden'), { chevron: !!onClick }),
-    h('span', { class: `hours-big${b.seconds < 0 ? ' neg' : ''}`, 'data-k': 'hours-balance' }, signedHours(b.seconds)),
+    cardHead(onClick ? 'clock' : null, title || (hoursSign(b.seconds) < 0 ? 'Minusstunden' : 'Überstunden'), { chevron: !!onClick }),
+    h('span', { class: `hours-big${hoursSign(b.seconds) < 0 ? ' neg' : ''}`, 'data-k': 'hours-balance' }, signedHours(b.seconds)),
     lines.map((t) => h('span', { class: 'hours-sub' }, t)),
     foot ? h('div', { class: 'card-foot' }, foot) : null);
 }
@@ -109,12 +109,12 @@ export function render(root) {
     periodNav({ options: yearOptions, value: selectedYear, label: 'Jahr', onChange: (v) => { pickedYear = Number(v); rerender(Math.sign(pickedYear - selectedYear)); } }),
     statRow('Gearbeitet', fmt(y.worked)),
     statRow('Ausbezahlt', fmt(y.paid)),
-    statRow('Überstunden im Jahr', fmt(y.diff, true), y.diff < 0 ? 'neg' : ''),
+    statRow('Überstunden im Jahr', fmt(y.diff, true), hoursSign(y.diff) < 0 ? 'neg' : ''),
     y.azk ? statRow('Vom AZK ausbezahlt', fmt(-y.azk, true), 'neg') : null,
     h('div', { class: 'stat total' },
       // „bisher“, solange danach noch nichts erfasst ist (auch im Januar für das Vorjahr)
       h('span', { class: 'stat-label' }, selectedYear >= defaultYear() ? 'Stand bisher' : `Stand Ende ${selectedYear}`),
-      h('span', { class: `stat-value${y.endOfYear < 0 ? ' neg' : ''}` }, fmt(y.endOfYear, true))),
+      h('span', { class: `stat-value${hoursSign(y.endOfYear) < 0 ? ' neg' : ''}` }, fmt(y.endOfYear, true))),
     y.rows.length && y.startOfYear
       ? h('p', { class: 'hint', style: 'margin-bottom: 0' }, `Stand zu Jahresbeginn: ${fmt(y.startOfYear, true)}`)
       : null);
@@ -231,7 +231,7 @@ function monthList(y) {
       h('div', { class: 'row-sub' }, sub),
       row.rec.note ? h('div', { class: 'row-sub' }, row.rec.note) : null),
     h('div', { class: 'hours-amts' },
-      h('span', { class: `amt ${row.diff < 0 ? 'expense' : row.diff > 0 ? 'income' : ''}` }, signedHours(row.diff)),
+      h('span', { class: `amt ${['expense', '', 'income'][hoursSign(row.diff) + 1]}` }, signedHours(row.diff)),
       row.azk ? h('span', { class: 'hours-azk' }, `AZK ${signedHours(-row.azk)}`) : null,
       h('span', { class: 'hours-balance' }, `Stand ${signedHours(row.balance)}`)));
   }))];
@@ -405,10 +405,10 @@ export function openHoursForm({ month = null } = {}) {
     preview.replaceChildren();
     mount(preview,
       h('div', { class: 'kv' }, h('span', null, `Überstunden ${MONTHS[Number(st.month.slice(5)) - 1]}`),
-        h('strong', { class: diff < 0 ? 'neg' : diff > 0 ? 'pos' : '' }, signedHours(diff))),
+        h('strong', { class: ['neg', '', 'pos'][hoursSign(diff) + 1] }, signedHours(diff))),
       azk ? h('div', { class: 'kv' }, h('span', null, 'Vom AZK ausbezahlt'), h('strong', { class: 'neg' }, signedHours(-azk))) : null,
       h('div', { class: 'kv' }, h('span', null, `Stand Ende ${monthLabel(st.month)}`),
-        h('strong', { class: after < 0 ? 'neg' : '' }, signedHours(after))),
+        h('strong', { class: hoursSign(after) < 0 ? 'neg' : '' }, signedHours(after))),
       later ? h('p', { class: 'hint', style: 'margin: 4px 0 0' }, 'Spätere Monate verschieben sich entsprechend mit.') : null);
   }
 

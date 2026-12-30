@@ -74,6 +74,14 @@ export function roundedHours(seconds) {
 }
 
 /**
+ * Vorzeichen so, wie die Zahl angezeigt wird: 1, 0 oder -1. Für Farben immer dieses nehmen: Wenige Sekunden
+ * Unterschied (z. B. 8:56 gearbeitet, 8,93 ausbezahlt) heißen angezeigt 0,00 – und sind weder Plus noch Minus.
+ */
+export function hoursSign(seconds) {
+  return Math.sign(roundedHours(seconds));
+}
+
+/**
  * Sekunden als Kommazahl mit zwei Nachkommastellen: 45000 → "12,50 Std.".
  * signed: mit Vorzeichen ("+12,50 Std.", "−3,00 Std."; gerundet 0 ohne Vorzeichen), unit: false ohne "Std."
  */
