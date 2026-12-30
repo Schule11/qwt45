@@ -1377,16 +1377,23 @@ dialog.dlg::backdrop { background: rgba(0, 0, 0, 0.45); }
 .bar-minus { fill: var(--chart-minus); }
 .bar-even { fill: var(--chart-even); }
 
+/* Werte zum Diagramm: Der Kasten ragt 10 px über, damit Text und Zahlen mit denen der anderen Kästen fluchten */
 .chart-tip {
-  margin-top: 8px; padding: 8px 12px; border-radius: 12px; min-height: 56px;
+  margin: 8px -10px 0; padding: 10px; border-radius: 14px;
   background: var(--surface-2);
-  font-size: 14px; color: var(--text);
+  font-size: 15.5px; color: var(--text);
 }
-.chart-tip-title { font-weight: 650; margin-bottom: 2px; }
-.chart-tip-rows { display: flex; flex-wrap: wrap; gap: 2px 14px; }
-.chart-tip-row { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.chart-tip-row strong { font-weight: 650; }
+.chart-tip-title, .chart-tip-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.chart-tip-title { font-size: 16.5px; font-weight: 700; margin-bottom: 4px; }
+.chart-tip-note { font-size: 14px; font-weight: 550; color: var(--muted); }
+.chart-tip-row { padding: 3px 0; }
+.chart-tip-row.sum { margin-top: 5px; padding-top: 8px; border-top: 1px solid var(--line-strong); }
 .chart-tip-label { color: var(--muted); }
+.chart-tip-value { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.chart-tip-value.none { color: var(--muted); }
+.chart-tip-row.sum .chart-tip-label { color: var(--text); font-weight: 650; }
+.chart-tip-row.sum .chart-tip-value { font-weight: 750; }
+@media (max-width: 340px) { .chart-tip { font-size: 14px; } } /* „Vom AZK ausbezahlt“ bleibt einzeilig */
 
 /* Anteilsbalken in den Kategorie-Zeilen */
 

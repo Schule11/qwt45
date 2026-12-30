@@ -158,8 +158,8 @@ const clean = (s) => (s || '').replace(/ /g, ' ').trim();
   const even = await page.evaluate(async () => {
     const { hoursChart } = await import('./js/views/charts.js');
     const { formatHours } = await import('./js/hours.js');
-    const row = (month, diff) => ({ month, diff, azk: 0, balance: diff, rec: { workedSec: 576000 + diff, paidSec: 576000 } });
-    const rows = [row('2026-01', 0), row('2026-02', 12), row('2026-03', 180), row('2026-04', -180), row('2026-05', 57600), row('2026-06', -36000)];
+    const row = (month, diff, azk = 0) => ({ month, diff, azk, balance: diff - azk, rec: { workedSec: 576000 + diff, paidSec: 576000 } });
+    const rows = [row('2026-01', 0), row('2026-02', 12), row('2026-03', 180), row('2026-04', -180), row('2026-05', 57600), row('2026-06', -36000, 3600)];
     const el = hoursChart(rows, { year: 2026, fmt: (x, signed) => formatHours(x, { signed }) });
     document.getElementById('view').append(el);
     while (!el.querySelector('.chart-hit')) await new Promise((r) => { setTimeout(r, 20); });
@@ -174,8 +174,15 @@ const clean = (s) => (s || '').replace(/ /g, ' ').trim();
     el.querySelector('.chart-hit').dispatchEvent(new MouseEvent('click', { bubbles: true }));
     out.plusShape = shape('.bar-plus');
     out.minusShape = shape('.bar-minus');
-    out.tip = [...el.querySelectorAll('.chart-tip-row')].map((x) => x.children.length).join();
-    out.squares = el.querySelectorAll('.chart-tip .chart-key').length;
+    // Werte-Kasten: je Monat Zeilen als „Bezeichnung Zahl“, rechte Kanten der Zahlen, Höhe
+    const box = (i) => {
+      el.querySelectorAll('.chart-hit')[i].dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      const rows = [...el.querySelectorAll('.chart-tip-row')];
+      return { title: el.querySelector('.chart-tip-title').textContent, rows: rows.map((x) => [...x.children].map((y) => y.textContent).join(' ')),
+        edges: new Set(rows.map((x) => Math.round(x.lastChild.getBoundingClientRect().right * 2))).size, one: rows.every((x) => x.children.length === 2),
+        red: rows.filter((x) => x.querySelector('.neg')).length, height: el.querySelector('.chart-tip').offsetHeight };
+    };
+    out.may = box(4); out.june = box(5); out.july = box(6);
     out.stripe = getComputedStyle(el.querySelector('.bar-even')).fill;
     out.legend = [...el.querySelectorAll('.chart-legend-item')].map((x) => x.textContent).join(' ');
     el.remove();
@@ -184,7 +191,12 @@ const clean = (s) => (s || '').replace(/ /g, ' ').trim();
   check('Diagramm: ausgeglichene Monate mit schmalem grünen Strich, auch bei angezeigten 0,00 Std.', even.even === '0:3 1:3' && even.stripe === 'rgb(26, 152, 80)', JSON.stringify(even));
   check('Diagramm: kleine Abweichungen bleiben sichtbar, nicht erfasste Monate leer', even.plus === '2:3' && even.minus.startsWith('3:3 ') && even.bars === 6);
   check('Diagramm: Plus oben und Minus unten gleich abgerundet, an der Nulllinie eckig', even.plusShape === 'false,false|true,true' && even.minusShape === 'true,true|false,false', `${even.plusShape} / ${even.minusShape}`);
-  check('Diagramm: Legende mit „ausgeglichen“; Werte darunter nur als Text, ohne farbige Quadrate', even.legend === 'Plus Minus ausgeglichen' && even.squares === 0 && even.tip === '2,2,2,2', even.tip);
+  check('Diagramm: Legende „Plus Minus ausgeglichen“', even.legend === 'Plus Minus ausgeglichen', even.legend);
+  check('Werte: Aufbau wie die Rechnung', clean(even.may.rows.join('|')) === 'Gearbeitet 176,00 Std.|Ausbezahlt 160,00 Std.|Überstunden +16,00 Std.|Vom AZK ausbezahlt –|Stand danach +16,00 Std.' && even.may.red === 0, even.may.rows.join('|'));
+  check('Werte: Minus und AZK in Rot', clean(even.june.rows.slice(2).join('|')) === 'Überstunden −10,00 Std.|Vom AZK ausbezahlt −1,00 Std.|Stand danach −11,00 Std.' && even.june.red === 3, even.june.rows.join('|'));
+  check('Werte: nicht erfasster Monat', even.july.title === 'Juli 2026nicht erfasst' && even.july.rows.every((x) => x.endsWith(' –')), even.july.title);
+  const boxes = [even.may, even.june, even.july];
+  check('Werte: Zahlen rechtsbündig, ohne farbige Quadrate, Kasten immer gleich hoch', boxes.every((b) => b.edges === 1 && b.one && b.height === boxes[0].height), boxes.map((b) => `${b.edges}/${b.height}`).join(' '));
   await page.screenshot({ path: path.join(SHOTS, '14-stunden-hm.png'), fullPage: true });
 
   // Export

@@ -59,12 +59,16 @@ function chartShell(label, draw, { tip = true } = {}) {
   return wrap;
 }
 
-function showTip(tip, rows, title) {
+/**
+ * Werte unter dem Diagramm: Bezeichnung links, Zahl rechtsbündig (Komma und Einheit stehen übereinander).
+ * rows: [{ label, value, cls, sum }] – sum: Ergebnis mit Linie darüber; note: Zusatz rechts neben dem Titel.
+ */
+function showTip(tip, rows, title, note = '') {
   tip.replaceChildren(
-    h('div', { class: 'chart-tip-title' }, title),
-    h('div', { class: 'chart-tip-rows' }, rows.map((r) => h('span', { class: 'chart-tip-row' },
-      h('strong', { class: r.cls || null }, r.value),
-      h('span', { class: 'chart-tip-label' }, r.label)))));
+    h('div', { class: 'chart-tip-title' }, h('span', null, title), note ? h('span', { class: 'chart-tip-note' }, note) : null),
+    ...rows.map((r) => h('div', { class: `chart-tip-row${r.sum ? ' sum' : ''}` },
+      h('span', { class: 'chart-tip-label' }, r.label),
+      h('span', { class: `chart-tip-value ${r.cls || ''}`.trim() }, r.value))));
 }
 
 function legend(items) {
@@ -179,6 +183,7 @@ const isEven = (r) => roundedHours(r.diff) === 0;
  */
 export function hoursChart(rows, { year, fmt }) {
   const byMonth = new Map(rows.map((r) => [Number(r.month.slice(5)) - 1, r]));
+  const hasAzk = rows.some((r) => r.azk); // Zeile „Vom AZK ausbezahlt“ nur in Jahren, in denen es das gab
   const draw = (W, tip) => {
     const H = 170;
     const pad = { l: 40, r: 6, t: 10, b: 24 };
@@ -224,14 +229,18 @@ export function hoursChart(rows, { year, fmt }) {
       });
       const show = () => {
         hl.setAttribute('x', gx);
-        if (!r) { showTip(tip, [{ value: 'nicht erfasst', label: '' }], `${MONTHS[i]} ${year}`); return; }
+        // Aufgebaut wie die Rechnung: gearbeitet − ausbezahlt = Überstunden, dann der Stand. Jeder Monat hat dieselben
+        // Zeilen (fehlende Werte: „–“), damit der Kasten beim Antippen gleich hoch bleibt. Plus bleibt ohne Farbe,
+        // denn Grün heißt im Diagramm darüber „ausgeglichen“.
+        const neg = (sec) => (roundedHours(sec) < 0 ? 'neg' : '');
+        const none = { value: '–', cls: 'none' };
         showTip(tip, [
-          { value: fmt(r.diff, true), label: 'Überstunden' },
-          { value: fmt(r.rec.workedSec), label: 'gearbeitet' },
-          { value: fmt(r.rec.paidSec), label: 'ausbezahlt' },
-          ...(r.azk ? [{ value: fmt(-r.azk, true), label: 'vom AZK' }] : []),
-          { value: fmt(r.balance, true), label: 'Stand' },
-        ], `${MONTHS[i]} ${year}`);
+          { label: 'Gearbeitet', ...(r ? { value: fmt(r.rec.workedSec) } : none) },
+          { label: 'Ausbezahlt', ...(r ? { value: fmt(r.rec.paidSec) } : none) },
+          { label: 'Überstunden', sum: true, ...(r ? { value: fmt(r.diff, true), cls: neg(r.diff) } : none) },
+          ...(hasAzk ? [{ label: 'Vom AZK ausbezahlt', ...(r?.azk ? { value: fmt(-r.azk, true), cls: 'neg' } : none) }] : []),
+          { label: 'Stand danach', ...(r ? { value: fmt(r.balance, true), cls: neg(r.balance) } : none) },
+        ], `${MONTHS[i]} ${year}`, r ? '' : 'nicht erfasst');
       };
       shows.push(show);
       hit.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') show(); });

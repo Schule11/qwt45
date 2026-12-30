@@ -136,7 +136,8 @@ Tage summieren sich diese korrekt auf 4 Minuten (+0,07 Std.).
 
 Der Bildschirm (Titel „Stunden“ wie der Reiter) zeigt den aktuellen Stand, je Jahr die Summen (gearbeitet,
 ausbezahlt, Überstunden, vom AZK ausbezahlt, Stand am Jahresende), ein Diagramm (Säulen für Plus und Minus; ein schmaler grüner
-Strich heißt: erfasst, aber ausgeglichen – nicht erfasste Monate bleiben leer) und alle Monate – je Monat kurz
+Strich heißt: erfasst, aber ausgeglichen – nicht erfasste Monate bleiben leer; ein Tipp auf einen Monat zeigt darunter
+seine Rechnung) und alle Monate – je Monat kurz
 „gearbeitet − ausbezahlt“ (z. B. „163,68 − 160,00“), rechts die Überstunden, eine AZK-Auszahlung und der Stand danach.
 Ganz unten steht **„So rechnet die App“** – eingeklappt, ein Tipp auf die Überschrift klappt die Erklärung auf.
 Das Jahr wechselst du mit ‹ › wie unter Finanzen. Angezeigt wird zuerst das Jahr des zuletzt erfassten Monats – im
