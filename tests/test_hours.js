@@ -153,6 +153,28 @@ const clean = (s) => (s || '').replace(/ /g, ' ').trim();
   check('Stand nach Std.:Min.-Eingabe', (await balance()) === '+13,75 Std.', await balance());
   // Das Diagramm wird erst gezeichnet, wenn seine Breite feststeht
   check('Diagramm', !!(await page.waitForSelector('.chart-svg .bar-plus', { state: 'attached', timeout: 3000 }).catch(() => null)));
+  // Ausgeglichene Monate: schmaler grüner Strich. Mit Beispielmonaten: 0 und 12 Sekunden (angezeigt 0,00 Std.) = Strich,
+  // ±0,05 Std. = Säule in Mindesthöhe, nicht erfasst = leer
+  const even = await page.evaluate(async () => {
+    const { hoursChart } = await import('./js/views/charts.js');
+    const { formatHours } = await import('./js/hours.js');
+    const row = (month, diff) => ({ month, diff, azk: 0, balance: diff, rec: { workedSec: 576000 + diff, paidSec: 576000 } });
+    const rows = [row('2026-01', 0), row('2026-02', 12), row('2026-03', 180), row('2026-04', -180), row('2026-05', 57600)];
+    const el = hoursChart(rows, { year: 2026, fmt: (x, signed) => formatHours(x, { signed }) });
+    document.getElementById('view').append(el);
+    while (!el.querySelector('.chart-hit')) await new Promise((r) => { setTimeout(r, 20); });
+    const at = (cls) => [...el.querySelectorAll(cls)].map((b) => `${b.style.getPropertyValue('--m').trim()}:${Math.round(b.getBBox().height * 10) / 10}`).join(' ');
+    const out = { even: at('.bar-even'), plus: at('.bar-plus').split(' ')[0], minus: at('.bar-minus'), bars: el.querySelectorAll('[class^="bar-"]').length };
+    el.querySelector('.chart-hit').dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    out.key = el.querySelector('.chart-tip .chart-key').className;
+    out.stripe = getComputedStyle(el.querySelector('.bar-even')).fill;
+    out.legend = [...el.querySelectorAll('.chart-legend-item')].map((x) => x.textContent).join(' ');
+    el.remove();
+    return out;
+  });
+  check('Diagramm: ausgeglichene Monate mit schmalem grünen Strich, auch bei angezeigten 0,00 Std.', even.even === '0:3 1:3' && even.stripe === 'rgb(26, 152, 80)', JSON.stringify(even));
+  check('Diagramm: kleine Abweichungen bleiben sichtbar, nicht erfasste Monate leer', even.plus === '2:3' && even.minus === '3:3' && even.bars === 5);
+  check('Diagramm: Legende und Werte nennen „ausgeglichen“ in Grün', even.legend === 'Plus Minus ausgeglichen' && even.key.includes('k-even'));
   await page.screenshot({ path: path.join(SHOTS, '14-stunden-hm.png'), fullPage: true });
 
   // Export

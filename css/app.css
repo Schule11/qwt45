@@ -49,6 +49,7 @@
   --chart-grid: #ebe9e4;
   --chart-plus: #5b45e6;   /* Überstunden: mehr gearbeitet */
   --chart-minus: #f2949e;  /* weniger gearbeitet */
+  --chart-even: #1a9850;   /* ausgeglichen: schmaler Strich, daher ein kräftiges Grün */
 
   /* Liquid Glass (iOS 26/27): durchscheinende Flächen für Menüleiste & Knöpfe */
   --glass: rgba(255, 255, 255, 0.7);
@@ -99,6 +100,7 @@
     --chart-grid: #2a2a2d;
     --chart-plus: #8f87ff;
     --chart-minus: #e0607a;
+    --chart-even: #5ad796;
     --shadow-fab: 0 6px 20px rgba(0, 0, 0, 0.5);
     --glass: rgba(44, 44, 46, 0.72);
     --glass-line: rgba(255, 255, 255, 0.1);
@@ -142,6 +144,7 @@
   --chart-grid: #2a2a2d;
   --chart-plus: #8f87ff;
   --chart-minus: #e0607a;
+  --chart-even: #5ad796;
   --shadow-fab: 0 6px 20px rgba(0, 0, 0, 0.5);
   --glass: rgba(44, 44, 46, 0.72);
   --glass-line: rgba(255, 255, 255, 0.1);
@@ -1369,8 +1372,10 @@ dialog.dlg::backdrop { background: rgba(0, 0, 0, 0.45); }
 .chart-key.k-expense { background: var(--chart-expense); }
 .chart-key.k-plus { background: var(--chart-plus); }
 .chart-key.k-minus { background: var(--chart-minus); }
+.chart-key.k-even { background: var(--chart-even); }
 .bar-plus { fill: var(--chart-plus); }
 .bar-minus { fill: var(--chart-minus); }
+.bar-even { fill: var(--chart-even); }
 
 .chart-tip {
   margin-top: 8px; padding: 8px 12px; border-radius: 12px; min-height: 56px;

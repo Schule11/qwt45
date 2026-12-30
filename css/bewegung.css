@@ -31,10 +31,10 @@
   }
   .ring-wrap.wait { --drawn: 0%; }
   .ring-wrap.grow { animation: ring-draw 0.7s cubic-bezier(.3, .6, .2, 1) backwards; }
-  .chart-box :is(.bar-income, .bar-expense, .bar-plus, .bar-minus) { transform-box: fill-box; transform-origin: 50% 100%; }
+  .chart-box :is(.bar-income, .bar-expense, .bar-plus, .bar-minus, .bar-even) { transform-box: fill-box; transform-origin: 50% 100%; }
   .chart-box .bar-minus { transform-origin: 50% 0; } /* wächst von der Nulllinie nach unten */
-  .chart-box.wait :is(.bar-income, .bar-expense, .bar-plus, .bar-minus) { transform: scaleY(0); }
-  .chart-box.grow :is(.bar-income, .bar-expense, .bar-plus, .bar-minus) { animation: bar-rise 0.5s cubic-bezier(.2, .7, .2, 1) calc(var(--m) * 22ms) backwards; } /* --m: Monat 0–11 */
+  .chart-box.wait :is(.bar-income, .bar-expense, .bar-plus, .bar-minus, .bar-even) { transform: scaleY(0); }
+  .chart-box.grow :is(.bar-income, .bar-expense, .bar-plus, .bar-minus, .bar-even) { animation: bar-rise 0.5s cubic-bezier(.2, .7, .2, 1) calc(var(--m) * 22ms) backwards; } /* --m: Monat 0–11 */
 }
 
 @property --drawn { syntax: '<percentage>'; inherits: true; initial-value: 100%; }

@@ -6,6 +6,7 @@
 
 import { h } from '../ui.js';
 import { formatMoney, formatBalance, formatSignedWhole, MONTHS, saldoClass } from '../format.js';
+import { roundedHours } from '../hours.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const svgEl = (tag, attrs = {}) => {
@@ -161,10 +162,15 @@ export function monthlyChart(months, { year, onOpen = null }) {
 
 // ---------- Überstunden pro Monat ----------
 
+const THIN = 3; // px: Höhe des Strichs und kleinste Säule
+const isEven = (r) => roundedHours(r.diff) === 0;
+
 /**
  * Säulen nach oben (Überstunden) oder unten (weniger gearbeitet als ausbezahlt). Werte in Sekunden.
  * rows: erfasste Monate des Jahres [{ month, diff, azk, balance, rec }]; fmt: Minuten → Text.
  * Die Säule zeigt die Überstunden des Monats (gearbeitet − ausbezahlt); die AZK-Auszahlung steht im Detail.
+ * Ausgeglichene Monate (angezeigt 0,00 Std.) bekommen einen schmalen grünen Strich auf der Nulllinie – so
+ * unterscheiden sie sich von nicht erfassten, die leer bleiben. Kleine Abweichungen sind mindestens so hoch wie er.
  */
 export function hoursChart(rows, { year, fmt }) {
   const byMonth = new Map(rows.map((r) => [Number(r.month.slice(5)) - 1, r]));
@@ -197,11 +203,12 @@ export function hoursChart(rows, { year, fmt }) {
       const gx = pad.l + i * gw;
       const cx = gx + gw / 2;
       const r = byMonth.get(i);
-      if (r && r.diff) {
+      if (r && isEven(r)) {
+        svg.append(svgEl('rect', { x: cx - bw / 2, y: y(0) - THIN / 2, width: bw, height: THIN, rx: THIN / 2, class: 'bar-even', style: `--m: ${i}` }));
+      } else if (r) {
         const v = r.diff / 3600;
-        const top = y(Math.max(0, v));
-        const hgt = Math.abs(y(v) - y(0));
-        const d = v > 0 ? barPath(cx - bw / 2, top, bw, hgt) : `M${cx - bw / 2},${y(0)} H${cx + bw / 2} V${y(0) + hgt} H${cx - bw / 2} Z`;
+        const hgt = Math.max(THIN, Math.abs(y(v) - y(0)));
+        const d = v > 0 ? barPath(cx - bw / 2, y(0) - hgt, bw, hgt) : `M${cx - bw / 2},${y(0)} H${cx + bw / 2} V${y(0) + hgt} H${cx - bw / 2} Z`;
         svg.append(svgEl('path', { d, class: v > 0 ? 'bar-plus' : 'bar-minus', style: `--m: ${i}` }));
       }
       const lbl = svgEl('text', { x: cx, y: H - 7, 'text-anchor': 'middle', class: 'chart-tick' });
@@ -215,7 +222,7 @@ export function hoursChart(rows, { year, fmt }) {
         hl.setAttribute('x', gx);
         if (!r) { showTip(tip, [{ value: 'nicht erfasst', label: '' }], `${MONTHS[i]} ${year}`); return; }
         showTip(tip, [
-          { key: r.diff < 0 ? 'k-minus' : 'k-plus', value: fmt(r.diff, true), label: 'Überstunden' },
+          { key: isEven(r) ? 'k-even' : r.diff < 0 ? 'k-minus' : 'k-plus', value: fmt(r.diff, true), label: 'Überstunden' },
           { value: fmt(r.rec.workedSec), label: 'gearbeitet' },
           { value: fmt(r.rec.paidSec), label: 'ausbezahlt' },
           ...(r.azk ? [{ value: fmt(-r.azk, true), label: 'vom AZK' }] : []),
@@ -234,7 +241,7 @@ export function hoursChart(rows, { year, fmt }) {
   };
   let selected = rows.length ? Number(rows[rows.length - 1].month.slice(5)) - 1 : 0;
   return h('div', null,
-    legend([{ key: 'k-plus', label: 'mehr gearbeitet' }, { key: 'k-minus', label: 'weniger gearbeitet' }]),
+    legend([{ key: 'k-plus', label: 'Plus' }, { key: 'k-minus', label: 'Minus' }, { key: 'k-even', label: 'ausgeglichen' }]),
     chartShell(`Überstunden pro Monat ${year}`, draw));
 }
 
