@@ -159,13 +159,21 @@ const clean = (s) => (s || '').replace(/ /g, ' ').trim();
     const { hoursChart } = await import('./js/views/charts.js');
     const { formatHours } = await import('./js/hours.js');
     const row = (month, diff) => ({ month, diff, azk: 0, balance: diff, rec: { workedSec: 576000 + diff, paidSec: 576000 } });
-    const rows = [row('2026-01', 0), row('2026-02', 12), row('2026-03', 180), row('2026-04', -180), row('2026-05', 57600)];
+    const rows = [row('2026-01', 0), row('2026-02', 12), row('2026-03', 180), row('2026-04', -180), row('2026-05', 57600), row('2026-06', -36000)];
     const el = hoursChart(rows, { year: 2026, fmt: (x, signed) => formatHours(x, { signed }) });
     document.getElementById('view').append(el);
     while (!el.querySelector('.chart-hit')) await new Promise((r) => { setTimeout(r, 20); });
+    // Form einer Säule: abgerundet am freien Ende, eckig an der Nulllinie? (Punkte knapp innerhalb der Ecken)
+    const shape = (cls) => {
+      const b = [...el.querySelectorAll(cls)].pop(); const { x, y, width, height } = b.getBBox();
+      const inside = (dy) => [x + 0.4, x + width - 0.4].map((px) => b.isPointInFill(new DOMPoint(px, y + dy))).join();
+      return `${inside(0.4)}|${inside(height - 0.4)}`;
+    };
     const at = (cls) => [...el.querySelectorAll(cls)].map((b) => `${b.style.getPropertyValue('--m').trim()}:${Math.round(b.getBBox().height * 10) / 10}`).join(' ');
     const out = { even: at('.bar-even'), plus: at('.bar-plus').split(' ')[0], minus: at('.bar-minus'), bars: el.querySelectorAll('[class^="bar-"]').length };
     el.querySelector('.chart-hit').dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    out.plusShape = shape('.bar-plus');
+    out.minusShape = shape('.bar-minus');
     out.key = el.querySelector('.chart-tip .chart-key').className;
     out.stripe = getComputedStyle(el.querySelector('.bar-even')).fill;
     out.legend = [...el.querySelectorAll('.chart-legend-item')].map((x) => x.textContent).join(' ');
@@ -173,7 +181,8 @@ const clean = (s) => (s || '').replace(/ /g, ' ').trim();
     return out;
   });
   check('Diagramm: ausgeglichene Monate mit schmalem grünen Strich, auch bei angezeigten 0,00 Std.', even.even === '0:3 1:3' && even.stripe === 'rgb(26, 152, 80)', JSON.stringify(even));
-  check('Diagramm: kleine Abweichungen bleiben sichtbar, nicht erfasste Monate leer', even.plus === '2:3' && even.minus === '3:3' && even.bars === 5);
+  check('Diagramm: kleine Abweichungen bleiben sichtbar, nicht erfasste Monate leer', even.plus === '2:3' && even.minus.startsWith('3:3 ') && even.bars === 6);
+  check('Diagramm: Plus oben und Minus unten gleich abgerundet, an der Nulllinie eckig', even.plusShape === 'false,false|true,true' && even.minusShape === 'true,true|false,false', `${even.plusShape} / ${even.minusShape}`);
   check('Diagramm: Legende und Werte nennen „ausgeglichen“ in Grün', even.legend === 'Plus Minus ausgeglichen' && even.key.includes('k-even'));
   await page.screenshot({ path: path.join(SHOTS, '14-stunden-hm.png'), fullPage: true });
 
