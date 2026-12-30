@@ -174,7 +174,8 @@ const clean = (s) => (s || '').replace(/ /g, ' ').trim();
     el.querySelector('.chart-hit').dispatchEvent(new MouseEvent('click', { bubbles: true }));
     out.plusShape = shape('.bar-plus');
     out.minusShape = shape('.bar-minus');
-    out.key = el.querySelector('.chart-tip .chart-key').className;
+    out.tip = [...el.querySelectorAll('.chart-tip-row')].map((x) => x.children.length).join();
+    out.squares = el.querySelectorAll('.chart-tip .chart-key').length;
     out.stripe = getComputedStyle(el.querySelector('.bar-even')).fill;
     out.legend = [...el.querySelectorAll('.chart-legend-item')].map((x) => x.textContent).join(' ');
     el.remove();
@@ -183,7 +184,7 @@ const clean = (s) => (s || '').replace(/ /g, ' ').trim();
   check('Diagramm: ausgeglichene Monate mit schmalem grünen Strich, auch bei angezeigten 0,00 Std.', even.even === '0:3 1:3' && even.stripe === 'rgb(26, 152, 80)', JSON.stringify(even));
   check('Diagramm: kleine Abweichungen bleiben sichtbar, nicht erfasste Monate leer', even.plus === '2:3' && even.minus.startsWith('3:3 ') && even.bars === 6);
   check('Diagramm: Plus oben und Minus unten gleich abgerundet, an der Nulllinie eckig', even.plusShape === 'false,false|true,true' && even.minusShape === 'true,true|false,false', `${even.plusShape} / ${even.minusShape}`);
-  check('Diagramm: Legende und Werte nennen „ausgeglichen“ in Grün', even.legend === 'Plus Minus ausgeglichen' && even.key.includes('k-even'));
+  check('Diagramm: Legende mit „ausgeglichen“; Werte darunter nur als Text, ohne farbige Quadrate', even.legend === 'Plus Minus ausgeglichen' && even.squares === 0 && even.tip === '2,2,2,2', even.tip);
   await page.screenshot({ path: path.join(SHOTS, '14-stunden-hm.png'), fullPage: true });
 
   // Export

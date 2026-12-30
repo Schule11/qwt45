@@ -63,7 +63,6 @@ function showTip(tip, rows, title) {
   tip.replaceChildren(
     h('div', { class: 'chart-tip-title' }, title),
     h('div', { class: 'chart-tip-rows' }, rows.map((r) => h('span', { class: 'chart-tip-row' },
-      r.key ? h('span', { class: `chart-key ${r.key}` }) : null,
       h('strong', { class: r.cls || null }, r.value),
       h('span', { class: 'chart-tip-label' }, r.label)))));
 }
@@ -130,8 +129,8 @@ export function monthlyChart(months, { year, onOpen = null }) {
         hl.setAttribute('visibility', 'visible');
         if (!withTip) return;
         showTip(tip, [
-          { key: 'k-income', value: formatMoney(m.income), label: 'Einnahmen' },
-          { key: 'k-expense', value: formatMoney(m.expense), label: 'Ausgaben' },
+          { value: formatMoney(m.income), label: 'Einnahmen' },
+          { value: formatMoney(m.expense), label: 'Ausgaben' },
           { value: formatBalance(m.balance), label: 'Saldo', cls: saldoClass(m.balance) },
         ], `${MONTHS[i]} ${year}`);
       };
@@ -227,7 +226,7 @@ export function hoursChart(rows, { year, fmt }) {
         hl.setAttribute('x', gx);
         if (!r) { showTip(tip, [{ value: 'nicht erfasst', label: '' }], `${MONTHS[i]} ${year}`); return; }
         showTip(tip, [
-          { key: isEven(r) ? 'k-even' : r.diff < 0 ? 'k-minus' : 'k-plus', value: fmt(r.diff, true), label: 'Überstunden' },
+          { value: fmt(r.diff, true), label: 'Überstunden' },
           { value: fmt(r.rec.workedSec), label: 'gearbeitet' },
           { value: fmt(r.rec.paidSec), label: 'ausbezahlt' },
           ...(r.azk ? [{ value: fmt(-r.azk, true), label: 'vom AZK' }] : []),
