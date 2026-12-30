@@ -301,7 +301,6 @@ export function openHoursForm({ month = null } = {}) {
     h('div', { class: 'sheet-body' },
       h('div', { class: 'lbl', style: 'margin-top: 4px' }, 'Monat'),
       h('div', { class: 'month-pick' }, monthSel, yearSel),
-      lockMonth ? h('p', { class: 'hint' }, 'Falscher Monat? Diesen Eintrag löschen und den richtigen neu erfassen.') : null,
 
       h('div', { class: 'lbl-row' }, h('label', { class: 'lbl', for: 'hours-worked' }, 'Tatsächlich gearbeitet'), workedEq),
       h('div', { class: 'hm-field' },
@@ -363,25 +362,21 @@ export function openHoursForm({ month = null } = {}) {
     const mStr = workedM.value.trim();
     workedEq.textContent = worked != null ? `= ${formatHours(worked)}`
       : (mStr && Number(mStr) > 59 ? 'Minuten: 0–59' : '');
-    if (worked == null || paid == null) {
-      preview.replaceChildren(h('span', { class: 'muted' }, 'Überstunden und Stand erscheinen hier, sobald gearbeitete und ausbezahlte Stunden eingetragen sind.'));
-      return;
-    }
     if (azk == null) {
       preview.replaceChildren(h('span', { class: 'muted' }, 'Bitte beim AZK eine Kommazahl eingeben (z. B. 10,5) oder das Feld leer lassen.'));
       return;
     }
-    const diff = worked - paid;
-    const after = balanceWith(st.month, worked, paid, azk);
-    const later = state.hours.some((x) => x.month > st.month);
+    // Die Zeilen stehen von Anfang an da; solange Stunden fehlen, mit „–“
+    const ready = worked != null && paid != null;
+    const diff = ready ? worked - paid : 0;
+    const after = ready ? balanceWith(st.month, worked, paid, azk) : 0;
+    const row = (label, sec, cls) => h('div', { class: 'kv' }, h('span', null, label),
+      h('strong', { class: ready ? cls : 'muted' }, ready ? signedHours(sec) : '–'));
     preview.replaceChildren();
     mount(preview,
-      h('div', { class: 'kv' }, h('span', null, `Überstunden ${MONTHS[Number(st.month.slice(5)) - 1]}`),
-        h('strong', { class: ['neg', '', 'pos'][hoursSign(diff) + 1] }, signedHours(diff))),
-      azk ? h('div', { class: 'kv' }, h('span', null, 'Vom AZK ausbezahlt'), h('strong', null, signedHours(-azk))) : null,
-      h('div', { class: 'kv' }, h('span', null, `Stand Ende ${monthLabel(st.month)}`),
-        h('strong', { class: hoursSign(after) < 0 ? 'neg' : '' }, signedHours(after))),
-      later ? h('p', { class: 'hint', style: 'margin: 4px 0 0' }, 'Spätere Monate verschieben sich entsprechend mit.') : null);
+      row(`Überstunden ${MONTHS[Number(st.month.slice(5)) - 1]}`, diff, ['neg', '', 'pos'][hoursSign(diff) + 1]),
+      azk ? row('Vom AZK ausbezahlt', -azk, '') : null,
+      row(`Stand Ende ${monthLabel(st.month)}`, after, hoursSign(after) < 0 ? 'neg' : ''));
   }
 
   function showError(msg) {

@@ -78,8 +78,12 @@ const clean = (s) => (s || '').replace(/ /g, ' ').trim();
   const layout = () => page.evaluate(() => ({ hints: document.querySelectorAll('.sheet .hint').length, top: Math.round(document.getElementById('hours-paid').getBoundingClientRect().top),
     labels: [...document.querySelectorAll('.sheet .lbl')].map((e) => e.textContent).join('|') }));
   const before = await layout();
+  const kv = async () => clean(await page.$$eval('.hours-preview .kv', (els) => els.map((e) => [...e.children].map((c) => c.textContent).join(' ')).join('|')));
+  const [box0, height0] = [await kv(), await page.$eval('.hours-preview', (e) => e.offsetHeight)];
   await fillMonth({ worked: '150', paid: '160' });
   const after = await layout();
+  const height1 = await page.$eval('.hours-preview', (e) => e.offsetHeight);
+  check('Vorschau: Zeilen von Anfang an, Kasten bleibt gleich hoch', /^Überstunden \S+ –\|Stand Ende \S+ \d{4} –$/.test(box0) && (await kv()).includes('−10,00 Std.|Stand Ende') && height0 === height1, `${box0} → ${await kv()}, ${height0} → ${height1}`);
   check('Formular aufgeräumt', before.hints === 0 && before.labels === 'Monat|Tatsächlich gearbeitet|Ausbezahlt|Vom AZK ausbezahlt', JSON.stringify(before));
   check('Beim Tippen springt nichts', before.top === after.top && clean(await page.textContent('.worked-eq')) === '= 150,00 Std.', `${before.top} → ${after.top}`);
   await saveSheet();
@@ -126,6 +130,7 @@ const clean = (s) => (s || '').replace(/ /g, ' ').trim();
   await page.click(`.hours-row:not(.missing) >> nth=1`); // zweitneuester = Vormonat
   await page.waitForSelector('#hours-worked');
   check('Bearbeiten: Monat gesperrt', await page.$eval('#hours-month', (e) => e.disabled));
+  check('Bearbeiten: ohne Hinweistexte', (await page.$$('.sheet .hint')).length === 0);
   check('Bearbeiten: Werte geladen', (await page.inputValue('#hours-paid')) === '160,00');
   await page.fill('#hours-worked', '170');
   await page.fill('#hours-worked-min', '');
