@@ -47,6 +47,8 @@ const clean = (s) => (s || '').replace(/\s+/g, ' ').trim();
   const rows = Object.fromEntries((await page.$$eval('.hours-row', (els) => els.map((e) => [e.querySelector('.row-title').textContent, [e.querySelector('.amt').textContent, getComputedStyle(e.querySelector('.amt')).color]])))
     .map(([m, [t, c]]) => [m.split(' ')[0], [clean(t), Object.keys(ink).find((k) => ink[k] === c)].join(' ')]));
   check('Liste: 0,00 immer weiß (−12, +12 und 0 Sekunden)', ['Oktober', 'Mai', 'Juni', 'August'].every((m) => rows[m] === '0,00 Std. text'), JSON.stringify(rows));
+  const azk = await page.$eval('#hours-year-card .stat:has-text("Vom AZK ausbezahlt") .stat-value', (e) => [e.textContent, getComputedStyle(e).color]);
+  check('Jahr: „Vom AZK ausbezahlt“ ohne Farbe', clean(azk[0]) === '−5,00 Std.' && azk[1] === ink.text, azk.join(' '));
   check('Liste: Plus grün, Minus rot', rows.Juli === '+8,50 Std. pos' && rows.September === '−4,75 Std. neg');
 
   // --- Vorschau im Formular ---

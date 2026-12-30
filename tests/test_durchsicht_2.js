@@ -62,18 +62,17 @@ const clean = (s) => (s || '').replace(/[  ]/g, ' ').replace(/\s+/g, ' ').tri
   await go('#/stunden', 'Stunden');
   check('7: Seitentitel „Stunden“ wie der Reiter', (await page.textContent('.page-title')) === 'Stunden');
   const stand = await page.$$eval('#ov-hours .hours-sub', (els) => els.map((e) => e.textContent.replace(/ /g, ' ')));
-  check('18: Stand in zwei Zeilen ohne verwaistes Wort', stand[0] === 'Stand nach Oktober 2026' && stand[1] === '3 Monate erfasst · inkl. Übertrag +12,50 Std.', JSON.stringify(stand));
+  check('18: Stand in zwei kurzen Zeilen, ohne Anzahl der Monate', stand.join('|') === 'Stand nach Oktober 2026|inkl. Übertrag +12,50 Std.', JSON.stringify(stand));
   const subLines = await page.$$eval('#ov-hours .hours-sub', (els) => els.map((e) => Math.round(e.getBoundingClientRect().height)));
   check('18: jede Zeile einzeilig', subLines.every((hgt) => hgt < 26), subLines.join(','));
   check('10: zwei Nachkommastellen', clean(await page.textContent('#hours-year-card')).includes('Ausbezahlt480,00 Std.'),
     clean(await page.textContent('#hours-year-card')));
   // 17: Monate kurz
-  const legend = await page.textContent('#hours-legend');
   const rows = await page.$$eval('#hours-list .hours-row:not(.missing)', (els) => els.map((e) => ({
     sub: e.querySelector('.row-sub').textContent.replace(/ /g, ' '),
     subH: Math.round(e.querySelector('.row-sub').getBoundingClientRect().height),
   })));
-  check('17: Erklärung einmal oben', legend === 'Gearbeitet − ausbezahlt = Überstunden', legend);
+  check('17: Liste „Monate“ beginnt direkt nach der Überschrift', await page.$eval('#hours-list', (e) => e.previousElementSibling.matches('.ov-head') && e.previousElementSibling.textContent === 'Monate'));
   check('17: Unterzeile „165,50 − 160,00“, einzeilig', rows.every((r) => r.sub === '165,50 − 160,00' && r.subH < 26), JSON.stringify(rows));
   // 6: Export wie unter Finanzen
   check('6: kein eigener Kasten „Export“', !(await page.$$eval('#view .ov-title', (els) => els.some((e) => e.textContent === 'Export'))));

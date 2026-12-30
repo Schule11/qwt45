@@ -155,11 +155,11 @@ export function hoursRows(list = hoursSorted()) {
   });
 }
 
-/** Aktueller Stand: { seconds, lastMonth, count } */
+/** Aktueller Stand: { seconds, lastMonth } */
 export function hoursBalance() {
   const rows = hoursRows();
   const last = rows[rows.length - 1];
-  return { seconds: last ? last.balance : startBalance(), lastMonth: last?.month || null, count: rows.length };
+  return { seconds: last ? last.balance : startBalance(), lastMonth: last?.month || null };
 }
 
 /** Stand am Ende eines Monats, wenn dieser Monat die angegebenen Werte hätte (für die Vorschau im Formular) */

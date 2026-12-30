@@ -40,11 +40,9 @@ const currentMonth = () => todayISO().slice(0, 7);
  */
 export function balanceCard({ onClick = null, title = null, foot = null } = {}) {
   const b = hoursBalance();
-  // Zwei kurze Zeilen: wonach der Stand gilt – und wie viel erfasst ist (mit Übertrag)
-  const count = `${b.count} ${b.count === 1 ? 'Monat' : 'Monate'} erfasst`;
-  const lines = b.lastMonth
-    ? [`Stand nach ${monthLabel(b.lastMonth)}`, startBalance() ? `${count} · inkl. Übertrag ${signedHours(startBalance())}` : count]
-    : ['Noch kein Monat erfasst'];
+  // Wonach der Stand gilt – und der Übertrag, falls es einen gibt
+  const lines = [b.lastMonth ? `Stand nach ${monthLabel(b.lastMonth)}` : 'Noch kein Monat erfasst'];
+  if (b.lastMonth && startBalance()) lines.push(`inkl. Übertrag ${signedHours(startBalance())}`);
   return tapCard({ onClick, className: 'hours-card', id: 'ov-hours', label: 'Aktueller Stand' },
     // Symbol nur auf der Übersicht (dort ist der Kasten antippbar)
     cardHead(onClick ? 'clock' : null, title || (hoursSign(b.seconds) < 0 ? 'Minusstunden' : 'Überstunden'), { chevron: !!onClick }),
@@ -110,7 +108,7 @@ export function render(root) {
     statRow('Gearbeitet', fmt(y.worked)),
     statRow('Ausbezahlt', fmt(y.paid)),
     statRow('Überstunden im Jahr', fmt(y.diff, true), hoursSign(y.diff) < 0 ? 'neg' : ''),
-    y.azk ? statRow('Vom AZK ausbezahlt', fmt(-y.azk, true), 'neg') : null,
+    y.azk ? statRow('Vom AZK ausbezahlt', fmt(-y.azk, true)) : null,
     h('div', { class: 'stat total' },
       // „bisher“, solange danach noch nichts erfasst ist (auch im Januar für das Vorjahr)
       h('span', { class: 'stat-label' }, selectedYear >= defaultYear() ? 'Stand bisher' : `Stand Ende ${selectedYear}`),
@@ -206,9 +204,8 @@ function monthList(y) {
   if (!items.length) {
     return h('div', { class: 'empty' }, h('strong', null, `Keine Monate in ${y.year}`), 'Tippe auf „Monat erfassen“.');
   }
-  // Unterzeile je Monat kurz: „163,68 − 160,00“ – was die Zahlen bedeuten, steht einmal oben
-  return [h('p', { class: 'setting-text', id: 'hours-legend' }, 'Gearbeitet − ausbezahlt = Überstunden'),
-    h('div', { class: 'rows', id: 'hours-list' }, items.map(({ month, row }) => {
+  // Unterzeile je Monat kurz: „163,68 − 160,00“ (gearbeitet − ausbezahlt)
+  return h('div', { class: 'rows', id: 'hours-list' }, items.map(({ month, row }) => {
     if (!row) {
       return h('button', { type: 'button', class: 'row hours-row missing', onclick: () => openHoursForm({ month }) },
         h('div', { class: 'row-main' },
@@ -234,7 +231,7 @@ function monthList(y) {
       h('span', { class: `amt ${['expense', '', 'income'][hoursSign(row.diff) + 1]}` }, signedHours(row.diff)),
       row.azk ? h('span', { class: 'hours-azk' }, `AZK ${signedHours(-row.azk)}`) : null,
       h('span', { class: 'hours-balance' }, `Stand ${signedHours(row.balance)}`)));
-  }))];
+  }));
 }
 
 // ---------- Formular: Monat erfassen ----------
