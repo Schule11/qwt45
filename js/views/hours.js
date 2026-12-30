@@ -109,20 +109,19 @@ export function render(root) {
     statRow('Ausbezahlt', fmt(y.paid)),
     statRow('Überstunden im Jahr', fmt(y.diff, true), hoursSign(y.diff) < 0 ? 'neg' : ''),
     y.azk ? statRow('Vom AZK ausbezahlt', fmt(-y.azk, true)) : null,
+    // Stand am Jahresanfang: Überstunden − AZK + Übertrag = Stand
+    y.rows.length && y.startOfYear ? statRow(`Übertrag aus ${selectedYear - 1}`, fmt(y.startOfYear, true)) : null,
     h('div', { class: 'stat total' },
       // „bisher“, solange danach noch nichts erfasst ist (auch im Januar für das Vorjahr)
       h('span', { class: 'stat-label' }, selectedYear >= defaultYear() ? 'Stand bisher' : `Stand Ende ${selectedYear}`),
-      h('span', { class: `stat-value${hoursSign(y.endOfYear) < 0 ? ' neg' : ''}` }, fmt(y.endOfYear, true))),
-    y.rows.length && y.startOfYear
-      ? h('p', { class: 'hint', style: 'margin-bottom: 0' }, `Stand zu Jahresbeginn: ${fmt(y.startOfYear, true)}`)
-      : null);
+      h('span', { class: `stat-value${hoursSign(y.endOfYear) < 0 ? ' neg' : ''}` }, fmt(y.endOfYear, true))));
 
   mount(root,
     head,
     y.rows.length
       ? h('section', { class: 'card' }, cardHead(null, 'Überstunden je Monat'), hoursChart(y.rows, { year: selectedYear, fmt }))
       : null,
-    h('section', { class: 'card list-card' }, cardHead(null, 'Monate'), monthList(y)),
+    h('section', { class: 'card list-card' }, cardHead(null, `Monate ${selectedYear}`), monthList(y)),
     explainCard(),
   );
 }
@@ -196,7 +195,7 @@ function explainText() {
   ];
 }
 
-/** Monate des Jahres, neueste zuerst – Lücken zwischen erfassten Monaten zum Nachtragen */
+/** Monate des Jahres (das Jahr steht in der Überschrift), neueste zuerst – Lücken zwischen erfassten Monaten zum Nachtragen */
 function monthList(y) {
   const missing = new Set(missingMonths().filter((m) => m.startsWith(String(y.year))));
   const items = [...y.rows.map((r) => ({ month: r.month, row: r })), ...[...missing].map((m) => ({ month: m, row: null }))]
@@ -206,10 +205,11 @@ function monthList(y) {
   }
   // Unterzeile je Monat kurz: „163,68 − 160,00“ (gearbeitet − ausbezahlt)
   return h('div', { class: 'rows', id: 'hours-list' }, items.map(({ month, row }) => {
+    const name = MONTHS[Number(month.slice(5)) - 1];
     if (!row) {
-      return h('button', { type: 'button', class: 'row hours-row missing', onclick: () => openHoursForm({ month }) },
+      return h('button', { type: 'button', class: 'row hours-row missing', 'aria-label': `${monthLabel(month)}: nicht erfasst – nachtragen`, onclick: () => openHoursForm({ month }) },
         h('div', { class: 'row-main' },
-          h('div', { class: 'row-title' }, monthLabel(month)),
+          h('div', { class: 'row-title' }, name),
           h('div', { class: 'row-sub' }, 'nicht erfasst – antippen zum Nachtragen')),
         h('span', { class: 'amt muted' }, '+'));
     }
@@ -224,7 +224,7 @@ function monthList(y) {
       onclick: () => openHoursForm({ month }),
     },
     h('div', { class: 'row-main' },
-      h('div', { class: 'row-title' }, monthLabel(month)),
+      h('div', { class: 'row-title' }, name),
       h('div', { class: 'row-sub' }, sub),
       row.rec.note ? h('div', { class: 'row-sub' }, row.rec.note) : null),
     h('div', { class: 'hours-amts' },
@@ -403,7 +403,7 @@ export function openHoursForm({ month = null } = {}) {
     mount(preview,
       h('div', { class: 'kv' }, h('span', null, `Überstunden ${MONTHS[Number(st.month.slice(5)) - 1]}`),
         h('strong', { class: ['neg', '', 'pos'][hoursSign(diff) + 1] }, signedHours(diff))),
-      azk ? h('div', { class: 'kv' }, h('span', null, 'Vom AZK ausbezahlt'), h('strong', { class: 'neg' }, signedHours(-azk))) : null,
+      azk ? h('div', { class: 'kv' }, h('span', null, 'Vom AZK ausbezahlt'), h('strong', null, signedHours(-azk))) : null,
       h('div', { class: 'kv' }, h('span', null, `Stand Ende ${monthLabel(st.month)}`),
         h('strong', { class: hoursSign(after) < 0 ? 'neg' : '' }, signedHours(after))),
       later ? h('p', { class: 'hint', style: 'margin: 4px 0 0' }, 'Spätere Monate verschieben sich entsprechend mit.') : null);

@@ -72,7 +72,7 @@ const clean = (s) => (s || '').replace(/ /g, ' ').trim();
   await addMonth('2026-10');
   s = await state();
   check('Lücke: Hinweis', s.hint && s.hint.includes('September 2026 noch nicht erfasst'), String(s.hint));
-  check('Lücke: genau eine Zeile (September)', s.missingRows.length === 1 && s.missingRows[0] === 'September 2026', s.missingRows.join(', '));
+  check('Lücke: genau eine Zeile (September)', s.missingRows.length === 1 && s.missingRows[0] === 'September', s.missingRows.join(', '));
   check('Übersicht: Hinweis bei Lücke', await overviewHint());
   sug = await suggestion();
   check('Vorschlag: Monat nach dem letzten (nicht die Lücke)', sug === '2026-11', sug);

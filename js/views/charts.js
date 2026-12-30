@@ -238,7 +238,7 @@ export function hoursChart(rows, { year, fmt }) {
           { label: 'Gearbeitet', ...(r ? { value: fmt(r.rec.workedSec) } : none) },
           { label: 'Ausbezahlt', ...(r ? { value: fmt(r.rec.paidSec) } : none) },
           { label: 'Überstunden', sum: true, ...(r ? { value: fmt(r.diff, true), cls: neg(r.diff) } : none) },
-          ...(hasAzk ? [{ label: 'Vom AZK ausbezahlt', ...(r?.azk ? { value: fmt(-r.azk, true), cls: 'neg' } : none) }] : []),
+          ...(hasAzk ? [{ label: 'Vom AZK ausbezahlt', ...(r?.azk ? { value: fmt(-r.azk, true) } : none) }] : []),
           { label: 'Stand danach', ...(r ? { value: fmt(r.balance, true), cls: neg(r.balance) } : none) },
         ], `${MONTHS[i]} ${year}`, r ? '' : 'nicht erfasst');
       };

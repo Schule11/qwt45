@@ -193,7 +193,7 @@ const clean = (s) => (s || '').replace(/ /g, ' ').trim();
   check('Diagramm: Plus oben und Minus unten gleich abgerundet, an der Nulllinie eckig', even.plusShape === 'false,false|true,true' && even.minusShape === 'true,true|false,false', `${even.plusShape} / ${even.minusShape}`);
   check('Diagramm: Legende „Plus Minus ausgeglichen“', even.legend === 'Plus Minus ausgeglichen', even.legend);
   check('Werte: Aufbau wie die Rechnung', clean(even.may.rows.join('|')) === 'Gearbeitet 176,00 Std.|Ausbezahlt 160,00 Std.|Überstunden +16,00 Std.|Vom AZK ausbezahlt –|Stand danach +16,00 Std.' && even.may.red === 0, even.may.rows.join('|'));
-  check('Werte: Minus und AZK in Rot', clean(even.june.rows.slice(2).join('|')) === 'Überstunden −10,00 Std.|Vom AZK ausbezahlt −1,00 Std.|Stand danach −11,00 Std.' && even.june.red === 3, even.june.rows.join('|'));
+  check('Werte: Minus in Rot, AZK-Auszahlung ohne Farbe', clean(even.june.rows.slice(2).join('|')) === 'Überstunden −10,00 Std.|Vom AZK ausbezahlt −1,00 Std.|Stand danach −11,00 Std.' && even.june.red === 2, even.june.rows.join('|'));
   check('Werte: nicht erfasster Monat', even.july.title === 'Juli 2026nicht erfasst' && even.july.rows.every((x) => x.endsWith(' –')), even.july.title);
   const boxes = [even.may, even.june, even.july];
   check('Werte: Zahlen rechtsbündig, ohne farbige Quadrate, Kasten immer gleich hoch', boxes.every((b) => b.edges === 1 && b.one && b.height === boxes[0].height), boxes.map((b) => `${b.edges}/${b.height}`).join(' '));

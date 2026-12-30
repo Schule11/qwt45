@@ -72,7 +72,7 @@ const clean = (s) => (s || '').replace(/[  ]/g, ' ').replace(/\s+/g, ' ').tri
     sub: e.querySelector('.row-sub').textContent.replace(/ /g, ' '),
     subH: Math.round(e.querySelector('.row-sub').getBoundingClientRect().height),
   })));
-  check('17: Liste „Monate“ beginnt direkt nach der Überschrift', await page.$eval('#hours-list', (e) => e.previousElementSibling.matches('.ov-head') && e.previousElementSibling.textContent === 'Monate'));
+  check('17: Liste „Monate“ beginnt direkt nach der Überschrift', await page.$eval('#hours-list', (e) => e.previousElementSibling.matches('.ov-head') && e.previousElementSibling.textContent === 'Monate 2026'));
   check('17: Unterzeile „165,50 − 160,00“, einzeilig', rows.every((r) => r.sub === '165,50 − 160,00' && r.subH < 26), JSON.stringify(rows));
   // 6: Export wie unter Finanzen
   check('6: kein eigener Kasten „Export“', !(await page.$$eval('#view .ov-title', (els) => els.some((e) => e.textContent === 'Export'))));

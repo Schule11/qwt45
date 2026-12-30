@@ -47,8 +47,11 @@ const clean = (s) => (s || '').replace(/\s+/g, ' ').trim();
   const rows = Object.fromEntries((await page.$$eval('.hours-row', (els) => els.map((e) => [e.querySelector('.row-title').textContent, [e.querySelector('.amt').textContent, getComputedStyle(e.querySelector('.amt')).color]])))
     .map(([m, [t, c]]) => [m.split(' ')[0], [clean(t), Object.keys(ink).find((k) => ink[k] === c)].join(' ')]));
   check('Liste: 0,00 immer weiß (−12, +12 und 0 Sekunden)', ['Oktober', 'Mai', 'Juni', 'August'].every((m) => rows[m] === '0,00 Std. text'), JSON.stringify(rows));
-  const azk = await page.$eval('#hours-year-card .stat:has-text("Vom AZK ausbezahlt") .stat-value', (e) => [e.textContent, getComputedStyle(e).color]);
+  const look = (sel) => page.$eval(sel, (e) => [e.textContent, getComputedStyle(e).color]);
+  const azk = await look('#hours-year-card .stat:has-text("Vom AZK ausbezahlt") .stat-value');
   check('Jahr: „Vom AZK ausbezahlt“ ohne Farbe', clean(azk[0]) === '−5,00 Std.' && azk[1] === ink.text, azk.join(' '));
+  const [azkRow, stand] = [await look('.hours-azk'), await look('.hours-balance')];
+  check('Liste: AZK-Auszahlung grau wie der Stand', clean(azkRow[0]) === 'AZK −5,00 Std.' && azkRow[1] === stand[1], azkRow.join(' '));
   check('Liste: Plus grün, Minus rot', rows.Juli === '+8,50 Std. pos' && rows.September === '−4,75 Std. neg');
 
   // --- Vorschau im Formular ---
@@ -58,6 +61,22 @@ const clean = (s) => (s || '').replace(/\s+/g, ' ').trim();
   check('Formular: Vorschau 0,00 ohne Farbe', clean(first[0]) === '0,00 Std.' && first[1] === ink.text, first.join(' '));
   await page.click('.sheet .round-btn >> nth=0');
   await page.waitForSelector('.sheet', { state: 'detached' });
+
+  await page.click('.hours-row:has-text("August")');
+  const azkForm = await look('.hours-preview .kv:has-text("Vom AZK ausbezahlt") strong');
+  check('Formular: AZK-Auszahlung ohne Farbe', clean(azkForm[0]) === '−5,00 Std.' && azkForm[1] === ink.text, azkForm.join(' '));
+  await page.click('.sheet .round-btn >> nth=0');
+  await page.waitForSelector('.sheet', { state: 'detached' });
+
+  // --- Jahr mit Übertrag: Überstunden − AZK + Übertrag = Stand, ohne Hinweis darunter ---
+  const card = () => page.$$eval('#hours-year-card .stat', (els) => els.map((e) => [...e.children].map((c) => c.textContent.replace(/\s/g, ' ')).join(' ')).join('|'));
+  check('Jahr ohne Übertrag: keine Zeile dafür', !(await card()).includes('Übertrag'), await card());
+  await save([['2025-12', hm(171, 20), 160]]);
+  await show('stunden');
+  check('Jahr: Übertrag steht in der Rechnung', (await card()).endsWith('Überstunden im Jahr +3,75 Std.|Vom AZK ausbezahlt −5,00 Std.|Übertrag aus 2025 +11,33 Std.|Stand bisher +10,08 Std.')
+    && !(await page.$('#hours-year-card .hint')), await card());
+  check('Liste: Jahr nur in der Überschrift', clean(await page.textContent('.card:has(#hours-list) .ov-title')) === 'Monate 2026'
+    && (await page.$$eval('#hours-list .row-title', (els) => els.map((e) => e.textContent).join())) === 'Oktober,September,August,Juli,Juni,Mai,April,März,Februar,Januar'); // Januar bis April: Lücke, „nicht erfasst“
 
   // --- PDF: keine Farbe, auch nicht bei Minus, AZK und negativem Stand ---
   await page.click('#hours-export');
@@ -69,7 +88,7 @@ const clean = (s) => (s || '').replace(/\s+/g, ' ').trim();
   const coloured = texts.filter((t) => Math.max(...t.rgb) - Math.min(...t.rgb) > 0.1);
   const values = texts.filter((t) => /^[+-]?[\d.]+,\d\d( Std\.)?$/.test(t.text));
   check('PDF: keine farbigen Texte', texts.length > 40 && coloured.length === 0, `${texts.length} Texte, farbig: ${coloured.map((t) => t.text).join(' ')}`);
-  check('PDF: alle Zahlen schwarz', values.length === 26 && values.every((t) => t.rgb.every((c) => c === 0)) && values.some((t) => t.text === '-4,75') && values.some((t) => t.text === '-5,00'), `${values.length} Zahlen`);
+  check('PDF: alle Zahlen schwarz', values.length === 30 && values.every((t) => t.rgb.every((c) => c === 0)) && values.some((t) => t.text === '-4,75') && values.some((t) => t.text === '-5,00'), `${values.length} Zahlen`);
 
   check('Keine Fehler', errors.length === 0, errors.join(' | '));
   await browser.close();

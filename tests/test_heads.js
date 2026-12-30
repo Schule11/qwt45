@@ -45,7 +45,7 @@ const check = (name, ok, info = '') => { results.push(!!ok); console.log(`${ok ?
     '#/finanzen/jahr': ['Einnahmen & Ausgaben', 'Monate', 'Wohin ging das Geld?', 'Woher kam das Geld?'],
     // Der Jahreskasten blättert mit ‹ 2026 › (wie Finanzen → Jahr) – das Jahr ist dort die Überschrift
     // Export steht jetzt im Kasten „Aktueller Stand“; „So rechnet die App“ ist eingeklappt (Überschrift = Knopf)
-    '#/stunden': ['Aktueller Stand', 'Überstunden je Monat', 'Monate', 'So rechnet die App'],
+    '#/stunden': ['Aktueller Stand', 'Überstunden je Monat', 'Monate 2026', 'So rechnet die App'],
   };
   for (const [hash, heads] of Object.entries(expected)) {
     await page.evaluate((hh) => { location.hash = hh; }, hash);
