@@ -6,7 +6,7 @@ import { state, saveHours, deleteHours } from '../data.js';
 import { MONTHS, monthLabel, todayISO } from '../format.js';
 import {
   formatHours, hoursSign, hoursToInput, parseHours, parseHM, splitHM, hoursFor, hoursBalance, hoursYear, hoursYears,
-  missingMonths, suggestedMonth, previousRecord, balanceWith, startBalance,
+  missingMonths, suggestedMonth, balanceWith, startBalance,
 } from '../hours.js';
 import { hoursCsv, hoursPdf } from '../exports.js';
 import { saveFile, prefersShare } from '../files.js';
@@ -225,8 +225,7 @@ function monthList(y) {
     },
     h('div', { class: 'row-main' },
       h('div', { class: 'row-title' }, name),
-      h('div', { class: 'row-sub' }, sub),
-      row.rec.note ? h('div', { class: 'row-sub' }, row.rec.note) : null),
+      h('div', { class: 'row-sub' }, sub)),
     h('div', { class: 'hours-amts' },
       h('span', { class: `amt ${['expense', '', 'income'][hoursSign(row.diff) + 1]}` }, signedHours(row.diff)),
       row.azk ? h('span', { class: 'hours-azk' }, `AZK ${signedHours(-row.azk)}`) : null,
@@ -278,21 +277,16 @@ export function openHoursForm({ month = null } = {}) {
     maxlength: 2, placeholder: '00', 'aria-label': 'Tatsächlich gearbeitet: Minuten',
     oninput: changed,
   });
-  const workedEq = h('p', { class: 'hint worked-eq' });
+  // Kommazahl dazu (oder Hinweis bei falschen Minuten) – steht rechts neben der Beschriftung, damit beim Tippen nichts springt
+  const workedEq = h('span', { class: 'worked-eq', 'aria-live': 'polite' });
 
   // Ausbezahlt und AZK: Kommazahl wie auf der Lohnabrechnung
-  const decimalInput = (id, label, placeholder) => h('input', {
-    class: 'field hours-input', id, type: 'text', inputmode: 'decimal', autocomplete: 'off', enterkeyhint: 'next',
+  const decimalInput = (id, label, placeholder, enterkeyhint) => h('input', {
+    class: 'field hours-input', id, type: 'text', inputmode: 'decimal', autocomplete: 'off', enterkeyhint,
     placeholder, 'aria-label': label, oninput: changed,
   });
-  const paidInput = decimalInput('hours-paid', 'Ausbezahlt in Stunden', 'z. B. 172,78');
-  const paidHint = h('p', { class: 'hint', hidden: true });
-  const azkInput = decimalInput('hours-azk', 'Vom Arbeitszeitkonto ausbezahlt in Stunden', '0');
-  const noteInput = h('input', {
-    class: 'field', id: 'hours-note', type: 'text', maxlength: 200, autocomplete: 'off', autocapitalize: 'sentences',
-    enterkeyhint: 'done', placeholder: 'z. B. 3 Tage Urlaub',
-    oninput: () => { st.dirty = true; },
-  });
+  const paidInput = decimalInput('hours-paid', 'Ausbezahlt in Stunden', 'z. B. 172,78', 'next');
+  const azkInput = decimalInput('hours-azk', 'Vom Arbeitszeitkonto ausbezahlt in Stunden', '0', 'done');
   const preview = h('div', { class: 'hours-preview', 'aria-live': 'polite' });
   const errorBox = h('p', { class: 'form-error', role: 'alert', hidden: true });
   const saveBtn = h('button', { type: 'submit', class: 'btn primary block' }, 'Speichern');
@@ -309,25 +303,18 @@ export function openHoursForm({ month = null } = {}) {
       h('div', { class: 'month-pick' }, monthSel, yearSel),
       lockMonth ? h('p', { class: 'hint' }, 'Falscher Monat? Diesen Eintrag löschen und den richtigen neu erfassen.') : null,
 
-      h('label', { class: 'lbl', for: 'hours-worked' }, 'Tatsächlich gearbeitet'),
+      h('div', { class: 'lbl-row' }, h('label', { class: 'lbl', for: 'hours-worked' }, 'Tatsächlich gearbeitet'), workedEq),
       h('div', { class: 'hm-field' },
         workedH, h('span', { class: 'unit' }, 'Std.'),
         workedM, h('span', { class: 'unit' }, 'Min.')),
-      workedEq,
 
       h('label', { class: 'lbl', for: 'hours-paid' }, 'Ausbezahlt'),
       h('div', { class: 'unit-field' }, paidInput, h('span', { class: 'unit' }, 'Std.')),
-      paidHint,
-      h('p', { class: 'hint' }, 'Ohne die Auszahlung vom Arbeitszeitkonto – die kommt ins Feld darunter.'),
 
       h('label', { class: 'lbl', for: 'hours-azk' }, 'Vom AZK ausbezahlt'),
       h('div', { class: 'unit-field' }, azkInput, h('span', { class: 'unit' }, 'Std.')),
-      h('p', { class: 'hint' }, 'Leer lassen, wenn nichts vom Arbeitszeitkonto ausbezahlt wurde.'),
 
       preview,
-
-      h('label', { class: 'lbl', for: 'hours-note' }, 'Notiz'),
-      noteInput,
 
       errorBox,
       h('div', { class: 'form-actions' }, saveBtn, deleteBtn)));
@@ -336,7 +323,7 @@ export function openHoursForm({ month = null } = {}) {
 
   // ---------- Anzeige ----------
 
-  /** Werte des gewählten Monats laden (vorhanden: bearbeiten, sonst neu mit Vorschlag) */
+  /** Werte des gewählten Monats laden (vorhanden: bearbeiten, sonst neu – schon Getipptes bleibt stehen) */
   function loadMonth() {
     const rec = hoursFor(st.month);
     const hadExisting = !!st.existing;
@@ -347,19 +334,8 @@ export function openHoursForm({ month = null } = {}) {
       ({ h: workedH.value, m: workedM.value } = splitHM(rec.workedSec));
       paidInput.value = hoursToInput(rec.paidSec);
       azkInput.value = rec.azkSec ? hoursToInput(rec.azkSec) : '';
-      noteInput.value = rec.note || '';
-      paidHint.hidden = true;
-    } else {
-      if (hadExisting) { workedH.value = ''; workedM.value = ''; azkInput.value = ''; noteInput.value = ''; }
-      // Ausbezahlte Stunden sind meist jeden Monat gleich: vom letzten Monat übernehmen
-      const prev = previousRecord(st.month);
-      if (prev && (!paidInput.value || hadExisting)) {
-        paidInput.value = hoursToInput(prev.paidSec);
-        paidHint.textContent = `Von ${monthLabel(prev.month)} übernommen – bitte mit der Abrechnung vergleichen.`;
-        paidHint.hidden = false;
-      } else if (!prev) {
-        paidHint.hidden = true;
-      }
+    } else if (hadExisting) {
+      [workedH, workedM, paidInput, azkInput].forEach((el) => { el.value = ''; });
     }
     title.textContent = rec ? `${monthLabel(st.month)} bearbeiten` : 'Monat erfassen';
     deleteBtn.hidden = !rec;
@@ -386,8 +362,7 @@ export function openHoursForm({ month = null } = {}) {
     // Gearbeitete Zeit gleich als Kommazahl zeigen – zum Vergleich mit der Abrechnung
     const mStr = workedM.value.trim();
     workedEq.textContent = worked != null ? `= ${formatHours(worked)}`
-      : (mStr && Number(mStr) > 59 ? 'Minuten bitte von 0 bis 59.' : 'Stunden und Minuten, z. B. 172 Std. 47 Min.');
-    workedEq.classList.toggle('worked-eq-value', worked != null);
+      : (mStr && Number(mStr) > 59 ? 'Minuten: 0–59' : '');
     if (worked == null || paid == null) {
       preview.replaceChildren(h('span', { class: 'muted' }, 'Überstunden und Stand erscheinen hier, sobald gearbeitete und ausbezahlte Stunden eingetragen sind.'));
       return;
@@ -447,7 +422,7 @@ export function openHoursForm({ month = null } = {}) {
     saveBtnTop.disabled = true;
     try {
       const isNew = !st.existing;
-      await saveHours(st.month, { workedSec: worked, paidSec: paid, azkSec: azk, note: noteInput.value });
+      await saveHours(st.month, { workedSec: worked, paidSec: paid, azkSec: azk });
       close();
       toast(`${monthLabel(st.month)} ${isNew ? 'erfasst' : 'gespeichert'} · Stand ${signedHours(hoursBalance().seconds)}`);
     } catch (err) {

@@ -77,7 +77,7 @@ const clean = (s) => (s || '').replace(/ /g, ' ').replace(/\s+/g, ' ').trim();
   check('Überstunden 8:56 − 8,93 → 0', pv.includes('ÜberstundenNovember0,00Std.'), pv);
   // Minuten über 59 werden abgefangen
   await page.fill('#hours-worked-min', '75');
-  check('Minuten > 59: Hinweis', clean(await page.textContent('.worked-eq')).includes('0 bis 59'));
+  check('Minuten > 59: Hinweis', clean(await page.textContent('.worked-eq')).includes('0–59'));
   await page.fill('#hours-worked-min', '56');
   // "8:56" am Laptop ins Stundenfeld getippt → wird verteilt
   await page.fill('#hours-worked', '8:56');
@@ -87,6 +87,15 @@ const clean = (s) => (s || '').replace(/ /g, ' ').replace(/\s+/g, ' ').trim();
   check('Stand nach 8:56 / 8,93', clean(await page.textContent('[data-k="hours-balance"]')) === '−4,50 Std.', clean(await page.textContent('[data-k="hours-balance"]')));
   const nov = await page.evaluate(async () => (await import('./js/data.js')).state.hours.find((x) => x.month === '2026-11'));
   check('Exakt gespeichert: 32160 s und 32148 s', nov.workedSec === 32160 && nov.paidSec === 32148, JSON.stringify(nov));
+
+  // Notizen aus früheren Versionen: nirgends mehr zu sehen, beim Ändern des Monats aber nicht verloren
+  const old = await page.evaluate(async () => {
+    const d = await import('./js/data.js');
+    const rec = d.state.hours.find((x) => x.month === '2026-10');
+    await d.saveHours('2026-10', { workedSec: rec.workedSec, paidSec: rec.paidSec, azkSec: rec.azkSec });
+    return { note: d.state.hours.find((x) => x.month === '2026-10').note, list: document.getElementById('hours-list').textContent };
+  });
+  check('Alte Notiz: nicht mehr angezeigt, aber erhalten', old.note === 'Okt' && !/Okt(?!ober)/.test(old.list), old.note);
 
   check('keine Fehler in der Konsole', errors.length === 0, errors.join(' | '));
   await browser.close();

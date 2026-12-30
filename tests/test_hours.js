@@ -36,7 +36,7 @@ const clean = (s) => (s || '').replace(/ /g, ' ').trim();
   check('+-Knopf heißt "Monat erfassen"', (await page.getAttribute('#fab', 'aria-label')) === 'Monat erfassen');
   await page.screenshot({ path: path.join(SHOTS, '10-stunden-leer.png') });
 
-  async function fillMonth({ month, worked, paid, note }) {
+  async function fillMonth({ month, worked, paid }) {
     await page.waitForSelector('#hours-worked');
     if (month) {
       await page.selectOption('#hours-year', month.slice(0, 4));
@@ -48,7 +48,6 @@ const clean = (s) => (s || '').replace(/ /g, ' ').trim();
       await page.fill('#hours-worked-min', wm);
     }
     if (paid != null) await page.fill('#hours-paid', paid);
-    if (note) await page.fill('#hours-note', note);
   }
   const saveSheet = async () => { await page.click('.sheet .round-btn.confirm'); await page.waitForSelector('.sheet', { state: 'detached' }); };
 
@@ -61,20 +60,28 @@ const clean = (s) => (s || '').replace(/ /g, ' ').trim();
   // Fehler ohne Eingabe
   await page.click('.sheet .round-btn.confirm');
   check('Fehler ohne Stunden', (await page.textContent('.form-error')).includes('gearbeiteten Stunden'));
-  await fillMonth({ worked: '172:30', paid: '160', note: 'Projektabschluss' });
+  await fillMonth({ worked: '172:30', paid: '160' });
   check('Gearbeitet als Kommazahl daneben', clean(await page.textContent('.worked-eq')) === '= 172,50 Std.', clean(await page.textContent('.worked-eq')));
   check('Vorschau', clean(await page.textContent('.hours-preview')).includes('+12,50 Std.') && !clean(await page.textContent('.hours-preview')).includes('null'), clean(await page.textContent('.hours-preview')));
   await page.screenshot({ path: path.join(SHOTS, '11-stunden-formular.png') });
   await saveSheet();
   check('Stand nach 1. Monat', (await balance()) === '+12,50 Std.', await balance());
 
-  // 2. Nächster Monat: aktueller Monat, ausbezahlt vorbelegt
+  // 2. Nächster Monat: aktueller Monat, alle Felder leer
   await page.click('#fab');
   await page.waitForSelector('#hours-worked');
   const s2 = `${await page.inputValue('#hours-year')}-${await page.inputValue('#hours-month')}`;
   check('Vorschlag: laufender Monat', s2 === cur, s2);
-  check('Ausbezahlt vom Vormonat übernommen', (await page.inputValue('#hours-paid')) === '160,00' && !(await page.$eval('.sheet .hint', (e) => e.hidden)));
-  await fillMonth({ worked: '150' });
+  const empty = await page.$$eval('.sheet input', (els) => els.map((e) => `${e.id}=${e.value}`).join());
+  check('Alle Felder leer, nichts vom Vormonat übernommen', empty === 'hours-worked=,hours-worked-min=,hours-paid=,hours-azk=', empty);
+  // Formular ohne Hinweistexte und Notiz; beim Tippen erscheint die Kommazahl rechts neben der Beschriftung – nichts springt
+  const layout = () => page.evaluate(() => ({ hints: document.querySelectorAll('.sheet .hint').length, top: Math.round(document.getElementById('hours-paid').getBoundingClientRect().top),
+    labels: [...document.querySelectorAll('.sheet .lbl')].map((e) => e.textContent).join('|') }));
+  const before = await layout();
+  await fillMonth({ worked: '150', paid: '160' });
+  const after = await layout();
+  check('Formular aufgeräumt', before.hints === 0 && before.labels === 'Monat|Tatsächlich gearbeitet|Ausbezahlt|Vom AZK ausbezahlt', JSON.stringify(before));
+  check('Beim Tippen springt nichts', before.top === after.top && clean(await page.textContent('.worked-eq')) === '= 150,00 Std.', `${before.top} → ${after.top}`);
   await saveSheet();
   check('Stand mit Minus-Monat', (await balance()) === '+2,50 Std.', await balance());
 
@@ -119,7 +126,7 @@ const clean = (s) => (s || '').replace(/ /g, ' ').trim();
   await page.click(`.hours-row:not(.missing) >> nth=1`); // zweitneuester = Vormonat
   await page.waitForSelector('#hours-worked');
   check('Bearbeiten: Monat gesperrt', await page.$eval('#hours-month', (e) => e.disabled));
-  check('Notiz geladen', (await page.inputValue('#hours-note')) === 'Projektabschluss');
+  check('Bearbeiten: Werte geladen', (await page.inputValue('#hours-paid')) === '160,00');
   await page.fill('#hours-worked', '170');
   await page.fill('#hours-worked-min', '');
   await saveSheet();

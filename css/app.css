@@ -1430,8 +1430,8 @@ dialog.dlg::backdrop { background: rgba(0, 0, 0, 0.45); }
 .month-pick .field:disabled { opacity: 0.7; }
 .hours-input { font-size: 22px; font-weight: 650; font-variant-numeric: tabular-nums; }
 .hm-field { display: grid; grid-template-columns: minmax(0, 1.4fr) auto minmax(0, 1fr) auto; align-items: center; gap: 10px; }
-.worked-eq { margin-top: 6px; }
-.worked-eq.worked-eq-value { color: var(--text); font-weight: 650; }
+.lbl-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.worked-eq { margin-right: 2px; font-size: 15px; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 .hours-preview {
   margin-top: 18px;

@@ -35,7 +35,7 @@ const check = (name, ok, info = '') => { results.push(!!ok); console.log(`${ok ?
       await d.saveBooking({ type: 'income', amountCents: 240000, categoryId: 'cat-gehalt', description: '', date: `2026-${mm}-01` });
       await d.saveBooking({ type: 'expense', amountCents: 65000, categoryId: 'cat-wohnen', description: 'Miete', date: `2026-${mm}-02` });
     }
-    await d.saveHours('2026-10', { workedSec: 170 * 3600, paidSec: 168 * 3600, azkSec: 0, note: '' });
+    await d.saveHours('2026-10', { workedSec: 170 * 3600, paidSec: 168 * 3600, azkSec: 0 });
   });
 
   const expected = {

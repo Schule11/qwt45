@@ -26,7 +26,7 @@ const strict = process.argv[2] === 'check';
         await add('expense', 60000 - i * 7000, c, '', `2026-${mm}-${String(i + 3).padStart(2, '0')}`);
       }
     }
-    await d.saveHours('2026-10', { workedSec: 170 * 3600, paidSec: 168 * 3600, azkSec: 0, note: '' });
+    await d.saveHours('2026-10', { workedSec: 170 * 3600, paidSec: 168 * 3600, azkSec: 0 });
     await r.saveRecurring({ type: 'expense', amountCents: 1799, categoryId: 'cat-abos', description: 'Streaming', startDate: '2026-12-14', interval: 1, limit: null });
     await r.saveRecurring({ type: 'expense', amountCents: 2999, categoryId: 'cat-abos', description: 'Fitness', startDate: '2026-09-05', interval: 1, limit: 3 });
   });

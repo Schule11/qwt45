@@ -213,12 +213,12 @@ export function footer(pdf, label, M, R) {
 
 /** Alle erfassten Monate mit Differenz und laufendem Stand */
 export function hoursCsv() {
-  const rows = [['Monat', 'Gearbeitet (Std.)', 'Ausbezahlt (Std.)', 'Überstunden (Std.)', 'Vom AZK ausbezahlt (Std.)', 'Stand (Std.)', 'Notiz'].map(textCell)];
+  const rows = [['Monat', 'Gearbeitet (Std.)', 'Ausbezahlt (Std.)', 'Überstunden (Std.)', 'Vom AZK ausbezahlt (Std.)', 'Stand (Std.)'].map(textCell)];
   // Zahlen immer als Dezimalzahl mit Komma – damit Excel/Numbers damit rechnen können
   const num = (sec) => hoursToInput(sec); // Kommazahl, zwei Nachkommastellen
-  rows.push([textCell('Übertrag'), '', '', '', '', num(startBalance()), '']);
+  rows.push([textCell('Übertrag'), '', '', '', '', num(startBalance())]);
   for (const r of hoursRows()) {
-    rows.push([textCell(monthLabel(r.month)), num(r.rec.workedSec), num(r.rec.paidSec), num(r.diff), num(r.azk), num(r.balance), textCell(r.rec.note)]);
+    rows.push([textCell(monthLabel(r.month)), num(r.rec.workedSec), num(r.rec.paidSec), num(r.diff), num(r.azk), num(r.balance)]);
   }
   rows.push([]);
   rows.push([textCell('Überstunden = gearbeitet − ausbezahlt; Stand = Übertrag + Überstunden − vom AZK ausbezahlt')]);
@@ -266,8 +266,7 @@ export function hoursPdf() {
   }
   let year = null;
   for (const r of rows) {
-    const note = r.rec.note;
-    if (y + (note ? 30 : 18) > BOTTOM) { pdf.addPage(); y = M; tableHead(); year = null; }
+    if (y + 18 > BOTTOM) { pdf.addPage(); y = M; tableHead(); year = null; }
     if (r.month.slice(0, 4) !== year) {
       year = r.month.slice(0, 4);
       y += 18;
@@ -280,10 +279,6 @@ export function hoursPdf() {
     pdf.text(fmt(r.diff, true), cols[2], y, { size: 10, align: 'right' });
     pdf.text(r.azk ? fmt(-r.azk, true) : '–', cols[3], y, { size: 10, align: 'right', color: r.azk ? [0, 0, 0] : GREY });
     pdf.text(fmt(r.balance, true), cols[4], y, { size: 10, bold: true, align: 'right' });
-    if (note) {
-      y += 11;
-      pdf.text(note, M + 8, y, { size: 8, color: GREY, maxWidth: R - M - 8 });
-    }
     y += 2;
   }
   if (!rows.length) {

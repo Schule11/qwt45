@@ -227,9 +227,3 @@ export function suggestedMonth(currentYm) {
   while (hoursFor(ym)) ym = shiftMonth(ym, 1);
   return ym;
 }
-
-/** Letzter erfasster Monat vor ym (z. B. um die ausbezahlten Stunden vorzuschlagen) */
-export function previousRecord(ym) {
-  const before = hoursSorted().filter((x) => x.month < ym);
-  return before[before.length - 1] || null;
-}

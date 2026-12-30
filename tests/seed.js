@@ -47,7 +47,7 @@ module.exports.SEED = async () => {
     if (ym === '2026-06' || ym >= '2026-12') continue;
     const worked = Math.round((160 + (rnd() * 22 - 6)) * H / 60) * 60;
     const azk = (ym === '2025-12' || ym === '2026-09') ? 15 * H : 0;
-    await d.saveHours(ym, { workedSec: worked, paidSec: 160 * H, azkSec: azk, note: ym === '2025-08' ? '3 Tage Urlaub' : '' });
+    await d.saveHours(ym, { workedSec: worked, paidSec: 160 * H, azkSec: azk });
   }
   await d.updateSettings({ hoursStartSec: 12.5 * H }, { silent: true });
   return { bookings: d.state.bookings.length, hours: d.state.hours.length, rec: d.state.recurring.length };

@@ -30,7 +30,7 @@ const clean = (s) => (s || '').replace(/[  ]/g, ' ').replace(/\s+/g, ' ').tri
       await add('expense', 23000, 'cat-lebensmittel', `2026-${mm}-10`);
     }
     await add('expense', 189000, 'cat-urlaub', '2026-07-15');
-    await d.saveHours('2026-10', { workedSec: 170 * 3600, paidSec: 168 * 3600, azkSec: 0, note: '' });
+    await d.saveHours('2026-10', { workedSec: 170 * 3600, paidSec: 168 * 3600, azkSec: 0 });
   });
 
   // --- Über wie viele Monate gemittelt wird ---

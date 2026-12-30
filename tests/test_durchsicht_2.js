@@ -107,12 +107,9 @@ const clean = (s) => (s || '').replace(/[  ]/g, ' ').replace(/\s+/g, ' ').tri
   check('24: Vorschlag November (nach Oktober), nicht die Lücke September', sug === '2026-11', sug);
   // 8 + 23
   const labels = await page.$$eval('.sheet .lbl', (els) => els.map((e) => e.textContent));
-  check('8: ohne „(optional)“', labels.includes('Vom AZK ausbezahlt') && labels.includes('Notiz') && !labels.some((l) => l.includes('optional')), labels.join(' | '));
+  check('8: ohne „(optional)“', labels.includes('Vom AZK ausbezahlt') && !labels.some((l) => l.includes('optional')), labels.join(' | '));
   const sheetText = clean(await page.textContent('.sheet'));
-  check('23: kurze Hinweise', sheetText.includes('Ohne die Auszahlung vom Arbeitszeitkonto – die kommt ins Feld darunter.')
-    && sheetText.includes('Leer lassen, wenn nichts vom Arbeitszeitkonto ausbezahlt wurde.')
-    && !sheetText.includes('eigener Posten') && !sheetText.includes('Als Kommazahl wie auf der Lohnabrechnung'));
-  check('10: Ausbezahlt vorbelegt mit zwei Nachkommastellen', (await page.inputValue('#hours-paid')) === '160,00');
+  check('23: keine Hinweise unter den Feldern, keine Notiz', !sheetText.includes('Arbeitszeitkonto') && !sheetText.includes('Stunden und Minuten') && !sheetText.includes('Notiz'), sheetText);
   await backTop();
   // Lücke weiterhin über den Hinweis
   await page.click('#hours-missing');

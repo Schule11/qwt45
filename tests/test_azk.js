@@ -109,7 +109,7 @@ const flat = (s) => clean(s).replace(/ /g, ''); // Texte ohne Leerzeichen vergle
   const csvPath = path.join(SHOTS, 'azk.csv');
   await dl.saveAs(csvPath);
   const csv = fs.readFileSync(csvPath, 'utf8');
-  check('CSV: AZK-Spalte', csv.includes('Vom AZK ausbezahlt (Std.)') && csv.includes('Oktober 2026;172,50;160,00;12,50;12,50;13,00;'), csv.split('\r\n').slice(0, 5).join(' | '));
+  check('CSV: AZK-Spalte', csv.includes('Vom AZK ausbezahlt (Std.)') && csv.includes('Oktober 2026;172,50;160,00;12,50;12,50;13,00\r\n'), csv.split('\r\n').slice(0, 5).join(' | '));
   // PDF
   await page.click('#hours-export');
   await page.waitForSelector('dialog[open]');

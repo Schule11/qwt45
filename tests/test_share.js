@@ -30,7 +30,7 @@ const check = (name, ok, info = '') => { results.push(!!ok); console.log(`${ok ?
     const d = await import('./js/data.js');
     await d.updateLocal({ installHintDismissed: true }, { silent: true });
     await d.saveBooking({ type: 'expense', amountCents: 6234, categoryId: 'cat-lebensmittel', description: 'Wocheneinkauf', date: '2026-12-12' });
-    await d.saveHours('2026-11', { workedSec: 600000, paidSec: 590000, azkSec: 0, note: '' });
+    await d.saveHours('2026-11', { workedSec: 600000, paidSec: 590000, azkSec: 0 });
   });
   check('Gerät teilt statt herunterzuladen', await page.evaluate(async () => (await import('./js/files.js')).prefersShare(new File(['x'], 'x.json'))));
 

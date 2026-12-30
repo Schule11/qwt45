@@ -106,14 +106,12 @@ Unten in der Menüleiste auf **Stunden** tippen. Auf diesem Bildschirm erfasst d
 
 1. **Monat erfassen:** Monat wählen und laut Lohnabrechnung eintragen:
    - die **tatsächlich gearbeiteten** Stunden als **Stunden und Minuten** in zwei Feldern (z. B. 172 Std. 47 Min.);
-     darunter zeigt die App gleich die Kommazahl dazu (= 172,78 Std.),
+     rechts darüber zeigt die App gleich die Kommazahl dazu (= 172,78 Std.),
    - die **ausbezahlten** Stunden als **Kommazahl** wie auf der Abrechnung (z. B. 172,78; ohne die Auszahlung vom
      Arbeitszeitkonto),
    - die Stunden, die **vom Arbeitszeitkonto (AZK) ausbezahlt** wurden, ebenfalls als Kommazahl – steht auf der
-     Lohnabrechnung als eigener Posten „AZK“; leer lassen, wenn nichts ausbezahlt wurde,
-   - optional eine Notiz (z. B. „3 Tage Urlaub“).
-   Die App schlägt den Monat nach dem zuletzt erfassten vor und übernimmt die ausbezahlten Stunden vom
-   letzten erfassten Monat – bitte mit der Lohnabrechnung vergleichen. Eine Lücke schlägt sie nicht vor (sie kann
+     Lohnabrechnung als eigener Posten „AZK“; leer lassen, wenn nichts ausbezahlt wurde.
+   Die App schlägt den Monat nach dem zuletzt erfassten vor. Eine Lücke schlägt sie nicht vor (sie kann
    gewollt sein); nachtragen geht über den Hinweis „… noch nicht erfasst“.
 2. Schon beim Tippen zeigt das Formular die **Überstunden des Monats**, die **AZK-Auszahlung** und den **Stand danach**.
 

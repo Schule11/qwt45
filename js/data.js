@@ -23,7 +23,8 @@ import { categoryIconKey } from './views/catIcons.js';
  *
  * Überstunden (ein Eintrag je Monat, feste ID "h-JJJJ-MM" – so entstehen beim
  * Zusammenführen zweier Geräte keine doppelten Monate):
- * { id, month: 'JJJJ-MM', workedSec, paidSec, azkSec, note, createdAt, updatedAt }
+ * { id, month: 'JJJJ-MM', workedSec, paidSec, azkSec, note, createdAt, updatedAt } – note: bis 1.22.9 eingebbare Notiz,
+ * wird nicht mehr angezeigt, bleibt aber erhalten
  * Alle Stunden in Sekunden (ganze Zahlen): gearbeitet wird als Std:Min erfasst (1 Min = 60 s),
  * ausbezahlt und AZK als Kommazahl wie auf der Lohnabrechnung (0,01 Std = 36 s) – beides exakt.
  * azkSec = vom Arbeitszeitkonto ausbezahlt (fehlt die Angabe, zählt sie als 0).
@@ -346,7 +347,7 @@ export async function deleteBooking(id) {
 // ---------- Überstunden ----------
 
 /** Monat speichern (neu oder geändert): ym = "JJJJ-MM" */
-export async function saveHours(ym, { workedSec, paidSec, azkSec = 0, note = '' }) {
+export async function saveHours(ym, { workedSec, paidSec, azkSec = 0 }) {
   const id = `h-${ym}`;
   const existing = state.hours.find((x) => x.id === id);
   const now = nowISO();
@@ -356,7 +357,7 @@ export async function saveHours(ym, { workedSec, paidSec, azkSec = 0, note = '' 
     workedSec,
     paidSec,
     azkSec,
-    note: String(note || '').trim(),
+    note: existing?.note || '',
     createdAt: existing?.createdAt || now,
     updatedAt: now,
   };
